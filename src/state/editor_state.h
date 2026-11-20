@@ -1,0 +1,68 @@
+#pragma once
+#include "scene/editor_scene.h"
+#include "templates/template_registry.h"
+
+#include "compiled/warning_off.h"
+#include <deque>
+#include <filesystem>
+#include <optional>
+#include <string>
+#include <vector>
+#include "compiled/warning_on.h"
+
+namespace editor
+{
+enum class LogLevel : UInt8
+{
+    INFO,
+    WARNING,
+    ERROR
+};
+
+struct LogEntry
+{
+    LogLevel level{LogLevel::INFO};
+    std::string message;
+    Double timestamp{0.0};
+};
+
+struct UndoEntry
+{
+    std::string label;
+    nlohmann::json scene;
+    EntityId selection{NO_ENTITY};
+};
+
+struct UndoHistory
+{
+    std::vector<UndoEntry> undoStack;
+    std::vector<UndoEntry> redoStack;
+    std::optional<UndoEntry> pendingEdit;
+};
+
+struct EditorSettings
+{
+    std::filesystem::path settingsPath;
+    std::vector<std::filesystem::path> projectTemplateDirectories;
+    std::filesystem::path newTemplateDirectory;
+    std::vector<std::filesystem::path> recentScenes;
+};
+
+struct EditorState
+{
+    TemplateRegistry registry;
+    EditorScene scene;
+    std::filesystem::path scenePath;
+    Bool isDirty{false};
+    EntityId selection{NO_ENTITY};
+    UndoHistory history;
+    EditorSettings settings;
+    std::deque<LogEntry> log;
+    Double time{0.0};
+    Double lastTemplatePoll{0.0};
+    Bool autoReloadTemplates{true};
+    Bool quitRequested{false};
+    Bool quitConfirmed{false};
+    std::string focusTemplateName;
+};
+} // namespace editor

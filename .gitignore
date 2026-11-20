@@ -1,0 +1,5 @@
+build-*/
+resources/templates/
+evogine_editor.json
+evogine_editor_layout.ini
+*.scene.json.tmp

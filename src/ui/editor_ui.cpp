@@ -1,0 +1,633 @@
+#include "editor_ui.h"
+#include "hierarchy_panel.h"
+#include "inspector_panel.h"
+#include "panel_utils.h"
+#include "template_panel.h"
+#include "viewport_panel.h"
+#include "core/application.h"
+#include "scene/editor_scene_utils.h"
+#include "state/editor_state_utils.h"
+
+#include "compiled/warning_off.h"
+#include <imgui.h>
+#include <imgui_internal.h>
+#include <misc/cpp/imgui_stdlib.h>
+#include "compiled/warning_on.h"
+
+namespace editor
+{
+namespace
+{
+constexpr const Char *SCENE_EXTENSION = ".scene.json";
+
+std::filesystem::path GetBrowseStart(const EditorState &state)
+{
+    if (!state.scenePath.empty())
+    {
+        return state.scenePath;
+    }
+    if (!state.settings.recentScenes.empty())
+    {
+        return state.settings.recentScenes.front().parent_path();
+    }
+    return std::filesystem::current_path();
+}
+} // namespace
+
+void EditorUi::Draw(EditorState &state)
+{
+    DrawDockSpace();
+    DrawMenuBar(state);
+    DrawStatusBar(state);
+    HandleShortcuts(state);
+
+    DrawHierarchyPanel(state, ui);
+    DrawViewportPanel(state, ui);
+    DrawInspectorPanel(state, ui);
+    DrawTemplatePanel(state, ui);
+    DrawLogPanel(state);
+    DrawSettingsWindow(state);
+    DrawShortcutsWindow();
+    if (ui.showDemo)
+    {
+        ImGui::ShowDemoWindow(&ui.showDemo);
+    }
+
+    if (state.quitRequested)
+    {
+        state.quitRequested = false;
+        RunOrConfirm(state, PendingAction::QUIT);
+    }
+    DrawUnsavedChangesPopup(state);
+    DrawFileBrowser(state);
+
+    if (state.history.pendingEdit && !ImGui::IsAnyItemActive() && !ImGui::IsMouseDown(ImGuiMouseButton_Left))
+    {
+        EndContinuousEdit(state, true);
+    }
+}
+
+void EditorUi::RequestQuit(EditorState &state)
+{
+    state.quitRequested = true;
+}
+
+void EditorUi::DrawDockSpace()
+{
+    const ImGuiID dockspace_id = ImGui::GetID("EditorDockSpace");
+    const ImGuiViewport *viewport = ImGui::GetMainViewport();
+    if (!ui.layoutInitialized)
+    {
+        ui.layoutInitialized = true;
+        if (ImGui::DockBuilderGetNode(dockspace_id) == nullptr)
+        {
+            ImGui::DockBuilderRemoveNode(dockspace_id);
+            ImGui::DockBuilderAddNode(dockspace_id, ImGuiDockNodeFlags_DockSpace);
+            ImGui::DockBuilderSetNodeSize(dockspace_id, viewport->WorkSize);
+            ImGuiID center = dockspace_id;
+            const ImGuiID left = ImGui::DockBuilderSplitNode(center, ImGuiDir_Left, 0.18f, nullptr, &center);
+            const ImGuiID right = ImGui::DockBuilderSplitNode(center, ImGuiDir_Right, 0.30f, nullptr, &center);
+            const ImGuiID bottom = ImGui::DockBuilderSplitNode(center, ImGuiDir_Down, 0.36f, nullptr, &center);
+            ImGui::DockBuilderDockWindow("Hierarchy", left);
+            ImGui::DockBuilderDockWindow("Inspector", right);
+            ImGui::DockBuilderDockWindow("Scene", center);
+            ImGui::DockBuilderDockWindow("Component Templates", bottom);
+            ImGui::DockBuilderDockWindow("Log", bottom);
+            ImGui::DockBuilderFinish(dockspace_id);
+        }
+    }
+    ImGui::DockSpaceOverViewport(dockspace_id, viewport);
+}
+
+void EditorUi::DrawMenuBar(EditorState &state)
+{
+    if (!ImGui::BeginMainMenuBar())
+    {
+        return;
+    }
+    if (ImGui::BeginMenu("File"))
+    {
+        if (ImGui::MenuItem("New Scene", "Ctrl+N"))
+        {
+            RunOrConfirm(state, PendingAction::NEW_SCENE);
+        }
+        if (ImGui::MenuItem("Open Scene...", "Ctrl+O"))
+        {
+            BeginOpenScene(state);
+        }
+        if (ImGui::BeginMenu("Open Recent", !state.settings.recentScenes.empty()))
+        {
+            for (const auto &recent : state.settings.recentScenes)
+            {
+                if (ImGui::MenuItem(recent.string().c_str()))
+                {
+                    ui.pendingOpenPath = recent;
+                    RunOrConfirm(state, PendingAction::OPEN_SCENE);
+                }
+            }
+            ImGui::EndMenu();
+        }
+        ImGui::Separator();
+        if (ImGui::MenuItem("Save", "Ctrl+S"))
+        {
+            SaveCurrentScene(state);
+        }
+        if (ImGui::MenuItem("Save As...", "Ctrl+Shift+S"))
+        {
+            BeginSaveSceneAs(state);
+        }
+        ImGui::Separator();
+        if (ImGui::MenuItem("Settings..."))
+        {
+            ui.showSettings = true;
+        }
+        ImGui::Separator();
+        if (ImGui::MenuItem("Exit"))
+        {
+            RequestQuit(state);
+        }
+        ImGui::EndMenu();
+    }
+    if (ImGui::BeginMenu("Edit"))
+    {
+        const std::string undo_label = state.history.undoStack.empty() ? "Undo" : "Undo " + state.history.undoStack.back().label;
+        const std::string redo_label = state.history.redoStack.empty() ? "Redo" : "Redo " + state.history.redoStack.back().label;
+        if (ImGui::MenuItem(undo_label.c_str(), "Ctrl+Z", false, !state.history.undoStack.empty()))
+        {
+            Undo(state);
+        }
+        if (ImGui::MenuItem(redo_label.c_str(), "Ctrl+Y", false, !state.history.redoStack.empty()))
+        {
+            Redo(state);
+        }
+        ImGui::Separator();
+        const Bool has_selection = FindEntity(state.scene, state.selection) != nullptr;
+        if (ImGui::MenuItem("Duplicate Entity", "Ctrl+D", false, has_selection))
+        {
+            DuplicateSelectedEntity(state);
+        }
+        if (ImGui::MenuItem("Delete Entity", "Del", false, has_selection))
+        {
+            DeleteSelectedEntity(state);
+        }
+        ImGui::EndMenu();
+    }
+    if (ImGui::BeginMenu("Entity"))
+    {
+        if (ImGui::MenuItem("Create Entity", "Ctrl+Shift+N"))
+        {
+            state.selection = CreateEntityWithDefaults(state, NO_ENTITY);
+            BeginRename(state, ui, state.selection);
+        }
+        if (ImGui::MenuItem("Create Child", nullptr, false, FindEntity(state.scene, state.selection) != nullptr))
+        {
+            state.selection = CreateEntityWithDefaults(state, state.selection);
+            BeginRename(state, ui, state.selection);
+        }
+        ImGui::EndMenu();
+    }
+    if (ImGui::BeginMenu("Templates"))
+    {
+        if (ImGui::MenuItem("Reload Templates", "F5"))
+        {
+            ReloadTemplates(state);
+        }
+        if (ImGui::MenuItem("Auto-reload on file change", nullptr, &state.autoReloadTemplates))
+        {
+            SaveSettings(state);
+        }
+        if (ImGui::MenuItem("Template Folders..."))
+        {
+            ui.showSettings = true;
+        }
+        ImGui::EndMenu();
+    }
+    if (ImGui::BeginMenu("View"))
+    {
+        ImGui::MenuItem("Hierarchy", nullptr, &ui.showHierarchy);
+        ImGui::MenuItem("Scene", nullptr, &ui.showViewport);
+        ImGui::MenuItem("Inspector", nullptr, &ui.showInspector);
+        ImGui::MenuItem("Component Templates", nullptr, &ui.showTemplates);
+        ImGui::MenuItem("Log", nullptr, &ui.showLog);
+        ImGui::Separator();
+        ImGui::MenuItem("ImGui Demo", nullptr, &ui.showDemo);
+        ImGui::EndMenu();
+    }
+    if (ImGui::BeginMenu("Help"))
+    {
+        ImGui::MenuItem("Keyboard Shortcuts", nullptr, &ui.showShortcuts);
+        ImGui::EndMenu();
+    }
+    ImGui::EndMainMenuBar();
+}
+
+void EditorUi::DrawStatusBar(EditorState &state)
+{
+    const ImGuiWindowFlags flags = ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_MenuBar;
+    if (ImGui::BeginViewportSideBar("##status_bar", ImGui::GetMainViewport(), ImGuiDir_Down, ImGui::GetFrameHeight(), flags))
+    {
+        if (ImGui::BeginMenuBar())
+        {
+            ImGui::TextUnformatted(GetSceneDisplayName(state).c_str());
+            ImGui::Separator();
+            ImGui::Text("%zu entities", state.scene.entities.size());
+            ImGui::Separator();
+            ImGui::Text("%zu templates", state.registry.GetTemplates().size());
+            if (!state.registry.GetLoadErrors().empty())
+            {
+                ImGui::TextColored(ImVec4(1.0f, 0.45f, 0.4f, 1.0f), "(%zu failed)", state.registry.GetLoadErrors().size());
+            }
+            if (!state.log.empty())
+            {
+                ImGui::Separator();
+                const auto &last = state.log.back();
+                const ImVec4 color = last.level == LogLevel::ERROR ? ImVec4(1.0f, 0.45f, 0.4f, 1.0f)
+                                     : last.level == LogLevel::WARNING ? ImVec4(1.0f, 0.75f, 0.3f, 1.0f)
+                                                                       : ImVec4(0.7f, 0.7f, 0.7f, 1.0f);
+                ImGui::TextColored(color, "%s", last.message.c_str());
+            }
+            ImGui::EndMenuBar();
+        }
+    }
+    ImGui::End();
+}
+
+void EditorUi::DrawLogPanel(EditorState &state)
+{
+    if (!ui.showLog)
+    {
+        return;
+    }
+    if (!ImGui::Begin("Log", &ui.showLog))
+    {
+        ImGui::End();
+        return;
+    }
+    if (ImGui::Button("Clear"))
+    {
+        state.log.clear();
+    }
+    ImGui::SameLine();
+    ImGui::Checkbox("Info", &ui.logShowInfo);
+    ImGui::SameLine();
+    ImGui::Checkbox("Warnings", &ui.logShowWarnings);
+    ImGui::SameLine();
+    ImGui::Checkbox("Errors", &ui.logShowErrors);
+    ImGui::SameLine();
+    ImGui::Checkbox("Auto-scroll", &ui.logAutoScroll);
+    ImGui::Separator();
+    if (ImGui::BeginChild("##log_lines", ImVec2(0.0f, 0.0f), ImGuiChildFlags_None, ImGuiWindowFlags_HorizontalScrollbar))
+    {
+        for (const auto &entry : state.log)
+        {
+            if ((entry.level == LogLevel::INFO && !ui.logShowInfo) || (entry.level == LogLevel::WARNING && !ui.logShowWarnings) ||
+                (entry.level == LogLevel::ERROR && !ui.logShowErrors))
+            {
+                continue;
+            }
+            const ImVec4 color = entry.level == LogLevel::ERROR ? ImVec4(1.0f, 0.45f, 0.4f, 1.0f)
+                                 : entry.level == LogLevel::WARNING ? ImVec4(1.0f, 0.75f, 0.3f, 1.0f)
+                                                                    : ImVec4(0.8f, 0.8f, 0.8f, 1.0f);
+            ImGui::TextDisabled("%7.1fs", entry.timestamp);
+            ImGui::SameLine();
+            ImGui::TextColored(color, "%s", entry.message.c_str());
+        }
+        if (ui.logAutoScroll && state.log.size() != ui.lastSeenLogSize)
+        {
+            ImGui::SetScrollHereY(1.0f);
+        }
+        ui.lastSeenLogSize = state.log.size();
+    }
+    ImGui::EndChild();
+    ImGui::End();
+}
+
+void EditorUi::DrawSettingsWindow(EditorState &state)
+{
+    if (!ui.showSettings)
+    {
+        return;
+    }
+    ImGui::SetNextWindowSize(ImVec2(720.0f, 420.0f), ImGuiCond_FirstUseEver);
+    if (!ImGui::Begin("Settings", &ui.showSettings))
+    {
+        ImGui::End();
+        return;
+    }
+    ImGui::SeparatorText("Component template folders");
+    ImGui::TextWrapped("Templates are read at runtime from these folders; nothing is compiled. When two folders define the same component name, the later folder wins (project folders come after engine folders).");
+
+    std::optional<std::filesystem::path> to_remove;
+    if (ImGui::BeginTable("##folders", 3, ImGuiTableFlags_Borders | ImGuiTableFlags_RowBg | ImGuiTableFlags_SizingStretchProp))
+    {
+        ImGui::TableSetupColumn("Folder", ImGuiTableColumnFlags_WidthStretch, 3.0f);
+        ImGui::TableSetupColumn("Source", ImGuiTableColumnFlags_WidthStretch, 1.0f);
+        ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthFixed, 70.0f);
+        ImGui::TableHeadersRow();
+        for (const auto &directory : state.registry.GetDirectories())
+        {
+            ImGui::PushID(directory.path.string().c_str());
+            ImGui::TableNextRow();
+            ImGui::TableSetColumnIndex(0);
+            std::error_code error_code;
+            if (std::filesystem::is_directory(directory.path, error_code))
+            {
+                ImGui::TextUnformatted(directory.path.string().c_str());
+            }
+            else
+            {
+                ImGui::TextColored(ImVec4(1.0f, 0.45f, 0.4f, 1.0f), "%s (missing)", directory.path.string().c_str());
+            }
+            ImGui::TableSetColumnIndex(1);
+            ImGui::TextUnformatted(GetTemplateDirectoryLabel(directory).c_str());
+            ImGui::TableSetColumnIndex(2);
+            if (!directory.isEngine && ImGui::SmallButton("Remove"))
+            {
+                to_remove = directory.path;
+            }
+            ImGui::PopID();
+        }
+        ImGui::EndTable();
+    }
+    if (to_remove)
+    {
+        auto &directories = state.settings.projectTemplateDirectories;
+        directories.erase(std::remove_if(directories.begin(), directories.end(),
+                                         [&](const std::filesystem::path &path)
+                                         {
+                                             std::error_code error_code;
+                                             return path == *to_remove || std::filesystem::weakly_canonical(path, error_code) == *to_remove;
+                                         }),
+                          directories.end());
+        state.registry.RemoveDirectory(*to_remove);
+        SaveSettings(state);
+        ReloadTemplates(state);
+    }
+    if (ImGui::Button("Add Folder..."))
+    {
+        ui.fileBrowserPurpose = FileBrowserPurpose::ADD_TEMPLATE_FOLDER;
+        OpenFileBrowser(ui.fileBrowser, FileBrowserMode::SELECT_FOLDER, "Add Template Folder", std::filesystem::current_path(), "");
+    }
+    ImGui::SameLine();
+    if (ImGui::Checkbox("Auto-reload templates on file change", &state.autoReloadTemplates))
+    {
+        SaveSettings(state);
+    }
+
+    ImGui::SeparatorText("New templates");
+    const std::string current = GetDefaultNewTemplateDirectory(state).string();
+    ImGui::SetNextItemWidth(-FLT_MIN);
+    if (ImGui::BeginCombo("##new_template_folder", current.c_str()))
+    {
+        for (const auto &directory : state.registry.GetDirectories())
+        {
+            if (ImGui::Selectable(directory.path.string().c_str(), directory.path.string() == current))
+            {
+                state.settings.newTemplateDirectory = directory.path;
+                SaveSettings(state);
+            }
+        }
+        ImGui::EndCombo();
+    }
+    ImGui::TextDisabled("Settings file: %s", state.settings.settingsPath.string().c_str());
+    ImGui::End();
+}
+
+void EditorUi::DrawShortcutsWindow()
+{
+    if (!ui.showShortcuts)
+    {
+        return;
+    }
+    if (!ImGui::Begin("Keyboard Shortcuts", &ui.showShortcuts, ImGuiWindowFlags_AlwaysAutoResize))
+    {
+        ImGui::End();
+        return;
+    }
+    const std::pair<const Char *, const Char *> shortcuts[] = {
+        {"Ctrl+N", "New scene"},
+        {"Ctrl+O", "Open scene"},
+        {"Ctrl+S / Ctrl+Shift+S", "Save / Save as"},
+        {"Ctrl+Z / Ctrl+Y", "Undo / Redo"},
+        {"Ctrl+Shift+N", "Create entity"},
+        {"Ctrl+D", "Duplicate selected entity"},
+        {"Delete", "Delete selected entity"},
+        {"F2", "Rename selected entity"},
+        {"F5", "Reload component templates"},
+        {"Scene: F / Home", "Frame selected / all"},
+        {"Scene: Ctrl+drag", "Snap to grid while moving"},
+    };
+    if (ImGui::BeginTable("##shortcuts", 2, ImGuiTableFlags_RowBg))
+    {
+        for (const auto &[keys, description] : shortcuts)
+        {
+            ImGui::TableNextRow();
+            ImGui::TableSetColumnIndex(0);
+            ImGui::TextUnformatted(keys);
+            ImGui::TableSetColumnIndex(1);
+            ImGui::TextUnformatted(description);
+        }
+        ImGui::EndTable();
+    }
+    ImGui::End();
+}
+
+void EditorUi::HandleShortcuts(EditorState &state)
+{
+    const ImGuiIO &io = ImGui::GetIO();
+    if (io.WantTextInput || ImGui::IsPopupOpen(nullptr, ImGuiPopupFlags_AnyPopupId | ImGuiPopupFlags_AnyPopupLevel))
+    {
+        return;
+    }
+    const Bool ctrl = io.KeyCtrl;
+    const Bool shift = io.KeyShift;
+    if (ctrl && !shift && ImGui::IsKeyPressed(ImGuiKey_N, false))
+    {
+        RunOrConfirm(state, PendingAction::NEW_SCENE);
+    }
+    else if (ctrl && shift && ImGui::IsKeyPressed(ImGuiKey_N, false))
+    {
+        state.selection = CreateEntityWithDefaults(state, NO_ENTITY);
+        BeginRename(state, ui, state.selection);
+    }
+    else if (ctrl && ImGui::IsKeyPressed(ImGuiKey_O, false))
+    {
+        BeginOpenScene(state);
+    }
+    else if (ctrl && shift && ImGui::IsKeyPressed(ImGuiKey_S, false))
+    {
+        BeginSaveSceneAs(state);
+    }
+    else if (ctrl && ImGui::IsKeyPressed(ImGuiKey_S, false))
+    {
+        SaveCurrentScene(state);
+    }
+    else if ((ctrl && !shift && ImGui::IsKeyPressed(ImGuiKey_Z)))
+    {
+        Undo(state);
+    }
+    else if ((ctrl && ImGui::IsKeyPressed(ImGuiKey_Y)) || (ctrl && shift && ImGui::IsKeyPressed(ImGuiKey_Z)))
+    {
+        Redo(state);
+    }
+    else if (ctrl && ImGui::IsKeyPressed(ImGuiKey_D, false))
+    {
+        DuplicateSelectedEntity(state);
+    }
+    else if (ImGui::IsKeyPressed(ImGuiKey_Delete, false))
+    {
+        DeleteSelectedEntity(state);
+    }
+    else if (ImGui::IsKeyPressed(ImGuiKey_F2, false))
+    {
+        ui.showHierarchy = true;
+        BeginRename(state, ui, state.selection);
+    }
+    else if (ImGui::IsKeyPressed(ImGuiKey_F5, false))
+    {
+        ReloadTemplates(state);
+    }
+}
+
+void EditorUi::RunOrConfirm(EditorState &state, const PendingAction action)
+{
+    ui.pendingAction = action;
+    if (state.isDirty)
+    {
+        ui.requestUnsavedPopup = true;
+        return;
+    }
+    ExecutePendingAction(state);
+}
+
+void EditorUi::ExecutePendingAction(EditorState &state)
+{
+    const PendingAction action = ui.pendingAction;
+    ui.pendingAction = PendingAction::NONE;
+    switch (action)
+    {
+    case PendingAction::NEW_SCENE:
+        NewScene(state);
+        ui.viewport.requestFrameAll = true;
+        break;
+    case PendingAction::OPEN_SCENE:
+        if (OpenScene(state, ui.pendingOpenPath))
+        {
+            ui.viewport.requestFrameAll = true;
+        }
+        break;
+    case PendingAction::QUIT:
+        state.quitConfirmed = true;
+        SaveSettings(state);
+        core::Application::GetInstance()->Quit();
+        break;
+    case PendingAction::NONE:
+        break;
+    }
+}
+
+void EditorUi::DrawUnsavedChangesPopup(EditorState &state)
+{
+    if (ui.requestUnsavedPopup)
+    {
+        ui.requestUnsavedPopup = false;
+        ImGui::OpenPopup("Unsaved Changes");
+    }
+    ImGui::SetNextWindowPos(ImGui::GetMainViewport()->GetCenter(), ImGuiCond_Appearing, ImVec2(0.5f, 0.5f));
+    if (!ImGui::BeginPopupModal("Unsaved Changes", nullptr, ImGuiWindowFlags_AlwaysAutoResize))
+    {
+        return;
+    }
+    ImGui::Text("Save changes to %s?", state.scenePath.empty() ? "Untitled" : state.scenePath.filename().string().c_str());
+    ImGui::Spacing();
+    if (ImGui::Button("Save", ImVec2(110.0f, 0.0f)))
+    {
+        ImGui::CloseCurrentPopup();
+        if (state.scenePath.empty())
+        {
+            BeginSaveSceneAs(state);
+        }
+        else if (SaveCurrentScene(state))
+        {
+            ExecutePendingAction(state);
+        }
+    }
+    ImGui::SameLine();
+    if (ImGui::Button("Don't Save", ImVec2(110.0f, 0.0f)))
+    {
+        ImGui::CloseCurrentPopup();
+        state.isDirty = false;
+        ExecutePendingAction(state);
+    }
+    ImGui::SameLine();
+    if (ImGui::Button("Cancel", ImVec2(110.0f, 0.0f)) || ImGui::IsKeyPressed(ImGuiKey_Escape))
+    {
+        ui.pendingAction = PendingAction::NONE;
+        ImGui::CloseCurrentPopup();
+    }
+    ImGui::EndPopup();
+}
+
+void EditorUi::DrawFileBrowser(EditorState &state)
+{
+    const auto chosen = editor::DrawFileBrowser(ui.fileBrowser);
+    if (!chosen)
+    {
+        if (!ImGui::IsPopupOpen("###FileBrowser") && !ui.fileBrowser.requestOpen && ui.fileBrowserPurpose == FileBrowserPurpose::SAVE_SCENE &&
+            ui.pendingAction != PendingAction::NONE && !ImGui::IsPopupOpen("Unsaved Changes"))
+        {
+            ui.pendingAction = PendingAction::NONE;
+            ui.fileBrowserPurpose = FileBrowserPurpose::NONE;
+        }
+        return;
+    }
+    const FileBrowserPurpose purpose = ui.fileBrowserPurpose;
+    ui.fileBrowserPurpose = FileBrowserPurpose::NONE;
+    switch (purpose)
+    {
+    case FileBrowserPurpose::OPEN_SCENE:
+        ui.pendingOpenPath = *chosen;
+        RunOrConfirm(state, PendingAction::OPEN_SCENE);
+        break;
+    case FileBrowserPurpose::SAVE_SCENE:
+        if (SaveScene(state, *chosen) && ui.pendingAction != PendingAction::NONE)
+        {
+            ExecutePendingAction(state);
+        }
+        break;
+    case FileBrowserPurpose::ADD_TEMPLATE_FOLDER:
+        if (state.registry.AddDirectory(*chosen, false))
+        {
+            state.settings.projectTemplateDirectories.push_back(*chosen);
+            SaveSettings(state);
+            ReloadTemplates(state);
+        }
+        break;
+    case FileBrowserPurpose::NONE:
+        break;
+    }
+}
+
+void EditorUi::BeginOpenScene(EditorState &state)
+{
+    ui.fileBrowserPurpose = FileBrowserPurpose::OPEN_SCENE;
+    OpenFileBrowser(ui.fileBrowser, FileBrowserMode::OPEN_FILE, "Open Scene", GetBrowseStart(state), SCENE_EXTENSION);
+}
+
+void EditorUi::BeginSaveSceneAs(EditorState &state)
+{
+    ui.fileBrowserPurpose = FileBrowserPurpose::SAVE_SCENE;
+    const std::filesystem::path start = state.scenePath.empty() ? GetBrowseStart(state) / ("untitled" + std::string(SCENE_EXTENSION)) : state.scenePath;
+    OpenFileBrowser(ui.fileBrowser, FileBrowserMode::SAVE_FILE, "Save Scene As", start, SCENE_EXTENSION);
+}
+
+Bool EditorUi::SaveCurrentScene(EditorState &state)
+{
+    if (state.scenePath.empty())
+    {
+        BeginSaveSceneAs(state);
+        return false;
+    }
+    return SaveScene(state, state.scenePath);
+}
+} // namespace editor
