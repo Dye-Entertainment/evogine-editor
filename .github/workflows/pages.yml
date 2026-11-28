@@ -18,13 +18,25 @@ jobs:
   build:
     runs-on: ubuntu-24.04
     steps:
-      # evogine is private: SSH_PRIVATE_KEY must be able to read Dye-Entertainment/evogine
-      # (the same secret the evogine CI uses, e.g. a deploy key or machine user key).
-      - name: Checkout repo and the evogine submodule
+      - name: Checkout repo
         uses: actions/checkout@v4
-        with:
-          submodules: true
-          ssh-key: ${{ secrets.SSH_PRIVATE_KEY }}
+
+      # evogine is private: SSH_PRIVATE_KEY must be a key that can read Dye-Entertainment/evogine,
+      # e.g. a read-only deploy key added to the evogine repository. It is only used for the submodule.
+      - name: Checkout the evogine submodule
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+        run: |
+          if [ -z "$SSH_PRIVATE_KEY" ]; then
+            echo "::error::The SSH_PRIVATE_KEY secret is not set. Add a key with read access to Dye-Entertainment/evogine (see README)."
+            exit 1
+          fi
+          eval "$(ssh-agent -s)"
+          echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
+          mkdir -p ~/.ssh
+          ssh-keyscan github.com >> ~/.ssh/known_hosts
+          git submodule update --init --depth 1 evogine
+          ssh-agent -k
 
       - name: Install build tools
         run: sudo apt-get update && sudo apt-get install -y ninja-build clang

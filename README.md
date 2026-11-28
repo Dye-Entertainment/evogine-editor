@@ -37,8 +37,16 @@ make serve-web        # http://localhost:8000
 ```
 
 `.github/workflows/pages.yml` builds this on every push to `master` and deploys it to GitHub Pages.
-It needs the `SSH_PRIVATE_KEY` secret with read access to the private evogine repository, and
-**Settings > Pages > Source** set to **GitHub Actions**.
+It needs **Settings > Pages > Source** set to **GitHub Actions** and an `SSH_PRIVATE_KEY` secret
+that can read the private evogine repository (only the submodule is fetched with it):
+
+```sh
+ssh-keygen -t ed25519 -N "" -C evogine-editor-pages -f evogine_pages_key
+```
+
+Add `evogine_pages_key.pub` to the **evogine** repository under *Settings > Deploy keys* (read-only),
+add the contents of `evogine_pages_key` to **evogine-editor** under *Settings > Secrets and
+variables > Actions* as `SSH_PRIVATE_KEY`, then delete both local files.
 
 Differences in the browser:
 
