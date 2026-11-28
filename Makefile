@@ -1,4 +1,4 @@
-.PHONY: setup setup-web build-evogen configure-linux build-linux run-linux configure-web build-web serve-web
+.PHONY: setup setup-web build-evogen configure-linux build-linux run-linux configure-web build-web serve-web deploy-web
 
 CONFIGURATION ?= Debug
 EVOGINE_DIR ?= $(CURDIR)/evogine
@@ -41,3 +41,7 @@ build-web:
 
 serve-web:
 	python3 -m http.server 8000 --directory $(WEB_BUILD_DIR)
+
+# Builds and publishes $(WEB_BUILD_DIR) to the gh-pages branch
+deploy-web: build-web
+	web/deploy.sh $(WEB_BUILD_DIR)
