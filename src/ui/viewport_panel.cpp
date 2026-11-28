@@ -1,7 +1,9 @@
 #include "viewport_panel.h"
+#include "sprite_atlas_cache.h"
 #include "texture_cache.h"
 #include "ui_state.h"
 #include "platform/host_platform.h"
+#include "resource/sprite_atlas_utils.h"
 #include "scene/editor_scene_utils.h"
 #include "scene/transform_utils.h"
 #include "state/editor_state_utils.h"
@@ -71,10 +73,10 @@ struct ShapeOutline
 struct SpriteQuad
 {
     std::array<ImVec2, 4> corners; // bottom-left, bottom-right, top-right, top-left
+    std::array<ImVec2, 4> uvs{ImVec2(0.0f, 1.0f), ImVec2(1.0f, 1.0f), ImVec2(1.0f, 0.0f), ImVec2(0.0f, 0.0f)};
     std::filesystem::path texture;
     ImU32 tint{IM_COL32_WHITE};
     Int32 layer{0};
-    Bool flipX{false};
 };
 
 struct DrawnEntity
@@ -89,6 +91,12 @@ struct DrawnEntity
 TextureCache &GetTextureCache()
 {
     static TextureCache cache;
+    return cache;
+}
+
+SpriteAtlasCache &GetSpriteAtlasCache()
+{
+    static SpriteAtlasCache cache;
     return cache;
 }
 
@@ -115,10 +123,12 @@ std::optional<std::string> ReadTextField(const ComponentInstance &component, con
     return std::string(text, strnlen(text, field->arrayCount));
 }
 
-// Texture paths are relative to the scene file (or the work directory for an unsaved scene)
+// Texture paths are relative to the scene file (or the work directory for an unsaved scene); a
+// mount prefix such as game:// is treated as the scene's directory
 std::filesystem::path ResolveTexturePath(const EditorState &state, const std::string &texture)
 {
-    const std::filesystem::path path(texture);
+    const auto mount = texture.find("://");
+    const std::filesystem::path path(mount == std::string::npos ? texture : texture.substr(mount + 3));
     if (path.is_absolute())
     {
         return path;
@@ -131,6 +141,94 @@ ImU32 ToColor(const std::array<Float, 4> &color)
 {
     const auto channel = [](const Float value) { return static_cast<Int32>(std::clamp(value, 0.0f, 1.0f) * 255.0f + 0.5f); };
     return IM_COL32(channel(color[0]), channel(color[1]), channel(color[2]), channel(color[3]));
+}
+
+// The entity's SpriteAnimator (any component with an 'animation' text property) picks the frame
+std::optional<UInt32> GetAnimatedSpriteIndex(const EditorState &state, const EditorEntity &entity, const resource::SpriteAtlas &atlas)
+{
+    for (const auto &component : entity.components)
+    {
+        const auto *component_template = state.registry.Find(component.templateName);
+        if (!component_template || component.templateMissing || component.data.size() != component_template->size)
+        {
+            continue;
+        }
+        const auto animation_name = ReadTextField(component, *component_template, "animation");
+        if (!animation_name)
+        {
+            continue;
+        }
+        const auto animation_index = resource::FindAnimationIndex(atlas, *animation_name);
+        if (!animation_index)
+        {
+            return std::nullopt;
+        }
+        const auto &animation = atlas.animations[*animation_index];
+        const Bool playing = ReadFieldValue<Bool>(component, *component_template, "playing", FieldKind::BOOL).value_or(true);
+        const Float speed = ReadFieldValue<Float>(component, *component_template, "speed", FieldKind::FLOAT).value_or(1.0f);
+        const Float time = playing ? static_cast<Float>(state.time) * speed : ReadFieldValue<Float>(component, *component_template, "time", FieldKind::FLOAT).value_or(0.0f);
+        const UInt32 frame = resource::GetAnimationFrameIndex(animation, time);
+        if (frame >= animation.frames.size())
+        {
+            return std::nullopt;
+        }
+        return animation.frames[frame].spriteIndex;
+    }
+    return std::nullopt;
+}
+
+// A component with an 'atlas' text property (the engine's Sprite) draws one sprite of a Sprite
+// Slicer atlas, named by its 'sprite' property or chosen by the entity's animation
+std::optional<SpriteQuad> CollectAtlasSprite(const EditorState &state, const EditorEntity &entity, const ComponentInstance &component, const ComponentTemplate &component_template, const SpatialTransform &world, const Float center_x, const Float center_y, const ViewTransform &view)
+{
+    const auto atlas_path = ReadTextField(component, component_template, "atlas");
+    if (!atlas_path || atlas_path->empty())
+    {
+        return std::nullopt;
+    }
+    const auto *preview = GetSpriteAtlasCache().Get(ResolveTexturePath(state, *atlas_path), state.time);
+    if (!preview)
+    {
+        return std::nullopt;
+    }
+    const resource::SpriteAtlas &atlas = preview->atlas;
+    std::optional<UInt32> sprite_index = GetAnimatedSpriteIndex(state, entity, atlas);
+    if (!sprite_index)
+    {
+        sprite_index = resource::FindSpriteIndex(atlas, ReadTextField(component, component_template, "sprite").value_or(""));
+    }
+    if (!sprite_index)
+    {
+        return std::nullopt;
+    }
+
+    const Float pixels_per_unit = ReadFieldValue<Float>(component, component_template, "pixelsPerUnit", FieldKind::FLOAT).value_or(1.0f);
+    const Bool flip_x = ReadFieldValue<Bool>(component, component_template, "flipX", FieldKind::BOOL).value_or(false);
+    const Bool flip_y = ReadFieldValue<Bool>(component, component_template, "flipY", FieldKind::BOOL).value_or(false);
+    const resource::SpriteQuad quad = resource::GetSpriteQuad(atlas, atlas.sprites[*sprite_index], pixels_per_unit, flip_x, flip_y);
+
+    SpriteQuad sprite;
+    const Float corners[4][2] = {{0, 0}, {1, 0}, {1, 1}, {0, 1}};
+    for (size_t index = 0; index < 4; ++index)
+    {
+        const Float u = corners[index][0];
+        const Float v = corners[index][1];
+        const Vector3 local{quad.positionRect.x + (quad.positionRect.z - quad.positionRect.x) * u, quad.positionRect.y + (quad.positionRect.w - quad.positionRect.y) * v, 0.0f};
+        const Vector3 rotated = Rotate(world.rotation, local);
+        sprite.corners[index] = view.ToScreen(center_x + rotated.x, center_y + rotated.y);
+
+        const Float source_x = flip_x ? 1.0f - u : u;
+        const Float source_y = flip_y ? 1.0f - v : v;
+        const Float stored_x = quad.rotated ? source_y : source_x;
+        const Float stored_y = quad.rotated ? source_x : 1.0f - source_y;
+        sprite.uvs[index] = ImVec2(quad.atlasRect.x + stored_x * quad.atlasRect.z, quad.atlasRect.y + stored_y * quad.atlasRect.w);
+    }
+    sprite.texture = preview->image;
+    if (const auto tint = ReadFieldValue<std::array<Float, 4>>(component, component_template, "tint", FieldKind::FVEC4))
+    {
+        sprite.tint = ToColor(*tint);
+    }
+    return sprite;
 }
 
 void CollectShapes(const EditorState &state, const EditorEntity &entity, const SpatialTransform &world, const ViewTransform &view, DrawnEntity &item)
@@ -168,6 +266,15 @@ void CollectShapes(const EditorState &state, const EditorEntity &entity, const S
                 half_extents = std::array<Float, 2>{extents3->x, extents3->y};
             }
         }
+        if (auto atlas_sprite = CollectAtlasSprite(state, entity, component, *component_template, world, center_x, center_y, view))
+        {
+            ShapeOutline shape;
+            shape.polygon.assign(atlas_sprite->corners.begin(), atlas_sprite->corners.end());
+            shape.isSprite = true;
+            shapes.push_back(std::move(shape));
+            item.sprites.push_back(std::move(*atlas_sprite));
+            continue;
+        }
         const auto texture = ReadTextField(component, *component_template, "texture");
         if (texture && !texture->empty())
         {
@@ -189,9 +296,10 @@ void CollectShapes(const EditorState &state, const EditorEntity &entity, const S
             {
                 sprite.layer = *layer;
             }
-            if (const auto flip_x = ReadFieldValue<Bool>(component, *component_template, "flipX", FieldKind::BOOL))
+            if (ReadFieldValue<Bool>(component, *component_template, "flipX", FieldKind::BOOL).value_or(false))
             {
-                sprite.flipX = *flip_x;
+                std::swap(sprite.uvs[0], sprite.uvs[1]);
+                std::swap(sprite.uvs[2], sprite.uvs[3]);
             }
             // The outline doubles as the pick area
             ShapeOutline shape;
@@ -242,9 +350,8 @@ void DrawSprites(ImDrawList *draw_list, const EditorState &state, const std::vec
             draw_list->AddQuadFilled(c[0], c[1], c[2], c[3], MISSING_TEXTURE_COLOR);
             continue;
         }
-        const Float left = sprite->flipX ? 1.0f : 0.0f;
-        const Float right = 1.0f - left;
-        draw_list->AddImageQuad(ImTextureRef(texture->id), c[0], c[1], c[2], c[3], ImVec2(left, 1.0f), ImVec2(right, 1.0f), ImVec2(right, 0.0f), ImVec2(left, 0.0f), sprite->tint);
+        const auto &uv = sprite->uvs;
+        draw_list->AddImageQuad(ImTextureRef(texture->id), c[0], c[1], c[2], c[3], uv[0], uv[1], uv[2], uv[3], sprite->tint);
     }
 }
 
@@ -345,7 +452,7 @@ void DrawToolbar(ViewportState &viewport)
     ImGui::TextDisabled("(?)");
     if (ImGui::IsItemHovered())
     {
-        ImGui::SetTooltip("Left click: select    Left drag: move (drag the red/green handle to lock an axis)\nMiddle/right drag: pan    Wheel: zoom    F: frame selected    Home: frame all\nShows the X/Y plane of each entity's Transform, plus shapes from\n'halfExtents' and 'radius' properties, and sprites from 'texture' properties\n(path relative to the scene file, sized by 'halfExtents', with optional 'tint', 'layer' and 'flipX').");
+        ImGui::SetTooltip("Left click: select    Left drag: move (drag the red/green handle to lock an axis)\nMiddle/right drag: pan    Wheel: zoom    F: frame selected    Home: frame all\nShows the X/Y plane of each entity's Transform, plus shapes from\n'halfExtents' and 'radius' properties, and sprites from 'texture' properties\n(path relative to the scene file, sized by 'halfExtents', with optional 'tint', 'layer' and 'flipX').\nSprite components draw a sprite of a Sprite Slicer atlas ('atlas', 'sprite', 'pixelsPerUnit',\n'tint', 'flipX', 'flipY'); a SpriteAnimator's 'animation' plays while 'playing' is set.");
     }
 }
 } // namespace

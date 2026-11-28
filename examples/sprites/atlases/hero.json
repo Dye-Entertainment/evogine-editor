@@ -1,0 +1,425 @@
+{
+  "meta": {
+    "app": "Sprite Slicer",
+    "version": "1.0",
+    "image": "hero.png",
+    "format": "RGBA8888",
+    "width": 246,
+    "height": 195,
+    "sourceImage": {
+      "name": "sample.png",
+      "width": 420,
+      "height": 260
+    },
+    "rotation": "clockwise90",
+    "trimmed": true,
+    "padding": {
+      "spacing": 1,
+      "border": 0,
+      "extrude": 0,
+      "trimMargin": 0
+    },
+    "spriteCount": 18,
+    "animationCount": 4
+  },
+  "sprites": {
+    "sprite_001": {
+      "id": "sprite_001",
+      "name": "idle_0",
+      "x": 125,
+      "y": 0,
+      "width": 60,
+      "height": 48,
+      "rotated": true,
+      "trimmed": false,
+      "trimX": 0,
+      "trimY": 0,
+      "sourceWidth": 48,
+      "sourceHeight": 60,
+      "sourceX": 9,
+      "sourceY": 12
+    },
+    "sprite_002": {
+      "id": "sprite_002",
+      "name": "idle_1",
+      "x": 186,
+      "y": 0,
+      "width": 60,
+      "height": 48,
+      "rotated": true,
+      "trimmed": false,
+      "trimX": 0,
+      "trimY": 0,
+      "sourceWidth": 48,
+      "sourceHeight": 60,
+      "sourceX": 81,
+      "sourceY": 12
+    },
+    "sprite_003": {
+      "id": "sprite_003",
+      "name": "idle_2",
+      "x": 125,
+      "y": 49,
+      "width": 60,
+      "height": 48,
+      "rotated": true,
+      "trimmed": false,
+      "trimX": 0,
+      "trimY": 0,
+      "sourceWidth": 48,
+      "sourceHeight": 60,
+      "sourceX": 153,
+      "sourceY": 15
+    },
+    "sprite_004": {
+      "id": "sprite_004",
+      "name": "idle_3",
+      "x": 186,
+      "y": 49,
+      "width": 60,
+      "height": 48,
+      "rotated": true,
+      "trimmed": false,
+      "trimX": 0,
+      "trimY": 0,
+      "sourceWidth": 48,
+      "sourceHeight": 60,
+      "sourceX": 225,
+      "sourceY": 15
+    },
+    "sprite_005": {
+      "id": "sprite_005",
+      "name": "walk_0",
+      "x": 64,
+      "y": 52,
+      "width": 60,
+      "height": 48,
+      "rotated": true,
+      "trimmed": false,
+      "trimX": 0,
+      "trimY": 0,
+      "sourceWidth": 48,
+      "sourceHeight": 60,
+      "sourceX": 9,
+      "sourceY": 102
+    },
+    "sprite_006": {
+      "id": "sprite_006",
+      "name": "walk_1",
+      "x": 0,
+      "y": 61,
+      "width": 60,
+      "height": 48,
+      "rotated": true,
+      "trimmed": false,
+      "trimX": 0,
+      "trimY": 0,
+      "sourceWidth": 48,
+      "sourceHeight": 60,
+      "sourceX": 81,
+      "sourceY": 102
+    },
+    "sprite_007": {
+      "id": "sprite_007",
+      "name": "walk_2",
+      "x": 125,
+      "y": 98,
+      "width": 60,
+      "height": 48,
+      "rotated": true,
+      "trimmed": false,
+      "trimX": 0,
+      "trimY": 0,
+      "sourceWidth": 48,
+      "sourceHeight": 60,
+      "sourceX": 153,
+      "sourceY": 105
+    },
+    "sprite_008": {
+      "id": "sprite_008",
+      "name": "walk_3",
+      "x": 186,
+      "y": 98,
+      "width": 60,
+      "height": 48,
+      "rotated": true,
+      "trimmed": false,
+      "trimX": 0,
+      "trimY": 0,
+      "sourceWidth": 48,
+      "sourceHeight": 60,
+      "sourceX": 225,
+      "sourceY": 102
+    },
+    "sprite_009": {
+      "id": "sprite_009",
+      "name": "walk_4",
+      "x": 61,
+      "y": 101,
+      "width": 60,
+      "height": 48,
+      "rotated": true,
+      "trimmed": false,
+      "trimX": 0,
+      "trimY": 0,
+      "sourceWidth": 48,
+      "sourceHeight": 60,
+      "sourceX": 297,
+      "sourceY": 102
+    },
+    "sprite_010": {
+      "id": "sprite_010",
+      "name": "walk_5",
+      "x": 0,
+      "y": 110,
+      "width": 60,
+      "height": 48,
+      "rotated": true,
+      "trimmed": false,
+      "trimX": 0,
+      "trimY": 0,
+      "sourceWidth": 48,
+      "sourceHeight": 60,
+      "sourceX": 369,
+      "sourceY": 105
+    },
+    "sprite_011": {
+      "id": "sprite_011",
+      "name": "jump_0",
+      "x": 64,
+      "y": 0,
+      "width": 60,
+      "height": 51,
+      "rotated": true,
+      "trimmed": false,
+      "trimX": 0,
+      "trimY": 0,
+      "sourceWidth": 51,
+      "sourceHeight": 60,
+      "sourceX": 6,
+      "sourceY": 198
+    },
+    "sprite_012": {
+      "id": "sprite_012",
+      "name": "jump_1",
+      "x": 122,
+      "y": 147,
+      "width": 60,
+      "height": 48,
+      "rotated": true,
+      "trimmed": false,
+      "trimX": 0,
+      "trimY": 0,
+      "sourceWidth": 48,
+      "sourceHeight": 60,
+      "sourceX": 81,
+      "sourceY": 180
+    },
+    "sprite_013": {
+      "id": "sprite_013",
+      "name": "jump_2",
+      "x": 183,
+      "y": 147,
+      "width": 60,
+      "height": 48,
+      "rotated": true,
+      "trimmed": false,
+      "trimX": 0,
+      "trimY": 0,
+      "sourceWidth": 48,
+      "sourceHeight": 60,
+      "sourceX": 153,
+      "sourceY": 171
+    },
+    "sprite_014": {
+      "id": "sprite_014",
+      "name": "jump_3",
+      "x": 0,
+      "y": 0,
+      "width": 63,
+      "height": 60,
+      "rotated": true,
+      "trimmed": false,
+      "trimX": 0,
+      "trimY": 0,
+      "sourceWidth": 60,
+      "sourceHeight": 63,
+      "sourceX": 219,
+      "sourceY": 195
+    },
+    "sprite_015": {
+      "id": "sprite_015",
+      "name": "coin_0",
+      "x": 92,
+      "y": 150,
+      "width": 21,
+      "height": 18,
+      "rotated": true,
+      "trimmed": false,
+      "trimX": 0,
+      "trimY": 0,
+      "sourceWidth": 18,
+      "sourceHeight": 21,
+      "sourceX": 330,
+      "sourceY": 18
+    },
+    "sprite_016": {
+      "id": "sprite_016",
+      "name": "coin_1",
+      "x": 0,
+      "y": 159,
+      "width": 21,
+      "height": 12,
+      "rotated": true,
+      "trimmed": false,
+      "trimX": 0,
+      "trimY": 0,
+      "sourceWidth": 12,
+      "sourceHeight": 21,
+      "sourceX": 363,
+      "sourceY": 18
+    },
+    "sprite_017": {
+      "id": "sprite_017",
+      "name": "coin_2",
+      "x": 22,
+      "y": 159,
+      "width": 21,
+      "height": 6,
+      "rotated": true,
+      "trimmed": false,
+      "trimX": 0,
+      "trimY": 0,
+      "sourceWidth": 6,
+      "sourceHeight": 21,
+      "sourceX": 396,
+      "sourceY": 18
+    },
+    "sprite_018": {
+      "id": "sprite_018",
+      "name": "heart_0",
+      "x": 61,
+      "y": 150,
+      "width": 30,
+      "height": 27,
+      "rotated": false,
+      "trimmed": false,
+      "trimX": 0,
+      "trimY": 0,
+      "sourceWidth": 30,
+      "sourceHeight": 27,
+      "sourceX": 333,
+      "sourceY": 54
+    }
+  },
+  "animations": {
+    "Idle": {
+      "id": "anim_1",
+      "name": "Idle",
+      "loop": true,
+      "reverse": false,
+      "speed": 1.0,
+      "totalDuration": 800,
+      "frames": [
+        {
+          "sprite": "sprite_001",
+          "duration": 200
+        },
+        {
+          "sprite": "sprite_002",
+          "duration": 200
+        },
+        {
+          "sprite": "sprite_003",
+          "duration": 200
+        },
+        {
+          "sprite": "sprite_004",
+          "duration": 200
+        }
+      ]
+    },
+    "Walking": {
+      "id": "anim_2",
+      "name": "Walking",
+      "loop": true,
+      "reverse": false,
+      "speed": 1.0,
+      "totalDuration": 600,
+      "frames": [
+        {
+          "sprite": "sprite_005",
+          "duration": 100
+        },
+        {
+          "sprite": "sprite_006",
+          "duration": 100
+        },
+        {
+          "sprite": "sprite_007",
+          "duration": 100
+        },
+        {
+          "sprite": "sprite_008",
+          "duration": 100
+        },
+        {
+          "sprite": "sprite_009",
+          "duration": 100
+        },
+        {
+          "sprite": "sprite_010",
+          "duration": 100
+        }
+      ]
+    },
+    "Jumping": {
+      "id": "anim_3",
+      "name": "Jumping",
+      "loop": false,
+      "reverse": false,
+      "speed": 1.0,
+      "totalDuration": 480,
+      "frames": [
+        {
+          "sprite": "sprite_011",
+          "duration": 120
+        },
+        {
+          "sprite": "sprite_012",
+          "duration": 120
+        },
+        {
+          "sprite": "sprite_013",
+          "duration": 120
+        },
+        {
+          "sprite": "sprite_014",
+          "duration": 120
+        }
+      ]
+    },
+    "Coin": {
+      "id": "anim_4",
+      "name": "Coin",
+      "loop": true,
+      "reverse": true,
+      "speed": 1.5,
+      "totalDuration": 270,
+      "frames": [
+        {
+          "sprite": "sprite_015",
+          "duration": 90
+        },
+        {
+          "sprite": "sprite_016",
+          "duration": 90
+        },
+        {
+          "sprite": "sprite_017",
+          "duration": 90
+        }
+      ]
+    }
+  }
+}

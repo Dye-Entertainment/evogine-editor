@@ -53,12 +53,13 @@ Differences in the browser:
 ## Examples
 
 `examples/sprites/sprites.scene.json` is a small 2D scene of pixel-art sprites: ground tiles grouped
-under parent entities, trees, coins, clouds and a player. Open it with **File > Open Scene...** or
+under parent entities, trees and clouds, plus an animated player, spinning coins and a heart from
+a Sprite Slicer atlas (`examples/sprites/atlases/hero.json`). Open it with **File > Open Scene...** or
 `make run-linux ARGS="-scene examples/sprites/sprites.scene.json"`. The web build includes it under
 `/examples` (`?-scene=/examples/sprites/sprites.scene.json`); changes saved there are not kept, so
 use *Save As* into `/projects`.
 
-Its `Sprite` component lives in `examples/sprites/templates`. When a scene is opened, a `templates`
+Its `TexturedSprite` component (one image per sprite) lives in `examples/sprites/templates`. When a scene is opened, a `templates`
 folder next to it is added as a project template folder automatically.
 
 ### Sprites in the Scene view
@@ -74,6 +75,23 @@ Any component with a `texture` text property (`Char` with `array_count`) is draw
 | `flipX` (`Bool`) | Mirror horizontally |
 
 Images are reloaded when they change on disk. Missing images show as a magenta quad.
+
+### Sprite Slicer atlases
+
+The engine's `Sprite` component draws one sprite from an atlas exported by Sprite Slicer (a `.json`
+plus its `.png`), and `SpriteAnimator` plays one of the atlas's animations. The Scene view previews
+both:
+
+| Property | Meaning |
+| --- | --- |
+| `Sprite.atlas` | Atlas `.json` path, relative to the scene file (a `game://` prefix is ignored) |
+| `Sprite.sprite` | Sprite id or name, used when the entity has no `SpriteAnimator` |
+| `Sprite.pixelsPerUnit` | Atlas pixels per world unit; the sprite is centered on its untrimmed size |
+| `Sprite.tint`, `flipX`, `flipY` | Color multiplier and mirroring |
+| `SpriteAnimator.animation` | Animation key or name; frame timing, `loop` and `reverse` come from the atlas |
+| `SpriteAnimator.playing`, `speed`, `time` | Plays with the editor clock while `playing`, otherwise shows the frame at `time` |
+
+The atlas format is described in `evogine/src/backend/nlohmannjson/resource/readers/sprite_atlas/format.md`.
 
 ## How templates are used
 

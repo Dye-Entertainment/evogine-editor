@@ -46,7 +46,7 @@
             0.0
           ]
         },
-        "Sprite": {
+        "TexturedSprite": {
           "texture": "textures/cloud.png",
           "halfExtents": [
             1.0,
@@ -75,7 +75,7 @@
             0.0
           ]
         },
-        "Sprite": {
+        "TexturedSprite": {
           "texture": "textures/cloud.png",
           "halfExtents": [
             0.75,
@@ -118,7 +118,7 @@
             0.0
           ]
         },
-        "Sprite": {
+        "TexturedSprite": {
           "texture": "textures/tree.png",
           "halfExtents": [
             0.5,
@@ -147,7 +147,7 @@
             0.0
           ]
         },
-        "Sprite": {
+        "TexturedSprite": {
           "texture": "textures/tree.png",
           "halfExtents": [
             0.5,
@@ -176,7 +176,7 @@
             0.0
           ]
         },
-        "Sprite": {
+        "TexturedSprite": {
           "texture": "textures/tree.png",
           "halfExtents": [
             0.5,
@@ -233,7 +233,7 @@
             0.0
           ]
         },
-        "Sprite": {
+        "TexturedSprite": {
           "texture": "textures/grass.png",
           "halfExtents": [
             0.5,
@@ -262,7 +262,7 @@
             0.0
           ]
         },
-        "Sprite": {
+        "TexturedSprite": {
           "texture": "textures/grass.png",
           "halfExtents": [
             0.5,
@@ -291,7 +291,7 @@
             0.0
           ]
         },
-        "Sprite": {
+        "TexturedSprite": {
           "texture": "textures/grass.png",
           "halfExtents": [
             0.5,
@@ -320,7 +320,7 @@
             0.0
           ]
         },
-        "Sprite": {
+        "TexturedSprite": {
           "texture": "textures/grass.png",
           "halfExtents": [
             0.5,
@@ -349,7 +349,7 @@
             0.0
           ]
         },
-        "Sprite": {
+        "TexturedSprite": {
           "texture": "textures/grass.png",
           "halfExtents": [
             0.5,
@@ -378,7 +378,7 @@
             0.0
           ]
         },
-        "Sprite": {
+        "TexturedSprite": {
           "texture": "textures/grass.png",
           "halfExtents": [
             0.5,
@@ -407,7 +407,7 @@
             0.0
           ]
         },
-        "Sprite": {
+        "TexturedSprite": {
           "texture": "textures/grass.png",
           "halfExtents": [
             0.5,
@@ -436,7 +436,7 @@
             0.0
           ]
         },
-        "Sprite": {
+        "TexturedSprite": {
           "texture": "textures/grass.png",
           "halfExtents": [
             0.5,
@@ -465,7 +465,7 @@
             0.0
           ]
         },
-        "Sprite": {
+        "TexturedSprite": {
           "texture": "textures/grass.png",
           "halfExtents": [
             0.5,
@@ -494,7 +494,7 @@
             0.0
           ]
         },
-        "Sprite": {
+        "TexturedSprite": {
           "texture": "textures/grass.png",
           "halfExtents": [
             0.5,
@@ -523,7 +523,7 @@
             0.0
           ]
         },
-        "Sprite": {
+        "TexturedSprite": {
           "texture": "textures/grass.png",
           "halfExtents": [
             0.5,
@@ -552,7 +552,7 @@
             0.0
           ]
         },
-        "Sprite": {
+        "TexturedSprite": {
           "texture": "textures/grass.png",
           "halfExtents": [
             0.5,
@@ -581,7 +581,7 @@
             0.0
           ]
         },
-        "Sprite": {
+        "TexturedSprite": {
           "texture": "textures/grass.png",
           "halfExtents": [
             0.5,
@@ -624,7 +624,7 @@
             0.0
           ]
         },
-        "Sprite": {
+        "TexturedSprite": {
           "texture": "textures/dirt.png",
           "halfExtents": [
             0.5,
@@ -653,7 +653,7 @@
             0.0
           ]
         },
-        "Sprite": {
+        "TexturedSprite": {
           "texture": "textures/dirt.png",
           "halfExtents": [
             0.5,
@@ -682,7 +682,7 @@
             0.0
           ]
         },
-        "Sprite": {
+        "TexturedSprite": {
           "texture": "textures/dirt.png",
           "halfExtents": [
             0.5,
@@ -711,7 +711,7 @@
             0.0
           ]
         },
-        "Sprite": {
+        "TexturedSprite": {
           "texture": "textures/dirt.png",
           "halfExtents": [
             0.5,
@@ -740,7 +740,7 @@
             0.0
           ]
         },
-        "Sprite": {
+        "TexturedSprite": {
           "texture": "textures/dirt.png",
           "halfExtents": [
             0.5,
@@ -769,7 +769,7 @@
             0.0
           ]
         },
-        "Sprite": {
+        "TexturedSprite": {
           "texture": "textures/dirt.png",
           "halfExtents": [
             0.5,
@@ -798,7 +798,7 @@
             0.0
           ]
         },
-        "Sprite": {
+        "TexturedSprite": {
           "texture": "textures/dirt.png",
           "halfExtents": [
             0.5,
@@ -827,7 +827,7 @@
             0.0
           ]
         },
-        "Sprite": {
+        "TexturedSprite": {
           "texture": "textures/dirt.png",
           "halfExtents": [
             0.5,
@@ -856,7 +856,7 @@
             0.0
           ]
         },
-        "Sprite": {
+        "TexturedSprite": {
           "texture": "textures/dirt.png",
           "halfExtents": [
             0.5,
@@ -885,7 +885,7 @@
             0.0
           ]
         },
-        "Sprite": {
+        "TexturedSprite": {
           "texture": "textures/dirt.png",
           "halfExtents": [
             0.5,
@@ -914,7 +914,7 @@
             0.0
           ]
         },
-        "Sprite": {
+        "TexturedSprite": {
           "texture": "textures/dirt.png",
           "halfExtents": [
             0.5,
@@ -943,7 +943,7 @@
             0.0
           ]
         },
-        "Sprite": {
+        "TexturedSprite": {
           "texture": "textures/dirt.png",
           "halfExtents": [
             0.5,
@@ -972,7 +972,7 @@
             0.0
           ]
         },
-        "Sprite": {
+        "TexturedSprite": {
           "texture": "textures/dirt.png",
           "halfExtents": [
             0.5,
@@ -1016,19 +1016,22 @@
           ]
         },
         "Sprite": {
-          "texture": "textures/coin.png",
-          "halfExtents": [
-            0.4,
-            0.4
-          ],
+          "atlas": "atlases/hero.json",
+          "sprite": "coin_0",
+          "pixelsPerUnit": 24.0,
           "tint": [
             1.0,
             1.0,
             1.0,
             1.0
           ],
-          "layer": 3,
-          "flipX": false
+          "flipX": false,
+          "flipY": false
+        },
+        "SpriteAnimator": {
+          "animation": "Coin",
+          "playing": true,
+          "speed": 1.0
         }
       }
     },
@@ -1045,19 +1048,22 @@
           ]
         },
         "Sprite": {
-          "texture": "textures/coin.png",
-          "halfExtents": [
-            0.4,
-            0.4
-          ],
+          "atlas": "atlases/hero.json",
+          "sprite": "coin_0",
+          "pixelsPerUnit": 24.0,
           "tint": [
             1.0,
             1.0,
             1.0,
             1.0
           ],
-          "layer": 3,
-          "flipX": false
+          "flipX": false,
+          "flipY": false
+        },
+        "SpriteAnimator": {
+          "animation": "Coin",
+          "playing": true,
+          "speed": 1.0
         }
       }
     },
@@ -1074,19 +1080,22 @@
           ]
         },
         "Sprite": {
-          "texture": "textures/coin.png",
-          "halfExtents": [
-            0.4,
-            0.4
-          ],
+          "atlas": "atlases/hero.json",
+          "sprite": "coin_0",
+          "pixelsPerUnit": 24.0,
           "tint": [
             1.0,
             1.0,
             1.0,
             1.0
           ],
-          "layer": 3,
-          "flipX": false
+          "flipX": false,
+          "flipY": false
+        },
+        "SpriteAnimator": {
+          "animation": "Coin",
+          "playing": true,
+          "speed": 1.0
         }
       }
     },
@@ -1098,24 +1107,54 @@
         "Transform": {
           "localPosition": [
             -1.0,
-            -1.0,
+            -0.875,
             0.0
           ]
         },
         "Sprite": {
-          "texture": "textures/player.png",
-          "halfExtents": [
-            0.5,
-            0.5
-          ],
+          "atlas": "atlases/hero.json",
+          "sprite": "idle_0",
+          "pixelsPerUnit": 48.0,
           "tint": [
             1.0,
             1.0,
             1.0,
             1.0
           ],
-          "layer": 4,
-          "flipX": false
+          "flipX": false,
+          "flipY": false
+        },
+        "SpriteAnimator": {
+          "animation": "Walking",
+          "playing": true,
+          "speed": 1.0
+        }
+      }
+    },
+    {
+      "id": 43,
+      "name": "Heart",
+      "parent": 0,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            -5.0,
+            2.0,
+            0.0
+          ]
+        },
+        "Sprite": {
+          "atlas": "atlases/hero.json",
+          "sprite": "heart_0",
+          "pixelsPerUnit": 24.0,
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "flipX": false,
+          "flipY": false
         }
       }
     }
