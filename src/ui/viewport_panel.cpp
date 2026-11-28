@@ -1,6 +1,7 @@
 #include "viewport_panel.h"
 #include "sprite_atlas_cache.h"
 #include "texture_cache.h"
+#include "tiled_map_cache.h"
 #include "ui_state.h"
 #include "platform/host_platform.h"
 #include "resource/sprite_atlas_utils.h"
@@ -99,6 +100,16 @@ SpriteAtlasCache &GetSpriteAtlasCache()
     static SpriteAtlasCache cache;
     return cache;
 }
+
+TiledMapCache &GetTiledMapCache()
+{
+    static TiledMapCache cache;
+    return cache;
+}
+
+// Tile quads draw below every sprite, in layer order
+constexpr Int32 TILE_LAYER_BASE = std::numeric_limits<Int32>::min();
+constexpr UInt32 TILED_GID_MASK = 0x1FFFFFFFu;
 
 template <typename T> std::optional<T> ReadFieldValue(const ComponentInstance &component, const ComponentTemplate &component_template, const Char *name, const FieldKind kind)
 {
@@ -231,6 +242,75 @@ std::optional<SpriteQuad> CollectAtlasSprite(const EditorState &state, const Edi
     return sprite;
 }
 
+// A component with a 'tilemap' text property draws that Tiled map with its top-left corner on the
+// entity, one world unit per map pixel and y up
+void CollectTilemap(const EditorState &state, const ComponentInstance &component, const ComponentTemplate &component_template, const SpatialTransform &world, const ViewTransform &view, DrawnEntity &item)
+{
+    const auto tilemap = ReadTextField(component, component_template, "tilemap");
+    if (!tilemap || tilemap->empty())
+    {
+        return;
+    }
+    const auto *map = GetTiledMapCache().Get(ResolveTexturePath(state, *tilemap), state.time);
+    if (!map)
+    {
+        return;
+    }
+    for (size_t layer = 0; layer < map->layers.size(); ++layer)
+    {
+        const auto &gids = map->layers[layer];
+        for (Int32 ty = 0; ty < map->height; ++ty)
+        {
+            for (Int32 tx = 0; tx < map->width; ++tx)
+            {
+                const UInt32 gid = gids[static_cast<size_t>(ty * map->width + tx)] & TILED_GID_MASK;
+                if (gid == 0)
+                {
+                    continue;
+                }
+                const PreviewTileset *tileset = nullptr;
+                for (const auto &candidate : map->tilesets)
+                {
+                    if (candidate.firstGid <= gid)
+                    {
+                        tileset = &candidate;
+                    }
+                }
+                if (!tileset)
+                {
+                    continue;
+                }
+                const UInt32 local = gid - tileset->firstGid;
+                const auto column = static_cast<Float>(local % static_cast<UInt32>(tileset->columns));
+                const auto row = static_cast<Float>(local / static_cast<UInt32>(tileset->columns));
+                const Float source_x = static_cast<Float>(tileset->margin) + column * static_cast<Float>(tileset->tileWidth + tileset->spacing);
+                const Float source_y = static_cast<Float>(tileset->margin) + row * static_cast<Float>(tileset->tileHeight + tileset->spacing);
+                const Float u0 = source_x / static_cast<Float>(tileset->imageWidth);
+                const Float v0 = source_y / static_cast<Float>(tileset->imageHeight);
+                const Float u1 = (source_x + static_cast<Float>(tileset->tileWidth)) / static_cast<Float>(tileset->imageWidth);
+                const Float v1 = (source_y + static_cast<Float>(tileset->tileHeight)) / static_cast<Float>(tileset->imageHeight);
+
+                // Tiles taller than the map grid hang upwards from the cell's bottom edge, as in Tiled
+                const Float left = static_cast<Float>(tx * map->tileWidth);
+                const Float bottom = -static_cast<Float>((ty + 1) * map->tileHeight);
+                const Float right = left + static_cast<Float>(tileset->tileWidth);
+                const Float top = bottom + static_cast<Float>(tileset->tileHeight);
+                SpriteQuad quad;
+                const Float corners[4][2] = {{left, bottom}, {right, bottom}, {right, top}, {left, top}};
+                for (size_t index = 0; index < 4; ++index)
+                {
+                    const Vector3 rotated = Rotate(world.rotation, Vector3{corners[index][0], corners[index][1], 0.0f});
+                    quad.corners[index] = view.ToScreen(world.position.x + rotated.x, world.position.y + rotated.y);
+                }
+                quad.uvs = {ImVec2(u0, v1), ImVec2(u1, v1), ImVec2(u1, v0), ImVec2(u0, v0)};
+                quad.texture = tileset->image;
+                quad.layer = TILE_LAYER_BASE + static_cast<Int32>(layer);
+                item.sprites.push_back(std::move(quad));
+            }
+        }
+    }
+}
+
 void CollectShapes(const EditorState &state, const EditorEntity &entity, const SpatialTransform &world, const ViewTransform &view, DrawnEntity &item)
 {
     std::vector<ShapeOutline> &shapes = item.shapes;
@@ -266,6 +346,7 @@ void CollectShapes(const EditorState &state, const EditorEntity &entity, const S
                 half_extents = std::array<Float, 2>{extents3->x, extents3->y};
             }
         }
+        CollectTilemap(state, component, *component_template, world, view, item);
         if (auto atlas_sprite = CollectAtlasSprite(state, entity, component, *component_template, world, center_x, center_y, view))
         {
             ShapeOutline shape;
@@ -341,9 +422,14 @@ void DrawSprites(ImDrawList *draw_list, const EditorState &state, const std::vec
     }
     // Lower layers first; within a layer, hierarchy order
     std::stable_sort(sprites.begin(), sprites.end(), [](const SpriteQuad *a, const SpriteQuad *b) { return a->layer < b->layer; });
+    const std::filesystem::path *last_path = nullptr;
+    const PreviewTexture *last_texture = nullptr;
     for (const auto *sprite : sprites)
     {
-        const auto *texture = GetTextureCache().Get(sprite->texture, state.time);
+        // Tile layers draw hundreds of quads from one image
+        const auto *texture = last_path && *last_path == sprite->texture ? last_texture : GetTextureCache().Get(sprite->texture, state.time);
+        last_path = &sprite->texture;
+        last_texture = texture;
         const auto &c = sprite->corners;
         if (!texture)
         {

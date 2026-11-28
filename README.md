@@ -93,6 +93,13 @@ both:
 
 The atlas format is described in `evogine/src/backend/nlohmannjson/resource/readers/sprite_atlas/format.md`.
 
+### Tiled maps
+
+A component with a `tilemap` text property (for example a game's own `MapInfo` component) draws
+that Tiled JSON map in the Scene view, below every sprite, with the map's top-left corner on the
+entity and one world unit per map pixel (y up). Tile layers must be uncompressed; tilesets can be
+embedded or external JSON (`.tsj`). The map is reloaded when its file changes on disk.
+
 ## How templates are used
 
 * Engine template folders are discovered at configure time and baked into the binary; project
