@@ -50,6 +50,31 @@ Differences in the browser:
   are lost on reload, so create new templates in a project folder under `/projects`.
 * Command line options can be passed as URL parameters, e.g. `?-scene=/projects/level.scene.json`.
 
+## Examples
+
+`examples/sprites/sprites.scene.json` is a small 2D scene of pixel-art sprites: ground tiles grouped
+under parent entities, trees, coins, clouds and a player. Open it with **File > Open Scene...** or
+`make run-linux ARGS="-scene examples/sprites/sprites.scene.json"`. The web build includes it under
+`/examples` (`?-scene=/examples/sprites/sprites.scene.json`); changes saved there are not kept, so
+use *Save As* into `/projects`.
+
+Its `Sprite` component lives in `examples/sprites/templates`. When a scene is opened, a `templates`
+folder next to it is added as a project template folder automatically.
+
+### Sprites in the Scene view
+
+Any component with a `texture` text property (`Char` with `array_count`) is drawn as a textured quad:
+
+| Property | Meaning |
+| --- | --- |
+| `texture` | Image path, relative to the scene file (or absolute) |
+| `halfExtents` (`FVec2`) | Half the size in world units (default 0.5, 0.5) |
+| `tint` (`FVec4`) | Color multiplier, RGBA 0..1 |
+| `layer` (`Int32`) | Draw order, lower first |
+| `flipX` (`Bool`) | Mirror horizontally |
+
+Images are reloaded when they change on disk. Missing images show as a magenta quad.
+
 ## How templates are used
 
 * Engine template folders are discovered at configure time and baked into the binary; project

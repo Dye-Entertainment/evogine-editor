@@ -1,5 +1,7 @@
 #include "viewport_panel.h"
+#include "texture_cache.h"
 #include "ui_state.h"
+#include "platform/host_platform.h"
 #include "scene/editor_scene_utils.h"
 #include "scene/transform_utils.h"
 #include "state/editor_state_utils.h"
@@ -14,6 +16,7 @@
 #include <imgui.h>
 #include <limits>
 #include <optional>
+#include <string>
 #include <vector>
 #include "compiled/warning_on.h"
 
@@ -36,6 +39,7 @@ const ImU32 ENTITY_COLOR = IM_COL32(200, 205, 215, 255);
 const ImU32 SELECTED_COLOR = IM_COL32(255, 170, 40, 255);
 const ImU32 SHAPE_COLOR = IM_COL32(90, 170, 255, 170);
 const ImU32 LABEL_COLOR = IM_COL32(220, 220, 220, 200);
+const ImU32 MISSING_TEXTURE_COLOR = IM_COL32(255, 0, 255, 110);
 
 struct ViewTransform
 {
@@ -60,6 +64,17 @@ struct ShapeOutline
 {
     std::vector<ImVec2> polygon;
     std::optional<std::pair<ImVec2, Float>> circle;
+    Bool isSprite{false};
+};
+
+// A component with a 'texture' string property, drawn as a textured quad
+struct SpriteQuad
+{
+    std::array<ImVec2, 4> corners; // bottom-left, bottom-right, top-right, top-left
+    std::filesystem::path texture;
+    ImU32 tint{IM_COL32_WHITE};
+    Int32 layer{0};
+    Bool flipX{false};
 };
 
 struct DrawnEntity
@@ -68,7 +83,14 @@ struct DrawnEntity
     SpatialTransform world;
     ImVec2 screen;
     std::vector<ShapeOutline> shapes;
+    std::vector<SpriteQuad> sprites;
 };
+
+TextureCache &GetTextureCache()
+{
+    static TextureCache cache;
+    return cache;
+}
 
 template <typename T> std::optional<T> ReadFieldValue(const ComponentInstance &component, const ComponentTemplate &component_template, const Char *name, const FieldKind kind)
 {
@@ -82,9 +104,38 @@ template <typename T> std::optional<T> ReadFieldValue(const ComponentInstance &c
     return value;
 }
 
-std::vector<ShapeOutline> CollectShapes(const EditorState &state, const EditorEntity &entity, const SpatialTransform &world, const ViewTransform &view)
+std::optional<std::string> ReadTextField(const ComponentInstance &component, const ComponentTemplate &component_template, const Char *name)
 {
-    std::vector<ShapeOutline> shapes;
+    const auto *field = FindField(component_template, name);
+    if (!field || field->type.kind != FieldKind::CHAR || field->arrayCount <= 1 || field->offset + field->arrayCount > component.data.size())
+    {
+        return std::nullopt;
+    }
+    const auto *text = reinterpret_cast<const Char *>(component.data.data() + field->offset);
+    return std::string(text, strnlen(text, field->arrayCount));
+}
+
+// Texture paths are relative to the scene file (or the work directory for an unsaved scene)
+std::filesystem::path ResolveTexturePath(const EditorState &state, const std::string &texture)
+{
+    const std::filesystem::path path(texture);
+    if (path.is_absolute())
+    {
+        return path;
+    }
+    const auto base = state.scenePath.empty() ? host::GetWorkDirectory() : state.scenePath.parent_path();
+    return base / path;
+}
+
+ImU32 ToColor(const std::array<Float, 4> &color)
+{
+    const auto channel = [](const Float value) { return static_cast<Int32>(std::clamp(value, 0.0f, 1.0f) * 255.0f + 0.5f); };
+    return IM_COL32(channel(color[0]), channel(color[1]), channel(color[2]), channel(color[3]));
+}
+
+void CollectShapes(const EditorState &state, const EditorEntity &entity, const SpatialTransform &world, const ViewTransform &view, DrawnEntity &item)
+{
+    std::vector<ShapeOutline> &shapes = item.shapes;
     for (const auto &component : entity.components)
     {
         const auto *component_template = state.registry.Find(component.templateName);
@@ -117,7 +168,39 @@ std::vector<ShapeOutline> CollectShapes(const EditorState &state, const EditorEn
                 half_extents = std::array<Float, 2>{extents3->x, extents3->y};
             }
         }
-        if (half_extents)
+        const auto texture = ReadTextField(component, *component_template, "texture");
+        if (texture && !texture->empty())
+        {
+            const std::array<Float, 2> sprite_extents = half_extents.value_or(std::array<Float, 2>{0.5f, 0.5f});
+            SpriteQuad sprite;
+            const Float corners[4][2] = {{-1, -1}, {1, -1}, {1, 1}, {-1, 1}};
+            for (size_t index = 0; index < 4; ++index)
+            {
+                const Vector3 local{corners[index][0] * sprite_extents[0], corners[index][1] * sprite_extents[1], 0.0f};
+                const Vector3 rotated = Rotate(world.rotation, local);
+                sprite.corners[index] = view.ToScreen(center_x + rotated.x, center_y + rotated.y);
+            }
+            sprite.texture = ResolveTexturePath(state, *texture);
+            if (const auto tint = ReadFieldValue<std::array<Float, 4>>(component, *component_template, "tint", FieldKind::FVEC4))
+            {
+                sprite.tint = ToColor(*tint);
+            }
+            if (const auto layer = ReadFieldValue<Int32>(component, *component_template, "layer", FieldKind::INT32))
+            {
+                sprite.layer = *layer;
+            }
+            if (const auto flip_x = ReadFieldValue<Bool>(component, *component_template, "flipX", FieldKind::BOOL))
+            {
+                sprite.flipX = *flip_x;
+            }
+            // The outline doubles as the pick area
+            ShapeOutline shape;
+            shape.polygon.assign(sprite.corners.begin(), sprite.corners.end());
+            shape.isSprite = true;
+            shapes.push_back(std::move(shape));
+            item.sprites.push_back(std::move(sprite));
+        }
+        else if (half_extents)
         {
             ShapeOutline shape;
             const Float corners[4][2] = {{-1, -1}, {1, -1}, {1, 1}, {-1, 1}};
@@ -136,7 +219,33 @@ std::vector<ShapeOutline> CollectShapes(const EditorState &state, const EditorEn
             shapes.push_back(std::move(shape));
         }
     }
-    return shapes;
+}
+
+void DrawSprites(ImDrawList *draw_list, const EditorState &state, const std::vector<DrawnEntity> &drawn)
+{
+    std::vector<const SpriteQuad *> sprites;
+    for (const auto &item : drawn)
+    {
+        for (const auto &sprite : item.sprites)
+        {
+            sprites.push_back(&sprite);
+        }
+    }
+    // Lower layers first; within a layer, hierarchy order
+    std::stable_sort(sprites.begin(), sprites.end(), [](const SpriteQuad *a, const SpriteQuad *b) { return a->layer < b->layer; });
+    for (const auto *sprite : sprites)
+    {
+        const auto *texture = GetTextureCache().Get(sprite->texture, state.time);
+        const auto &c = sprite->corners;
+        if (!texture)
+        {
+            draw_list->AddQuadFilled(c[0], c[1], c[2], c[3], MISSING_TEXTURE_COLOR);
+            continue;
+        }
+        const Float left = sprite->flipX ? 1.0f : 0.0f;
+        const Float right = 1.0f - left;
+        draw_list->AddImageQuad(ImTextureRef(texture->id), c[0], c[1], c[2], c[3], ImVec2(left, 1.0f), ImVec2(right, 1.0f), ImVec2(right, 0.0f), ImVec2(left, 0.0f), sprite->tint);
+    }
 }
 
 Bool PointInPolygon(const std::vector<ImVec2> &polygon, const ImVec2 &point)
@@ -221,6 +330,8 @@ void DrawToolbar(ViewportState &viewport)
     ImGui::SameLine();
     ImGui::Checkbox("Shapes", &viewport.showShapes);
     ImGui::SameLine();
+    ImGui::Checkbox("Sprites", &viewport.showSprites);
+    ImGui::SameLine();
     if (ImGui::Button("Frame All"))
     {
         viewport.requestFrameAll = true;
@@ -234,7 +345,7 @@ void DrawToolbar(ViewportState &viewport)
     ImGui::TextDisabled("(?)");
     if (ImGui::IsItemHovered())
     {
-        ImGui::SetTooltip("Left click: select    Left drag: move (drag the red/green handle to lock an axis)\nMiddle/right drag: pan    Wheel: zoom    F: frame selected    Home: frame all\nShows the X/Y plane of each entity's Transform, plus shapes from\n'halfExtents' and 'radius' properties.");
+        ImGui::SetTooltip("Left click: select    Left drag: move (drag the red/green handle to lock an axis)\nMiddle/right drag: pan    Wheel: zoom    F: frame selected    Home: frame all\nShows the X/Y plane of each entity's Transform, plus shapes from\n'halfExtents' and 'radius' properties, and sprites from 'texture' properties\n(path relative to the scene file, sized by 'halfExtents', with optional 'tint', 'layer' and 'flipX').");
     }
 }
 } // namespace
@@ -280,25 +391,39 @@ void DrawViewportPanel(EditorState &state, UiState &ui)
             item.id = id;
             item.world = ComputeWorldTransform(state.scene, state.registry, id);
             item.screen = view.ToScreen(item.world.position.x, item.world.position.y);
-            item.shapes = CollectShapes(state, entity, item.world, view);
+            CollectShapes(state, entity, item.world, view, item);
             drawn.push_back(std::move(item));
         }
     };
     collect();
 
-    if (viewport.requestFrameAll || (hovered && ImGui::IsKeyPressed(ImGuiKey_Home)))
+    // The docked layout only has its final size after the first frames, so an initial request waits
+    constexpr Int32 LAYOUT_SETTLE_FRAMES = 3;
+    if ((viewport.requestFrameAll && ImGui::GetFrameCount() > LAYOUT_SETTLE_FRAMES) || (hovered && ImGui::IsKeyPressed(ImGuiKey_Home)))
     {
         viewport.requestFrameAll = false;
         if (!drawn.empty())
         {
             Float min_x = std::numeric_limits<Float>::max(), min_y = min_x;
             Float max_x = -min_x, max_y = -min_x;
+            const auto include = [&](const Float x, const Float y)
+            {
+                min_x = std::min(min_x, x);
+                max_x = std::max(max_x, x);
+                min_y = std::min(min_y, y);
+                max_y = std::max(max_y, y);
+            };
             for (const auto &item : drawn)
             {
-                min_x = std::min(min_x, item.world.position.x);
-                max_x = std::max(max_x, item.world.position.x);
-                min_y = std::min(min_y, item.world.position.y);
-                max_y = std::max(max_y, item.world.position.y);
+                include(item.world.position.x, item.world.position.y);
+                for (const auto &sprite : item.sprites)
+                {
+                    for (const auto &corner : sprite.corners)
+                    {
+                        const ImVec2 world = view.ToWorld(corner);
+                        include(world.x, world.y);
+                    }
+                }
             }
             FrameBounds(viewport, canvas_size, min_x - 1.0f, min_y - 1.0f, max_x + 1.0f, max_y + 1.0f);
         }
@@ -452,6 +577,10 @@ void DrawViewportPanel(EditorState &state, UiState &ui)
     draw_list->PushClipRect(canvas_origin, canvas_end, true);
     draw_list->AddRectFilled(canvas_origin, canvas_end, BACKGROUND_COLOR);
     DrawGrid(draw_list, view, viewport);
+    if (viewport.showSprites)
+    {
+        DrawSprites(draw_list, state, drawn);
+    }
 
     for (const auto &item : drawn)
     {
@@ -470,6 +599,11 @@ void DrawViewportPanel(EditorState &state, UiState &ui)
         {
             for (const auto &shape : item.shapes)
             {
+                // Sprite bounds would clutter the view; outline them only when selected or hidden
+                if (shape.isSprite && viewport.showSprites && !is_selected)
+                {
+                    continue;
+                }
                 const ImU32 color = is_selected ? SELECTED_COLOR : SHAPE_COLOR;
                 if (shape.circle)
                 {

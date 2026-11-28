@@ -38,6 +38,7 @@ struct ViewportState
     Bool showGrid{true};
     Bool showLabels{true};
     Bool showShapes{true};
+    Bool showSprites{true};
     Bool requestFrameAll{true};
     Bool requestFrameSelection{false};
     Bool isDraggingEntity{false};

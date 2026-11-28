@@ -137,8 +137,28 @@ void NewScene(EditorState &state)
     Log(state, LogLevel::INFO, "New scene");
 }
 
+namespace
+{
+// A 'templates' folder next to a scene holds that project's component templates: register it
+// before loading so the scene's components resolve.
+void AddSceneTemplateDirectory(EditorState &state, const std::filesystem::path &scene_path)
+{
+    const auto directory = std::filesystem::absolute(scene_path).parent_path() / "templates";
+    std::error_code error_code;
+    if (!std::filesystem::is_directory(directory, error_code) || !state.registry.AddDirectory(directory, false))
+    {
+        return;
+    }
+    state.settings.projectTemplateDirectories.push_back(directory);
+    SaveSettings(state);
+    ReloadTemplates(state);
+    Log(state, LogLevel::INFO, "Added template folder " + directory.string());
+}
+} // namespace
+
 Bool OpenScene(EditorState &state, const std::filesystem::path &path)
 {
+    AddSceneTemplateDirectory(state, path);
     std::vector<std::string> warnings;
     std::string error;
     auto scene = LoadSceneFile(path, state.registry, warnings, error);

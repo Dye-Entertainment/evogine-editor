@@ -1,0 +1,1123 @@
+{
+  "format": "evogine-scene",
+  "version": 1,
+  "entities": [
+    {
+      "id": 1,
+      "name": "Camera",
+      "parent": 0,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        "OrthographicCamera": {
+          "zNear": 0.1,
+          "zFar": 100.0
+        }
+      }
+    },
+    {
+      "id": 2,
+      "name": "Sky",
+      "parent": 0,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "id": 3,
+      "name": "Cloud",
+      "parent": 2,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            -4.0,
+            3.0,
+            0.0
+          ]
+        },
+        "Sprite": {
+          "texture": "textures/cloud.png",
+          "halfExtents": [
+            1.0,
+            0.5
+          ],
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "layer": 0,
+          "flipX": false
+        }
+      }
+    },
+    {
+      "id": 4,
+      "name": "Cloud Far",
+      "parent": 2,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            3.5,
+            3.5,
+            0.0
+          ]
+        },
+        "Sprite": {
+          "texture": "textures/cloud.png",
+          "halfExtents": [
+            0.75,
+            0.375
+          ],
+          "tint": [
+            0.85,
+            0.9,
+            1.0,
+            0.8
+          ],
+          "layer": 0,
+          "flipX": true
+        }
+      }
+    },
+    {
+      "id": 5,
+      "name": "Trees",
+      "parent": 0,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            0.0,
+            -0.5,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "id": 6,
+      "name": "Tree",
+      "parent": 5,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            -5.0,
+            0.0,
+            0.0
+          ]
+        },
+        "Sprite": {
+          "texture": "textures/tree.png",
+          "halfExtents": [
+            0.5,
+            1.0
+          ],
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "layer": 1,
+          "flipX": false
+        }
+      }
+    },
+    {
+      "id": 7,
+      "name": "Tree Back",
+      "parent": 5,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            -3.75,
+            0.25,
+            0.0
+          ]
+        },
+        "Sprite": {
+          "texture": "textures/tree.png",
+          "halfExtents": [
+            0.5,
+            1.0
+          ],
+          "tint": [
+            0.7,
+            0.8,
+            0.75,
+            1.0
+          ],
+          "layer": 1,
+          "flipX": false
+        }
+      }
+    },
+    {
+      "id": 8,
+      "name": "Tree",
+      "parent": 5,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            5.0,
+            0.0,
+            0.0
+          ]
+        },
+        "Sprite": {
+          "texture": "textures/tree.png",
+          "halfExtents": [
+            0.5,
+            1.0
+          ],
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "layer": 1,
+          "flipX": false
+        }
+      }
+    },
+    {
+      "id": 9,
+      "name": "Ground",
+      "parent": 0,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            0.0,
+            -2.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "id": 10,
+      "name": "Grass",
+      "parent": 9,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "id": 11,
+      "name": "Grass 1",
+      "parent": 10,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            -6.0,
+            0.0,
+            0.0
+          ]
+        },
+        "Sprite": {
+          "texture": "textures/grass.png",
+          "halfExtents": [
+            0.5,
+            0.5
+          ],
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "layer": 2,
+          "flipX": false
+        }
+      }
+    },
+    {
+      "id": 12,
+      "name": "Grass 2",
+      "parent": 10,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            -5.0,
+            0.0,
+            0.0
+          ]
+        },
+        "Sprite": {
+          "texture": "textures/grass.png",
+          "halfExtents": [
+            0.5,
+            0.5
+          ],
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "layer": 2,
+          "flipX": false
+        }
+      }
+    },
+    {
+      "id": 13,
+      "name": "Grass 3",
+      "parent": 10,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            -4.0,
+            0.0,
+            0.0
+          ]
+        },
+        "Sprite": {
+          "texture": "textures/grass.png",
+          "halfExtents": [
+            0.5,
+            0.5
+          ],
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "layer": 2,
+          "flipX": false
+        }
+      }
+    },
+    {
+      "id": 14,
+      "name": "Grass 4",
+      "parent": 10,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            -3.0,
+            0.0,
+            0.0
+          ]
+        },
+        "Sprite": {
+          "texture": "textures/grass.png",
+          "halfExtents": [
+            0.5,
+            0.5
+          ],
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "layer": 2,
+          "flipX": false
+        }
+      }
+    },
+    {
+      "id": 15,
+      "name": "Grass 5",
+      "parent": 10,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            -2.0,
+            0.0,
+            0.0
+          ]
+        },
+        "Sprite": {
+          "texture": "textures/grass.png",
+          "halfExtents": [
+            0.5,
+            0.5
+          ],
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "layer": 2,
+          "flipX": false
+        }
+      }
+    },
+    {
+      "id": 16,
+      "name": "Grass 6",
+      "parent": 10,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            -1.0,
+            0.0,
+            0.0
+          ]
+        },
+        "Sprite": {
+          "texture": "textures/grass.png",
+          "halfExtents": [
+            0.5,
+            0.5
+          ],
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "layer": 2,
+          "flipX": false
+        }
+      }
+    },
+    {
+      "id": 17,
+      "name": "Grass 7",
+      "parent": 10,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "Sprite": {
+          "texture": "textures/grass.png",
+          "halfExtents": [
+            0.5,
+            0.5
+          ],
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "layer": 2,
+          "flipX": false
+        }
+      }
+    },
+    {
+      "id": 18,
+      "name": "Grass 8",
+      "parent": 10,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            1.0,
+            0.0,
+            0.0
+          ]
+        },
+        "Sprite": {
+          "texture": "textures/grass.png",
+          "halfExtents": [
+            0.5,
+            0.5
+          ],
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "layer": 2,
+          "flipX": false
+        }
+      }
+    },
+    {
+      "id": 19,
+      "name": "Grass 9",
+      "parent": 10,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            2.0,
+            0.0,
+            0.0
+          ]
+        },
+        "Sprite": {
+          "texture": "textures/grass.png",
+          "halfExtents": [
+            0.5,
+            0.5
+          ],
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "layer": 2,
+          "flipX": false
+        }
+      }
+    },
+    {
+      "id": 20,
+      "name": "Grass 10",
+      "parent": 10,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            3.0,
+            0.0,
+            0.0
+          ]
+        },
+        "Sprite": {
+          "texture": "textures/grass.png",
+          "halfExtents": [
+            0.5,
+            0.5
+          ],
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "layer": 2,
+          "flipX": false
+        }
+      }
+    },
+    {
+      "id": 21,
+      "name": "Grass 11",
+      "parent": 10,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            4.0,
+            0.0,
+            0.0
+          ]
+        },
+        "Sprite": {
+          "texture": "textures/grass.png",
+          "halfExtents": [
+            0.5,
+            0.5
+          ],
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "layer": 2,
+          "flipX": false
+        }
+      }
+    },
+    {
+      "id": 22,
+      "name": "Grass 12",
+      "parent": 10,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            5.0,
+            0.0,
+            0.0
+          ]
+        },
+        "Sprite": {
+          "texture": "textures/grass.png",
+          "halfExtents": [
+            0.5,
+            0.5
+          ],
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "layer": 2,
+          "flipX": false
+        }
+      }
+    },
+    {
+      "id": 23,
+      "name": "Grass 13",
+      "parent": 10,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            6.0,
+            0.0,
+            0.0
+          ]
+        },
+        "Sprite": {
+          "texture": "textures/grass.png",
+          "halfExtents": [
+            0.5,
+            0.5
+          ],
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "layer": 2,
+          "flipX": false
+        }
+      }
+    },
+    {
+      "id": 24,
+      "name": "Dirt",
+      "parent": 9,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            0.0,
+            -1.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "id": 25,
+      "name": "Dirt 1",
+      "parent": 24,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            -6.0,
+            0.0,
+            0.0
+          ]
+        },
+        "Sprite": {
+          "texture": "textures/dirt.png",
+          "halfExtents": [
+            0.5,
+            0.5
+          ],
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "layer": 2,
+          "flipX": false
+        }
+      }
+    },
+    {
+      "id": 26,
+      "name": "Dirt 2",
+      "parent": 24,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            -5.0,
+            0.0,
+            0.0
+          ]
+        },
+        "Sprite": {
+          "texture": "textures/dirt.png",
+          "halfExtents": [
+            0.5,
+            0.5
+          ],
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "layer": 2,
+          "flipX": false
+        }
+      }
+    },
+    {
+      "id": 27,
+      "name": "Dirt 3",
+      "parent": 24,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            -4.0,
+            0.0,
+            0.0
+          ]
+        },
+        "Sprite": {
+          "texture": "textures/dirt.png",
+          "halfExtents": [
+            0.5,
+            0.5
+          ],
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "layer": 2,
+          "flipX": false
+        }
+      }
+    },
+    {
+      "id": 28,
+      "name": "Dirt 4",
+      "parent": 24,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            -3.0,
+            0.0,
+            0.0
+          ]
+        },
+        "Sprite": {
+          "texture": "textures/dirt.png",
+          "halfExtents": [
+            0.5,
+            0.5
+          ],
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "layer": 2,
+          "flipX": false
+        }
+      }
+    },
+    {
+      "id": 29,
+      "name": "Dirt 5",
+      "parent": 24,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            -2.0,
+            0.0,
+            0.0
+          ]
+        },
+        "Sprite": {
+          "texture": "textures/dirt.png",
+          "halfExtents": [
+            0.5,
+            0.5
+          ],
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "layer": 2,
+          "flipX": false
+        }
+      }
+    },
+    {
+      "id": 30,
+      "name": "Dirt 6",
+      "parent": 24,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            -1.0,
+            0.0,
+            0.0
+          ]
+        },
+        "Sprite": {
+          "texture": "textures/dirt.png",
+          "halfExtents": [
+            0.5,
+            0.5
+          ],
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "layer": 2,
+          "flipX": false
+        }
+      }
+    },
+    {
+      "id": 31,
+      "name": "Dirt 7",
+      "parent": 24,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "Sprite": {
+          "texture": "textures/dirt.png",
+          "halfExtents": [
+            0.5,
+            0.5
+          ],
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "layer": 2,
+          "flipX": false
+        }
+      }
+    },
+    {
+      "id": 32,
+      "name": "Dirt 8",
+      "parent": 24,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            1.0,
+            0.0,
+            0.0
+          ]
+        },
+        "Sprite": {
+          "texture": "textures/dirt.png",
+          "halfExtents": [
+            0.5,
+            0.5
+          ],
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "layer": 2,
+          "flipX": false
+        }
+      }
+    },
+    {
+      "id": 33,
+      "name": "Dirt 9",
+      "parent": 24,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            2.0,
+            0.0,
+            0.0
+          ]
+        },
+        "Sprite": {
+          "texture": "textures/dirt.png",
+          "halfExtents": [
+            0.5,
+            0.5
+          ],
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "layer": 2,
+          "flipX": false
+        }
+      }
+    },
+    {
+      "id": 34,
+      "name": "Dirt 10",
+      "parent": 24,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            3.0,
+            0.0,
+            0.0
+          ]
+        },
+        "Sprite": {
+          "texture": "textures/dirt.png",
+          "halfExtents": [
+            0.5,
+            0.5
+          ],
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "layer": 2,
+          "flipX": false
+        }
+      }
+    },
+    {
+      "id": 35,
+      "name": "Dirt 11",
+      "parent": 24,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            4.0,
+            0.0,
+            0.0
+          ]
+        },
+        "Sprite": {
+          "texture": "textures/dirt.png",
+          "halfExtents": [
+            0.5,
+            0.5
+          ],
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "layer": 2,
+          "flipX": false
+        }
+      }
+    },
+    {
+      "id": 36,
+      "name": "Dirt 12",
+      "parent": 24,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            5.0,
+            0.0,
+            0.0
+          ]
+        },
+        "Sprite": {
+          "texture": "textures/dirt.png",
+          "halfExtents": [
+            0.5,
+            0.5
+          ],
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "layer": 2,
+          "flipX": false
+        }
+      }
+    },
+    {
+      "id": 37,
+      "name": "Dirt 13",
+      "parent": 24,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            6.0,
+            0.0,
+            0.0
+          ]
+        },
+        "Sprite": {
+          "texture": "textures/dirt.png",
+          "halfExtents": [
+            0.5,
+            0.5
+          ],
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "layer": 2,
+          "flipX": false
+        }
+      }
+    },
+    {
+      "id": 38,
+      "name": "Coins",
+      "parent": 0,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            3.0,
+            -0.5,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "id": 39,
+      "name": "Coin 1",
+      "parent": 38,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            -1.0,
+            0.0,
+            0.0
+          ]
+        },
+        "Sprite": {
+          "texture": "textures/coin.png",
+          "halfExtents": [
+            0.4,
+            0.4
+          ],
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "layer": 3,
+          "flipX": false
+        }
+      }
+    },
+    {
+      "id": 40,
+      "name": "Coin 2",
+      "parent": 38,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            0.0,
+            0.6,
+            0.0
+          ]
+        },
+        "Sprite": {
+          "texture": "textures/coin.png",
+          "halfExtents": [
+            0.4,
+            0.4
+          ],
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "layer": 3,
+          "flipX": false
+        }
+      }
+    },
+    {
+      "id": 41,
+      "name": "Coin 3",
+      "parent": 38,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            1.0,
+            0.0,
+            0.0
+          ]
+        },
+        "Sprite": {
+          "texture": "textures/coin.png",
+          "halfExtents": [
+            0.4,
+            0.4
+          ],
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "layer": 3,
+          "flipX": false
+        }
+      }
+    },
+    {
+      "id": 42,
+      "name": "Player",
+      "parent": 0,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            -1.0,
+            -1.0,
+            0.0
+          ]
+        },
+        "Sprite": {
+          "texture": "textures/player.png",
+          "halfExtents": [
+            0.5,
+            0.5
+          ],
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "layer": 4,
+          "flipX": false
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+   "name":"Sprite",
+   "properties":{
+      "texture":{
+         "type":"Char",
+         "array_count": 64
+      },
+      "halfExtents":{
+         "type":"FVec2",
+         "default": "0.5,0.5"
+      },
+      "tint":{
+         "type":"FVec4",
+         "default": "1,1,1,1"
+      },
+      "layer":{
+         "type":"Int32",
+         "default": "0"
+      },
+      "flipX":{
+         "type":"Bool",
+         "default": "false"
+      }
+   },
+   "includes":[
+      "platform/types.h",
+      "primitive/fvec2.h",
+      "primitive/fvec4.h"
+   ]
+}

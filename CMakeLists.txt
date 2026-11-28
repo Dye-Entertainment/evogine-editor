@@ -79,12 +79,14 @@ GENERATE_ECS_HEADER()
 if (EMSCRIPTEN)
     # Produces index.html/.js/.wasm/.data, ready to be served as a static site (GitHub Pages)
     set(EDITOR_WEB_SHELL "${CMAKE_CURRENT_LIST_DIR}/web/shell.html")
+    file(GLOB_RECURSE EDITOR_WEB_EXAMPLE_FILES CONFIGURE_DEPENDS "${CMAKE_CURRENT_LIST_DIR}/examples/*")
     set_target_properties(evogine-editor PROPERTIES OUTPUT_NAME "index" SUFFIX ".html"
-            LINK_DEPENDS "${EDITOR_WEB_SHELL}")
+            LINK_DEPENDS "${EDITOR_WEB_SHELL};${EDITOR_WEB_EXAMPLE_FILES}")
     # Resource mounts resolve relative to the working directory ("engine", "game")
     target_link_options(evogine-editor PRIVATE
             "SHELL:--shell-file \"${EDITOR_WEB_SHELL}\""
             "SHELL:--preload-file \"${EVOGINE_DIR}/resources@/engine\""
+            "SHELL:--preload-file \"${CMAKE_CURRENT_LIST_DIR}/examples@/examples\""
             "-lidbfs.js"
             "-sFORCE_FILESYSTEM=1"
             "-sEXPORTED_RUNTIME_METHODS=FS"
