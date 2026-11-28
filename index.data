@@ -1374,7 +1374,48 @@ void main()
     vs_out.TexCoords = aPosition;
     vec4 pos = uProjection * uView * vec4(aPosition, 1.0);
     gl_Position = pos.xyww;
-}// Blender's "AgX" view transform (sRGB display), baked from Blender's OCIO config by
+}in vec2 TexCoords;
+
+out vec4 FragColor;
+
+uniform sampler2D uTexture;
+uniform vec4 uTint;
+
+void main()
+{
+    FragColor = texture(uTexture, TexCoords) * uTint;
+    if (FragColor.a < 0.01)
+    {
+        discard;
+    }
+}
+{
+	"vertex": "engine://shaders/sprite.vs",
+	"fragment": "engine://shaders/sprite.fs"
+}
+layout(location = 0) in vec3 aPosition;
+layout(location = 1) in vec2 aTexCoord;
+
+#include "engine://shaders/camera_data.glsl"
+
+uniform mat4 uModel;
+uniform vec4 uPositionRect;
+uniform vec4 uAtlasRect;
+uniform float uRotated;
+uniform vec2 uFlip;
+
+out vec2 TexCoords;
+
+void main()
+{
+    vec2 corner = vec2(aTexCoord.x, 1.0 - aTexCoord.y);
+    vec2 position = mix(uPositionRect.xy, uPositionRect.zw, corner);
+    vec2 source = mix(corner, vec2(1.0) - corner, uFlip);
+    vec2 stored = uRotated > 0.5 ? vec2(source.y, source.x) : vec2(source.x, 1.0 - source.y);
+    TexCoords = uAtlasRect.xy + stored * uAtlasRect.zw;
+    gl_Position = uProjection * uView * uModel * vec4(position, 0.0, 1.0);
+}
+// Blender's "AgX" view transform (sRGB display), baked from Blender's OCIO config by
 // tools/bake_agx_lut.py. Keep the constants below in sync with that script.
 uniform sampler2D uAgXLut;
 
@@ -2577,6 +2618,92 @@ NÅS‰M«Ê¸¬É´yú˚J¿y»yƒyÃy y∆y!?mÎﬂÜø¸úWøJÍ∑…·paÆ¡”|%‡rà8ƒ)9%;.T÷.Ï
 	  "resource/material.h"
 	]
 }{
+   "name":"Sprite",
+   "properties":{
+      "atlas":{
+         "type":"Char",
+         "array_count": 128
+      },
+      "sprite":{
+         "type":"Char",
+         "array_count": 64
+      },
+      "pixelsPerUnit":{
+         "type":"Float",
+         "default": "1"
+      },
+      "tint":{
+         "type":"FVec4",
+         "default": "1,1,1,1"
+      },
+      "flipX":{
+         "type":"Bool",
+         "default": "false"
+      },
+      "flipY":{
+         "type":"Bool",
+         "default": "false"
+      },
+      "atlasAsset":{
+         "type":"resource::AssetProxy<resource::SpriteAtlas>"
+      },
+      "material":{
+         "type":"resource::AssetProxy<resource::Material>"
+      },
+      "loadedAtlasHash":{
+         "type":"UInt32",
+         "default": "0"
+      },
+      "spriteIndex":{
+         "type":"Int32",
+         "default": "-1"
+      }
+   },
+   "includes":[
+      "platform/types.h",
+      "primitive/fvec4.h",
+      "resource/asset_proxy.h",
+      "resource/material.h",
+      "resource/sprite_atlas.h"
+   ]
+}
+{
+   "name":"SpriteAnimator",
+   "properties":{
+      "animation":{
+         "type":"Char",
+         "array_count": 64
+      },
+      "playing":{
+         "type":"Bool",
+         "default": "true"
+      },
+      "speed":{
+         "type":"Float",
+         "default": "1"
+      },
+      "time":{
+         "type":"Float",
+         "default": "0"
+      },
+      "finished":{
+         "type":"Bool",
+         "default": "false"
+      },
+      "animationIndex":{
+         "type":"Int32",
+         "default": "-1"
+      },
+      "resolvedAnimationHash":{
+         "type":"UInt32",
+         "default": "0"
+      }
+   },
+   "includes":[
+      "platform/types.h"
+   ]
+}
+{
    "name":"TransparentMaterial",
    "properties":{
       "material":{
@@ -2687,6 +2814,444 @@ NÅS‰M«Ê¸¬É´yú˚J¿y»yƒyÃy y∆y!?mÎﬂÜø¸úWøJÍ∑…·paÆ¡”|%‡rà8ƒ)9%;.T÷.Ï
       }
    }
 }{
+  "meta": {
+    "app": "Sprite Slicer",
+    "version": "1.0",
+    "image": "hero.png",
+    "format": "RGBA8888",
+    "width": 246,
+    "height": 195,
+    "sourceImage": {
+      "name": "sample.png",
+      "width": 420,
+      "height": 260
+    },
+    "rotation": "clockwise90",
+    "trimmed": true,
+    "padding": {
+      "spacing": 1,
+      "border": 0,
+      "extrude": 0,
+      "trimMargin": 0
+    },
+    "spriteCount": 18,
+    "animationCount": 4
+  },
+  "sprites": {
+    "sprite_001": {
+      "id": "sprite_001",
+      "name": "idle_0",
+      "x": 125,
+      "y": 0,
+      "width": 60,
+      "height": 48,
+      "rotated": true,
+      "trimmed": false,
+      "trimX": 0,
+      "trimY": 0,
+      "sourceWidth": 48,
+      "sourceHeight": 60,
+      "sourceX": 9,
+      "sourceY": 12
+    },
+    "sprite_002": {
+      "id": "sprite_002",
+      "name": "idle_1",
+      "x": 186,
+      "y": 0,
+      "width": 60,
+      "height": 48,
+      "rotated": true,
+      "trimmed": false,
+      "trimX": 0,
+      "trimY": 0,
+      "sourceWidth": 48,
+      "sourceHeight": 60,
+      "sourceX": 81,
+      "sourceY": 12
+    },
+    "sprite_003": {
+      "id": "sprite_003",
+      "name": "idle_2",
+      "x": 125,
+      "y": 49,
+      "width": 60,
+      "height": 48,
+      "rotated": true,
+      "trimmed": false,
+      "trimX": 0,
+      "trimY": 0,
+      "sourceWidth": 48,
+      "sourceHeight": 60,
+      "sourceX": 153,
+      "sourceY": 15
+    },
+    "sprite_004": {
+      "id": "sprite_004",
+      "name": "idle_3",
+      "x": 186,
+      "y": 49,
+      "width": 60,
+      "height": 48,
+      "rotated": true,
+      "trimmed": false,
+      "trimX": 0,
+      "trimY": 0,
+      "sourceWidth": 48,
+      "sourceHeight": 60,
+      "sourceX": 225,
+      "sourceY": 15
+    },
+    "sprite_005": {
+      "id": "sprite_005",
+      "name": "walk_0",
+      "x": 64,
+      "y": 52,
+      "width": 60,
+      "height": 48,
+      "rotated": true,
+      "trimmed": false,
+      "trimX": 0,
+      "trimY": 0,
+      "sourceWidth": 48,
+      "sourceHeight": 60,
+      "sourceX": 9,
+      "sourceY": 102
+    },
+    "sprite_006": {
+      "id": "sprite_006",
+      "name": "walk_1",
+      "x": 0,
+      "y": 61,
+      "width": 60,
+      "height": 48,
+      "rotated": true,
+      "trimmed": false,
+      "trimX": 0,
+      "trimY": 0,
+      "sourceWidth": 48,
+      "sourceHeight": 60,
+      "sourceX": 81,
+      "sourceY": 102
+    },
+    "sprite_007": {
+      "id": "sprite_007",
+      "name": "walk_2",
+      "x": 125,
+      "y": 98,
+      "width": 60,
+      "height": 48,
+      "rotated": true,
+      "trimmed": false,
+      "trimX": 0,
+      "trimY": 0,
+      "sourceWidth": 48,
+      "sourceHeight": 60,
+      "sourceX": 153,
+      "sourceY": 105
+    },
+    "sprite_008": {
+      "id": "sprite_008",
+      "name": "walk_3",
+      "x": 186,
+      "y": 98,
+      "width": 60,
+      "height": 48,
+      "rotated": true,
+      "trimmed": false,
+      "trimX": 0,
+      "trimY": 0,
+      "sourceWidth": 48,
+      "sourceHeight": 60,
+      "sourceX": 225,
+      "sourceY": 102
+    },
+    "sprite_009": {
+      "id": "sprite_009",
+      "name": "walk_4",
+      "x": 61,
+      "y": 101,
+      "width": 60,
+      "height": 48,
+      "rotated": true,
+      "trimmed": false,
+      "trimX": 0,
+      "trimY": 0,
+      "sourceWidth": 48,
+      "sourceHeight": 60,
+      "sourceX": 297,
+      "sourceY": 102
+    },
+    "sprite_010": {
+      "id": "sprite_010",
+      "name": "walk_5",
+      "x": 0,
+      "y": 110,
+      "width": 60,
+      "height": 48,
+      "rotated": true,
+      "trimmed": false,
+      "trimX": 0,
+      "trimY": 0,
+      "sourceWidth": 48,
+      "sourceHeight": 60,
+      "sourceX": 369,
+      "sourceY": 105
+    },
+    "sprite_011": {
+      "id": "sprite_011",
+      "name": "jump_0",
+      "x": 64,
+      "y": 0,
+      "width": 60,
+      "height": 51,
+      "rotated": true,
+      "trimmed": false,
+      "trimX": 0,
+      "trimY": 0,
+      "sourceWidth": 51,
+      "sourceHeight": 60,
+      "sourceX": 6,
+      "sourceY": 198
+    },
+    "sprite_012": {
+      "id": "sprite_012",
+      "name": "jump_1",
+      "x": 122,
+      "y": 147,
+      "width": 60,
+      "height": 48,
+      "rotated": true,
+      "trimmed": false,
+      "trimX": 0,
+      "trimY": 0,
+      "sourceWidth": 48,
+      "sourceHeight": 60,
+      "sourceX": 81,
+      "sourceY": 180
+    },
+    "sprite_013": {
+      "id": "sprite_013",
+      "name": "jump_2",
+      "x": 183,
+      "y": 147,
+      "width": 60,
+      "height": 48,
+      "rotated": true,
+      "trimmed": false,
+      "trimX": 0,
+      "trimY": 0,
+      "sourceWidth": 48,
+      "sourceHeight": 60,
+      "sourceX": 153,
+      "sourceY": 171
+    },
+    "sprite_014": {
+      "id": "sprite_014",
+      "name": "jump_3",
+      "x": 0,
+      "y": 0,
+      "width": 63,
+      "height": 60,
+      "rotated": true,
+      "trimmed": false,
+      "trimX": 0,
+      "trimY": 0,
+      "sourceWidth": 60,
+      "sourceHeight": 63,
+      "sourceX": 219,
+      "sourceY": 195
+    },
+    "sprite_015": {
+      "id": "sprite_015",
+      "name": "coin_0",
+      "x": 92,
+      "y": 150,
+      "width": 21,
+      "height": 18,
+      "rotated": true,
+      "trimmed": false,
+      "trimX": 0,
+      "trimY": 0,
+      "sourceWidth": 18,
+      "sourceHeight": 21,
+      "sourceX": 330,
+      "sourceY": 18
+    },
+    "sprite_016": {
+      "id": "sprite_016",
+      "name": "coin_1",
+      "x": 0,
+      "y": 159,
+      "width": 21,
+      "height": 12,
+      "rotated": true,
+      "trimmed": false,
+      "trimX": 0,
+      "trimY": 0,
+      "sourceWidth": 12,
+      "sourceHeight": 21,
+      "sourceX": 363,
+      "sourceY": 18
+    },
+    "sprite_017": {
+      "id": "sprite_017",
+      "name": "coin_2",
+      "x": 22,
+      "y": 159,
+      "width": 21,
+      "height": 6,
+      "rotated": true,
+      "trimmed": false,
+      "trimX": 0,
+      "trimY": 0,
+      "sourceWidth": 6,
+      "sourceHeight": 21,
+      "sourceX": 396,
+      "sourceY": 18
+    },
+    "sprite_018": {
+      "id": "sprite_018",
+      "name": "heart_0",
+      "x": 61,
+      "y": 150,
+      "width": 30,
+      "height": 27,
+      "rotated": false,
+      "trimmed": false,
+      "trimX": 0,
+      "trimY": 0,
+      "sourceWidth": 30,
+      "sourceHeight": 27,
+      "sourceX": 333,
+      "sourceY": 54
+    }
+  },
+  "animations": {
+    "Idle": {
+      "id": "anim_1",
+      "name": "Idle",
+      "loop": true,
+      "reverse": false,
+      "speed": 1.0,
+      "totalDuration": 800,
+      "frames": [
+        {
+          "sprite": "sprite_001",
+          "duration": 200
+        },
+        {
+          "sprite": "sprite_002",
+          "duration": 200
+        },
+        {
+          "sprite": "sprite_003",
+          "duration": 200
+        },
+        {
+          "sprite": "sprite_004",
+          "duration": 200
+        }
+      ]
+    },
+    "Walking": {
+      "id": "anim_2",
+      "name": "Walking",
+      "loop": true,
+      "reverse": false,
+      "speed": 1.0,
+      "totalDuration": 600,
+      "frames": [
+        {
+          "sprite": "sprite_005",
+          "duration": 100
+        },
+        {
+          "sprite": "sprite_006",
+          "duration": 100
+        },
+        {
+          "sprite": "sprite_007",
+          "duration": 100
+        },
+        {
+          "sprite": "sprite_008",
+          "duration": 100
+        },
+        {
+          "sprite": "sprite_009",
+          "duration": 100
+        },
+        {
+          "sprite": "sprite_010",
+          "duration": 100
+        }
+      ]
+    },
+    "Jumping": {
+      "id": "anim_3",
+      "name": "Jumping",
+      "loop": false,
+      "reverse": false,
+      "speed": 1.0,
+      "totalDuration": 480,
+      "frames": [
+        {
+          "sprite": "sprite_011",
+          "duration": 120
+        },
+        {
+          "sprite": "sprite_012",
+          "duration": 120
+        },
+        {
+          "sprite": "sprite_013",
+          "duration": 120
+        },
+        {
+          "sprite": "sprite_014",
+          "duration": 120
+        }
+      ]
+    },
+    "Coin": {
+      "id": "anim_4",
+      "name": "Coin",
+      "loop": true,
+      "reverse": true,
+      "speed": 1.5,
+      "totalDuration": 270,
+      "frames": [
+        {
+          "sprite": "sprite_015",
+          "duration": 90
+        },
+        {
+          "sprite": "sprite_016",
+          "duration": 90
+        },
+        {
+          "sprite": "sprite_017",
+          "duration": 90
+        }
+      ]
+    }
+  }
+}
+âPNG
+
+   IHDR   ˆ   √   ±•Ï÷  gIDATx^c<t¯¯(∞≥µdda`§˚ü—-´¸üs_];‰”›`Û3√(Å—v!0ö±Gıh√`çU⁄Ü¿Hlñé¶©ÅÅ—{4éÜ¿0Å—å=ö¨GC`Ü ]G#GGK	ß†¡8BLjºQ+üdXu?è÷ÿ£ı’hå6≈G”¿håÜ¿PÅ—Qq*≈µön∏Ã,Mtû¶54M◊_ÍB‡ÊS+L)ª°ËÁ—¶¯h4£MÒ—40£!0¢ö‚¥EÏÕR\L≠¶≠ö•Ò·˛µ‹˚Æ–Ø7•â=ƒñ]«.˛ha8IyhM[Vı°WFöüGõ‚£–h√Õÿ£…z4Üa–§FãQDzèñ“∫È6êÕ“—ú<¸C`¥∆MÂ£!0⁄M£!0C!≈ï—fÈhf!å&aXï¸?≥jÿ%~mäèÊ©—mäè¶Å—Å°8õ‚5°?ölá 5õ•ƒ¨£¶÷‚#\Qàâsj6πGÇüGõ‚£%…hå6≈G”¿håÜ¿ênäïË£«h)-önŸ,]∏r„à;?~§˘y¥)>ZçÜ¿hS|4åÜ¿hå6≈âÅ¡2ZäÏ‹·‹tä3îvπFöüGõ‚£–hå6≈G”¿håÜ¿hS|ßÅ¡‹tâÎ¶áÛöp\ŸÑ?è6≈G+†—mäè¶Å—Å—¶8B`¥Y:ö—FC 3Fõ‚£©b4Fõ‚£i`4FC`¥)Náâ£•‘Vzna$’›rÒ+I‘"ãC˝)Òë‡Á—¶¯h4√0F3ˆh≤ÅaDf8òõ.Ùàì¡‡j6K)Yè|æ;≠√ûö7åé4?è÷ÿ£ı’hå6≈G”¿håÜ¿P™ù§Å|‡≠Ø¯°V¿Çözááﬂ<igkIvx–‚∂QdñãÔâ	{R√b(˘óˇõüGõ‚£–hå6≈G”¿håÜ¿Pö\ÒCÎë”¡ÿt√Â¶ëÿ,Õ˙£MÒ—T8£MÒ—40£!0BÄÆÁKèéñN√aÑx4Î|∞åF¬hP;FÅ/¿G˚ÿ£˘z4Üaå÷ÿ4é‘—¶ıhπ1!0ö±ÈÍ£S_£ôú^!0⁄Mk£!0õ‚‘Z+MLÿå6KGÛ–h–'Fõ‚£)ç`–zÉ.Û≤"Í~mäèfÏ—Ü!0ö±Gìıh«>ˆHè’¡|Grsp∞åO–bØ=rDﬁ@D≠Ê0•a7˝<Zcè÷W£!0klJNM£!0É3Ë:*>‹h’fÈ@u?¢4±gÇe◊±ã?ZNRÆY”÷ÉU}ËUÜëÊÁ—¶¯hï3√0F3ˆh≤Åa£T(R≤Y:öìáå÷ÿ£©|4Fõ‚£i`4FC`(Ñ …MqZØ°E4z/–ÈwîÊÀhÜ’y√˘ed?ìÍœ—¶¯h4£MÒ—40£!0$ö‚îL‹áu√î\Ø:PLÕf)=ª∏¢é‘lr?SíæFõ‚£–hå6≈G”¿håÜ¿PÅ[†2“hd≥t(v?(ÕL#Õœ£MÒ—
+h4Fõ‚£i`4FC`¥)>öeÊScp•3C—œî$û—¶¯h·3£MÒ—40£!0‰ö‚Ce≠ÙH\7åúòF¢ˇáÛöp\%~mäèV@£!0⁄M£!0C¢)>P˜Ée›PL¶#±Y:Zúê£MÒ—3£MÒ—40£!0$ö‚#=öF⁄¬Ù¯Ã3!rÒ+ILû≤8‘üB	~mäèV@£!0⁄M£!0C!Ü‰π‚#qÅ5õ•îÃÑ ﬂÜIÎNÕFGöüGõ‚£–hå6≈G”¿håÜ¿êhä≈Q·¡≤@c®6KIMò§6âá√≠™C›œ£MÒ—
+h4Fõ‚£i`4FC`H4≈G£	‘Ön¸è¶ë°£MÒ—T;√0F3ˆh≤ÅaCfÅ
+≠÷èƒ3∂iùé©π∞d®‰π¡Êgñ—‚z4®#eåa0˚s¥)>öØGC`∏7≈I›Œ6RhêÔ#±):Z:ÆmäS)>Fß∏F≥ˆ`
+Å—¶¯hzÅ·ÿ'uTòßOå6]GÛ÷hP7Fõ‚£)ä`ê⁄Õ 5Hqô?ê>-¸Låô‘ÚÛhS|4cèÜ¿0Å—å=ö¨GC`Ü¿hSúàHÍÕ2j¶[û¶54Õ»S®‘
+wJõ∑C—œ£5ˆh}5£56q!0: =öWFC``CÄÊMÒ·∂pc84EÍ8¨(MÏâ◊=nèÜìî;÷¥ı`Uzu‡2Ÿ@˘y¥)>ZµåÜ¿0Å—å=ö¨GC`¥è=ö(	ÅëÿM1£5ˆh Å—¶¯hÅ—
+!@Ú®¯pX7<“ØŒäYì“˚⁄ÜbúS‚Á—¶¯h4£MÒ—40£!0,õ‚»ûâÎÜ*Riuu0-ˆ◊„
+#\Qà	”¡r_©Ò?P~mäèV@£!0C`4cè&Î—Ü!¿2∫nò~±:Xö¢£ó$ˇ≤l¥∆≠ØFC`¥)>öFC`4ÜBåû†2”ÈH[¨1T£xtÅ h%2£!Ä£}Ï—1√0ÜdSúVã5s¸éD?#«5®–sQ%iä?è÷ÿ£ı’h√Õÿ£…z4Ü{S|t›‡ç·°∫Vz∞ÑËH[î3Zcè÷W£!0⁄M£!0C!XF˙∫·°2BJ´ƒ4ò˝/øíDoÀ‚Pj»îF‘ÚÛhS|¥Å—¶¯hÅ—MÒë∏nx®t?h’•ƒˇ»∑a“:Åñ;‡Ü¢üGõ‚£–hå6≈G”¿håÜ¿êhä≈h»≈#±)Jjìx8‹∞JI7`0¯¥)>ZçÜ¿hS|4åÜ¿hå6≈áIÍÕ≤—¨8ÚB`¥)>öÍGC`Ü¿h∆M÷£!0C Âï—u√£iú!0XñTlˇèûR:öóI
+Å·0ïEjîE?è6≈G3ˆh«¶¯Ë∫a⁄∆ÍHoñéñ#æ)˛ü¡˜?°†gdÿÃàM9zˇ/f¯OÌ®fåe`Õ@£!Ä£MÒ—Ù0√0HÆ±G‚∫·—î?C-FG≈2∆<’…∑}˚Mö∫ú‘ë`\éJ# √…œ£MÒ— h4ÜaåfÏ—d=£}Ï·ƒåf#˚îTı∏Ù‚]ßG®RrO”ö:yè;µö√îN3u?è÷ÿ£ı’hå÷ÿ§á¿Ëç—|3ÙZ-ò]à1öúA!•â=ñ]«.˛ha8I∑¶≠´˙–´uÔ@˙£MÒ—¸7√0F3ˆh≤Åa®Thµ`b/ƒM’£!¿0Zcè&Ç—Å°£MÒ—t:√0h∂Vu+·ÕAt»E(Y|Båß.JŸ>0·2òè¿BSFì0¨A<êF–:!SÀœ£5ˆh}5√0F3ˆh≤Åaﬂﬂ~s4íiu⁄…@]åk!
+1¡LÕ&7=ªÉ¡œ£5ˆhQ6£MÒ—40£!0BÄe§ÑG…AÖ»<ê[2G≥ˆ®Ó«`àè—¶¯hÆÅ—¶¯hÅ—
+!0zò·h:¥!@ÈbçÅ⁄∂IIÄé.PÕê£!08C`¥è=ö8FC`Ü¿hSG§∑QÓ°ÿ,Œk¬qï%‘ÚÛhç=Z_çÜ¿0Å—å=ö¨GC`4cè¶Å—Å°£5ˆh:Å—{4åÜ¿hÖMßÉ*‰‚WíËYÍO°àÊSch·Á—¶¯h∆Å—¶¯hÅ—
+!¿8M##ê®≥ùëZ∑^í∫y◊€pÚÛhS|¥dÅa£{4YèÜ¿0Å—¶¯h≤¶iê⁄º◊.?è÷ÿ£{4Fõ‚£i`4FC`(Ñ¿hç=öNGC`¥∆M£!0£5ˆhÅ—ê  ∆‰D®.õ    IENDÆB`Ç{
   "format": "evogine-scene",
   "version": 1,
   "entities": [
@@ -2734,7 +3299,7 @@ NÅS‰M«Ê¸¬É´yú˚J¿y»yƒyÃy y∆y!?mÎﬂÜø¸úWøJÍ∑…·paÆ¡”|%‡rà8ƒ)9%;.T÷.Ï
             0.0
           ]
         },
-        "Sprite": {
+        "TexturedSprite": {
           "texture": "textures/cloud.png",
           "halfExtents": [
             1.0,
@@ -2763,7 +3328,7 @@ NÅS‰M«Ê¸¬É´yú˚J¿y»yƒyÃy y∆y!?mÎﬂÜø¸úWøJÍ∑…·paÆ¡”|%‡rà8ƒ)9%;.T÷.Ï
             0.0
           ]
         },
-        "Sprite": {
+        "TexturedSprite": {
           "texture": "textures/cloud.png",
           "halfExtents": [
             0.75,
@@ -2806,7 +3371,7 @@ NÅS‰M«Ê¸¬É´yú˚J¿y»yƒyÃy y∆y!?mÎﬂÜø¸úWøJÍ∑…·paÆ¡”|%‡rà8ƒ)9%;.T÷.Ï
             0.0
           ]
         },
-        "Sprite": {
+        "TexturedSprite": {
           "texture": "textures/tree.png",
           "halfExtents": [
             0.5,
@@ -2835,7 +3400,7 @@ NÅS‰M«Ê¸¬É´yú˚J¿y»yƒyÃy y∆y!?mÎﬂÜø¸úWøJÍ∑…·paÆ¡”|%‡rà8ƒ)9%;.T÷.Ï
             0.0
           ]
         },
-        "Sprite": {
+        "TexturedSprite": {
           "texture": "textures/tree.png",
           "halfExtents": [
             0.5,
@@ -2864,7 +3429,7 @@ NÅS‰M«Ê¸¬É´yú˚J¿y»yƒyÃy y∆y!?mÎﬂÜø¸úWøJÍ∑…·paÆ¡”|%‡rà8ƒ)9%;.T÷.Ï
             0.0
           ]
         },
-        "Sprite": {
+        "TexturedSprite": {
           "texture": "textures/tree.png",
           "halfExtents": [
             0.5,
@@ -2921,7 +3486,7 @@ NÅS‰M«Ê¸¬É´yú˚J¿y»yƒyÃy y∆y!?mÎﬂÜø¸úWøJÍ∑…·paÆ¡”|%‡rà8ƒ)9%;.T÷.Ï
             0.0
           ]
         },
-        "Sprite": {
+        "TexturedSprite": {
           "texture": "textures/grass.png",
           "halfExtents": [
             0.5,
@@ -2950,7 +3515,7 @@ NÅS‰M«Ê¸¬É´yú˚J¿y»yƒyÃy y∆y!?mÎﬂÜø¸úWøJÍ∑…·paÆ¡”|%‡rà8ƒ)9%;.T÷.Ï
             0.0
           ]
         },
-        "Sprite": {
+        "TexturedSprite": {
           "texture": "textures/grass.png",
           "halfExtents": [
             0.5,
@@ -2979,7 +3544,7 @@ NÅS‰M«Ê¸¬É´yú˚J¿y»yƒyÃy y∆y!?mÎﬂÜø¸úWøJÍ∑…·paÆ¡”|%‡rà8ƒ)9%;.T÷.Ï
             0.0
           ]
         },
-        "Sprite": {
+        "TexturedSprite": {
           "texture": "textures/grass.png",
           "halfExtents": [
             0.5,
@@ -3008,7 +3573,7 @@ NÅS‰M«Ê¸¬É´yú˚J¿y»yƒyÃy y∆y!?mÎﬂÜø¸úWøJÍ∑…·paÆ¡”|%‡rà8ƒ)9%;.T÷.Ï
             0.0
           ]
         },
-        "Sprite": {
+        "TexturedSprite": {
           "texture": "textures/grass.png",
           "halfExtents": [
             0.5,
@@ -3037,7 +3602,7 @@ NÅS‰M«Ê¸¬É´yú˚J¿y»yƒyÃy y∆y!?mÎﬂÜø¸úWøJÍ∑…·paÆ¡”|%‡rà8ƒ)9%;.T÷.Ï
             0.0
           ]
         },
-        "Sprite": {
+        "TexturedSprite": {
           "texture": "textures/grass.png",
           "halfExtents": [
             0.5,
@@ -3066,7 +3631,7 @@ NÅS‰M«Ê¸¬É´yú˚J¿y»yƒyÃy y∆y!?mÎﬂÜø¸úWøJÍ∑…·paÆ¡”|%‡rà8ƒ)9%;.T÷.Ï
             0.0
           ]
         },
-        "Sprite": {
+        "TexturedSprite": {
           "texture": "textures/grass.png",
           "halfExtents": [
             0.5,
@@ -3095,7 +3660,7 @@ NÅS‰M«Ê¸¬É´yú˚J¿y»yƒyÃy y∆y!?mÎﬂÜø¸úWøJÍ∑…·paÆ¡”|%‡rà8ƒ)9%;.T÷.Ï
             0.0
           ]
         },
-        "Sprite": {
+        "TexturedSprite": {
           "texture": "textures/grass.png",
           "halfExtents": [
             0.5,
@@ -3124,7 +3689,7 @@ NÅS‰M«Ê¸¬É´yú˚J¿y»yƒyÃy y∆y!?mÎﬂÜø¸úWøJÍ∑…·paÆ¡”|%‡rà8ƒ)9%;.T÷.Ï
             0.0
           ]
         },
-        "Sprite": {
+        "TexturedSprite": {
           "texture": "textures/grass.png",
           "halfExtents": [
             0.5,
@@ -3153,7 +3718,7 @@ NÅS‰M«Ê¸¬É´yú˚J¿y»yƒyÃy y∆y!?mÎﬂÜø¸úWøJÍ∑…·paÆ¡”|%‡rà8ƒ)9%;.T÷.Ï
             0.0
           ]
         },
-        "Sprite": {
+        "TexturedSprite": {
           "texture": "textures/grass.png",
           "halfExtents": [
             0.5,
@@ -3182,7 +3747,7 @@ NÅS‰M«Ê¸¬É´yú˚J¿y»yƒyÃy y∆y!?mÎﬂÜø¸úWøJÍ∑…·paÆ¡”|%‡rà8ƒ)9%;.T÷.Ï
             0.0
           ]
         },
-        "Sprite": {
+        "TexturedSprite": {
           "texture": "textures/grass.png",
           "halfExtents": [
             0.5,
@@ -3211,7 +3776,7 @@ NÅS‰M«Ê¸¬É´yú˚J¿y»yƒyÃy y∆y!?mÎﬂÜø¸úWøJÍ∑…·paÆ¡”|%‡rà8ƒ)9%;.T÷.Ï
             0.0
           ]
         },
-        "Sprite": {
+        "TexturedSprite": {
           "texture": "textures/grass.png",
           "halfExtents": [
             0.5,
@@ -3240,7 +3805,7 @@ NÅS‰M«Ê¸¬É´yú˚J¿y»yƒyÃy y∆y!?mÎﬂÜø¸úWøJÍ∑…·paÆ¡”|%‡rà8ƒ)9%;.T÷.Ï
             0.0
           ]
         },
-        "Sprite": {
+        "TexturedSprite": {
           "texture": "textures/grass.png",
           "halfExtents": [
             0.5,
@@ -3269,7 +3834,7 @@ NÅS‰M«Ê¸¬É´yú˚J¿y»yƒyÃy y∆y!?mÎﬂÜø¸úWøJÍ∑…·paÆ¡”|%‡rà8ƒ)9%;.T÷.Ï
             0.0
           ]
         },
-        "Sprite": {
+        "TexturedSprite": {
           "texture": "textures/grass.png",
           "halfExtents": [
             0.5,
@@ -3312,7 +3877,7 @@ NÅS‰M«Ê¸¬É´yú˚J¿y»yƒyÃy y∆y!?mÎﬂÜø¸úWøJÍ∑…·paÆ¡”|%‡rà8ƒ)9%;.T÷.Ï
             0.0
           ]
         },
-        "Sprite": {
+        "TexturedSprite": {
           "texture": "textures/dirt.png",
           "halfExtents": [
             0.5,
@@ -3341,7 +3906,7 @@ NÅS‰M«Ê¸¬É´yú˚J¿y»yƒyÃy y∆y!?mÎﬂÜø¸úWøJÍ∑…·paÆ¡”|%‡rà8ƒ)9%;.T÷.Ï
             0.0
           ]
         },
-        "Sprite": {
+        "TexturedSprite": {
           "texture": "textures/dirt.png",
           "halfExtents": [
             0.5,
@@ -3370,7 +3935,7 @@ NÅS‰M«Ê¸¬É´yú˚J¿y»yƒyÃy y∆y!?mÎﬂÜø¸úWøJÍ∑…·paÆ¡”|%‡rà8ƒ)9%;.T÷.Ï
             0.0
           ]
         },
-        "Sprite": {
+        "TexturedSprite": {
           "texture": "textures/dirt.png",
           "halfExtents": [
             0.5,
@@ -3399,7 +3964,7 @@ NÅS‰M«Ê¸¬É´yú˚J¿y»yƒyÃy y∆y!?mÎﬂÜø¸úWøJÍ∑…·paÆ¡”|%‡rà8ƒ)9%;.T÷.Ï
             0.0
           ]
         },
-        "Sprite": {
+        "TexturedSprite": {
           "texture": "textures/dirt.png",
           "halfExtents": [
             0.5,
@@ -3428,7 +3993,7 @@ NÅS‰M«Ê¸¬É´yú˚J¿y»yƒyÃy y∆y!?mÎﬂÜø¸úWøJÍ∑…·paÆ¡”|%‡rà8ƒ)9%;.T÷.Ï
             0.0
           ]
         },
-        "Sprite": {
+        "TexturedSprite": {
           "texture": "textures/dirt.png",
           "halfExtents": [
             0.5,
@@ -3457,7 +4022,7 @@ NÅS‰M«Ê¸¬É´yú˚J¿y»yƒyÃy y∆y!?mÎﬂÜø¸úWøJÍ∑…·paÆ¡”|%‡rà8ƒ)9%;.T÷.Ï
             0.0
           ]
         },
-        "Sprite": {
+        "TexturedSprite": {
           "texture": "textures/dirt.png",
           "halfExtents": [
             0.5,
@@ -3486,7 +4051,7 @@ NÅS‰M«Ê¸¬É´yú˚J¿y»yƒyÃy y∆y!?mÎﬂÜø¸úWøJÍ∑…·paÆ¡”|%‡rà8ƒ)9%;.T÷.Ï
             0.0
           ]
         },
-        "Sprite": {
+        "TexturedSprite": {
           "texture": "textures/dirt.png",
           "halfExtents": [
             0.5,
@@ -3515,7 +4080,7 @@ NÅS‰M«Ê¸¬É´yú˚J¿y»yƒyÃy y∆y!?mÎﬂÜø¸úWøJÍ∑…·paÆ¡”|%‡rà8ƒ)9%;.T÷.Ï
             0.0
           ]
         },
-        "Sprite": {
+        "TexturedSprite": {
           "texture": "textures/dirt.png",
           "halfExtents": [
             0.5,
@@ -3544,7 +4109,7 @@ NÅS‰M«Ê¸¬É´yú˚J¿y»yƒyÃy y∆y!?mÎﬂÜø¸úWøJÍ∑…·paÆ¡”|%‡rà8ƒ)9%;.T÷.Ï
             0.0
           ]
         },
-        "Sprite": {
+        "TexturedSprite": {
           "texture": "textures/dirt.png",
           "halfExtents": [
             0.5,
@@ -3573,7 +4138,7 @@ NÅS‰M«Ê¸¬É´yú˚J¿y»yƒyÃy y∆y!?mÎﬂÜø¸úWøJÍ∑…·paÆ¡”|%‡rà8ƒ)9%;.T÷.Ï
             0.0
           ]
         },
-        "Sprite": {
+        "TexturedSprite": {
           "texture": "textures/dirt.png",
           "halfExtents": [
             0.5,
@@ -3602,7 +4167,7 @@ NÅS‰M«Ê¸¬É´yú˚J¿y»yƒyÃy y∆y!?mÎﬂÜø¸úWøJÍ∑…·paÆ¡”|%‡rà8ƒ)9%;.T÷.Ï
             0.0
           ]
         },
-        "Sprite": {
+        "TexturedSprite": {
           "texture": "textures/dirt.png",
           "halfExtents": [
             0.5,
@@ -3631,7 +4196,7 @@ NÅS‰M«Ê¸¬É´yú˚J¿y»yƒyÃy y∆y!?mÎﬂÜø¸úWøJÍ∑…·paÆ¡”|%‡rà8ƒ)9%;.T÷.Ï
             0.0
           ]
         },
-        "Sprite": {
+        "TexturedSprite": {
           "texture": "textures/dirt.png",
           "halfExtents": [
             0.5,
@@ -3660,7 +4225,7 @@ NÅS‰M«Ê¸¬É´yú˚J¿y»yƒyÃy y∆y!?mÎﬂÜø¸úWøJÍ∑…·paÆ¡”|%‡rà8ƒ)9%;.T÷.Ï
             0.0
           ]
         },
-        "Sprite": {
+        "TexturedSprite": {
           "texture": "textures/dirt.png",
           "halfExtents": [
             0.5,
@@ -3704,19 +4269,22 @@ NÅS‰M«Ê¸¬É´yú˚J¿y»yƒyÃy y∆y!?mÎﬂÜø¸úWøJÍ∑…·paÆ¡”|%‡rà8ƒ)9%;.T÷.Ï
           ]
         },
         "Sprite": {
-          "texture": "textures/coin.png",
-          "halfExtents": [
-            0.4,
-            0.4
-          ],
+          "atlas": "atlases/hero.json",
+          "sprite": "coin_0",
+          "pixelsPerUnit": 24.0,
           "tint": [
             1.0,
             1.0,
             1.0,
             1.0
           ],
-          "layer": 3,
-          "flipX": false
+          "flipX": false,
+          "flipY": false
+        },
+        "SpriteAnimator": {
+          "animation": "Coin",
+          "playing": true,
+          "speed": 1.0
         }
       }
     },
@@ -3733,19 +4301,22 @@ NÅS‰M«Ê¸¬É´yú˚J¿y»yƒyÃy y∆y!?mÎﬂÜø¸úWøJÍ∑…·paÆ¡”|%‡rà8ƒ)9%;.T÷.Ï
           ]
         },
         "Sprite": {
-          "texture": "textures/coin.png",
-          "halfExtents": [
-            0.4,
-            0.4
-          ],
+          "atlas": "atlases/hero.json",
+          "sprite": "coin_0",
+          "pixelsPerUnit": 24.0,
           "tint": [
             1.0,
             1.0,
             1.0,
             1.0
           ],
-          "layer": 3,
-          "flipX": false
+          "flipX": false,
+          "flipY": false
+        },
+        "SpriteAnimator": {
+          "animation": "Coin",
+          "playing": true,
+          "speed": 1.0
         }
       }
     },
@@ -3762,19 +4333,22 @@ NÅS‰M«Ê¸¬É´yú˚J¿y»yƒyÃy y∆y!?mÎﬂÜø¸úWøJÍ∑…·paÆ¡”|%‡rà8ƒ)9%;.T÷.Ï
           ]
         },
         "Sprite": {
-          "texture": "textures/coin.png",
-          "halfExtents": [
-            0.4,
-            0.4
-          ],
+          "atlas": "atlases/hero.json",
+          "sprite": "coin_0",
+          "pixelsPerUnit": 24.0,
           "tint": [
             1.0,
             1.0,
             1.0,
             1.0
           ],
-          "layer": 3,
-          "flipX": false
+          "flipX": false,
+          "flipY": false
+        },
+        "SpriteAnimator": {
+          "animation": "Coin",
+          "playing": true,
+          "speed": 1.0
         }
       }
     },
@@ -3786,53 +4360,84 @@ NÅS‰M«Ê¸¬É´yú˚J¿y»yƒyÃy y∆y!?mÎﬂÜø¸úWøJÍ∑…·paÆ¡”|%‡rà8ƒ)9%;.T÷.Ï
         "Transform": {
           "localPosition": [
             -1.0,
-            -1.0,
+            -0.875,
             0.0
           ]
         },
         "Sprite": {
-          "texture": "textures/player.png",
-          "halfExtents": [
-            0.5,
-            0.5
-          ],
+          "atlas": "atlases/hero.json",
+          "sprite": "idle_0",
+          "pixelsPerUnit": 48.0,
           "tint": [
             1.0,
             1.0,
             1.0,
             1.0
           ],
-          "layer": 4,
-          "flipX": false
+          "flipX": false,
+          "flipY": false
+        },
+        "SpriteAnimator": {
+          "animation": "Walking",
+          "playing": true,
+          "speed": 1.0
+        }
+      }
+    },
+    {
+      "id": 43,
+      "name": "Heart",
+      "parent": 0,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            -5.0,
+            2.0,
+            0.0
+          ]
+        },
+        "Sprite": {
+          "atlas": "atlases/hero.json",
+          "sprite": "heart_0",
+          "pixelsPerUnit": 24.0,
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "flipX": false,
+          "flipY": false
         }
       }
     }
   ]
-}{
-   "name":"Sprite",
-   "properties":{
-      "texture":{
-         "type":"Char",
+}
+{
+   "name": "TexturedSprite",
+   "properties": {
+      "texture": {
+         "type": "Char",
          "array_count": 64
       },
-      "halfExtents":{
-         "type":"FVec2",
+      "halfExtents": {
+         "type": "FVec2",
          "default": "0.5,0.5"
       },
-      "tint":{
-         "type":"FVec4",
+      "tint": {
+         "type": "FVec4",
          "default": "1,1,1,1"
       },
-      "layer":{
-         "type":"Int32",
+      "layer": {
+         "type": "Int32",
          "default": "0"
       },
-      "flipX":{
-         "type":"Bool",
+      "flipX": {
+         "type": "Bool",
          "default": "false"
       }
    },
-   "includes":[
+   "includes": [
       "platform/types.h",
       "primitive/fvec2.h",
       "primitive/fvec4.h"
@@ -3842,13 +4447,9 @@ NÅS‰M«Ê¸¬É´yú˚J¿y»yƒyÃy y∆y!?mÎﬂÜø¸úWøJÍ∑…·paÆ¡”|%‡rà8ƒ)9%;.T÷.Ï
 
    IHDR          w }Y   qIDATx⁄c`$ %ìˇËòÆ„4u>ãiÍBæ∆Áä£àã©2‰˙ö*°•≈A/Àq:Çﬁ¿pàs˙ˆ0¶5ÄŸÉ5`íÑÉÆóZlÍ∞Zé≠®≈•f :&E-ŸÂ>>HQ;®  %ú§{Ê\     IENDÆB`ÇâPNG
 
-   IHDR         Ûˇa   ^IDATx⁄c`†PR0˘è≠Ò˜'3¨ØAËA õ!˜’∞Çl .Õ8¿•§Ñ	Çœ ¢\Å+‡Ü∏∞ $*ÒπÇ§tÄÀ…ËÆ¬õaa√$Á	í39  PıØ˘Bv-    IENDÆB`ÇâPNG
-
    IHDR         Ûˇa   aIDATx⁄cË≥˛O	fÄ1n.H√™ Õ“´8L=)ö∞Yƒ@H>◊au>≈ÿ,c E1N≤óÎ@0≤ïê·TKƒÿå-L®Ábm%+!ëà$á©Æ¿õôH¡ ¨$¬S!ÚO    IENDÆB`ÇâPNG
 
    IHDR         Ûˇa   }IDATx⁄cò˘4‡÷>Éˇ»4)b %lÄ˘î<∏ 2õ9ìÄ±I·3ÙáYÉ ó≤r0‹Äõ“∞*H≥4ƒ*Sœ@ä&l1“ÄœuX]ÄO16ÀHQå”Ñl≈Â:êÑl%d8ı“16cä]  Ëß4N£‡Ó    IENDÆB`ÇâPNG
-
-   IHDR         Ûˇa   âIDATx⁄c`¿îL˛#cR H√##L¥!»öoÜ'É1IÜ`≥ù$óÄº;<éë˘Dª ü$ª ›0¢í"Õ—y¡06Â|d∞h$⁄ò”ë5 cÇ^ÅÄÓòÕDÖ6ÕDáÃ ÉÑ&0Ü≈;2ü†Ê4KC8Üi¿%NR∆% ^«®ËxV    IENDÆB`ÇâPNG
 
    IHDR          â¯Ã   ≥IDATx⁄c`¿îL˛#cbLÉ˘îºˇY˚‡ò(É∞i·ôOP"Z3≤Ft◊4 óf¨¿4cs>.Ô†ÇÀÔD{ÉÄ0H‹ |öÒÖ‹RY√ bù”å”ÑºÇ°õ∏\É,è7-¬xì3>ÉàŒôËYôÏl›f˝?Õ“Lì§Ÿ ò!d0L\@ë£±0P.@◊LRT";9Ì\Yó¨,M  ˆ#-1boÙõ    IENDÆB`Ç{
    "name":"Animation",
@@ -4211,6 +4812,92 @@ NÅS‰M«Ê¸¬É´yú˚J¿y»yƒyÃy y∆y!?mÎﬂÜø¸úWøJÍ∑…·paÆ¡”|%‡rà8ƒ)9%;.T÷.Ï
       "platform/types.h"
 	]
 }{
+   "name":"Sprite",
+   "properties":{
+      "atlas":{
+         "type":"Char",
+         "array_count": 128
+      },
+      "sprite":{
+         "type":"Char",
+         "array_count": 64
+      },
+      "pixelsPerUnit":{
+         "type":"Float",
+         "default": "1"
+      },
+      "tint":{
+         "type":"FVec4",
+         "default": "1,1,1,1"
+      },
+      "flipX":{
+         "type":"Bool",
+         "default": "false"
+      },
+      "flipY":{
+         "type":"Bool",
+         "default": "false"
+      },
+      "atlasAsset":{
+         "type":"resource::AssetProxy<resource::SpriteAtlas>"
+      },
+      "material":{
+         "type":"resource::AssetProxy<resource::Material>"
+      },
+      "loadedAtlasHash":{
+         "type":"UInt32",
+         "default": "0"
+      },
+      "spriteIndex":{
+         "type":"Int32",
+         "default": "-1"
+      }
+   },
+   "includes":[
+      "platform/types.h",
+      "primitive/fvec4.h",
+      "resource/asset_proxy.h",
+      "resource/material.h",
+      "resource/sprite_atlas.h"
+   ]
+}
+{
+   "name":"SpriteAnimator",
+   "properties":{
+      "animation":{
+         "type":"Char",
+         "array_count": 64
+      },
+      "playing":{
+         "type":"Bool",
+         "default": "true"
+      },
+      "speed":{
+         "type":"Float",
+         "default": "1"
+      },
+      "time":{
+         "type":"Float",
+         "default": "0"
+      },
+      "finished":{
+         "type":"Bool",
+         "default": "false"
+      },
+      "animationIndex":{
+         "type":"Int32",
+         "default": "-1"
+      },
+      "resolvedAnimationHash":{
+         "type":"UInt32",
+         "default": "0"
+      }
+   },
+   "includes":[
+      "platform/types.h"
+   ]
+}
+{
   "name": "Transform",
   "properties": {
     "localPosition": {
