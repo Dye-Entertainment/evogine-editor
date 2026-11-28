@@ -5,6 +5,7 @@
 #include "template_panel.h"
 #include "viewport_panel.h"
 #include "core/application.h"
+#include "platform/host_platform.h"
 #include "scene/editor_scene_utils.h"
 #include "state/editor_state_utils.h"
 
@@ -30,7 +31,7 @@ std::filesystem::path GetBrowseStart(const EditorState &state)
     {
         return state.settings.recentScenes.front().parent_path();
     }
-    return std::filesystem::current_path();
+    return host::GetWorkDirectory();
 }
 } // namespace
 
@@ -136,15 +137,22 @@ void EditorUi::DrawMenuBar(EditorState &state)
         {
             BeginSaveSceneAs(state);
         }
+        if constexpr (host::IsWeb())
+        {
+            DrawBrowserFileMenuItems(state);
+        }
         ImGui::Separator();
         if (ImGui::MenuItem("Settings..."))
         {
             ui.showSettings = true;
         }
-        ImGui::Separator();
-        if (ImGui::MenuItem("Exit"))
+        if constexpr (!host::IsWeb())
         {
-            RequestQuit(state);
+            ImGui::Separator();
+            if (ImGui::MenuItem("Exit"))
+            {
+                RequestQuit(state);
+            }
         }
         ImGui::EndMenu();
     }
@@ -366,7 +374,7 @@ void EditorUi::DrawSettingsWindow(EditorState &state)
     if (ImGui::Button("Add Folder..."))
     {
         ui.fileBrowserPurpose = FileBrowserPurpose::ADD_TEMPLATE_FOLDER;
-        OpenFileBrowser(ui.fileBrowser, FileBrowserMode::SELECT_FOLDER, "Add Template Folder", std::filesystem::current_path(), "");
+        OpenFileBrowser(ui.fileBrowser, FileBrowserMode::SELECT_FOLDER, "Add Template Folder", host::GetWorkDirectory(), "");
     }
     ImGui::SameLine();
     if (ImGui::Checkbox("Auto-reload templates on file change", &state.autoReloadTemplates))
@@ -603,8 +611,37 @@ void EditorUi::DrawFileBrowser(EditorState &state)
             ReloadTemplates(state);
         }
         break;
+    case FileBrowserPurpose::UPLOAD_FILES:
+        host::UploadFiles(*chosen);
+        break;
+    case FileBrowserPurpose::DOWNLOAD_FILE:
+        host::DownloadFile(*chosen);
+        break;
     case FileBrowserPurpose::NONE:
         break;
+    }
+}
+
+void EditorUi::DrawBrowserFileMenuItems(EditorState &state)
+{
+    ImGui::Separator();
+    if (ImGui::MenuItem("Download Scene", nullptr, false, !state.scenePath.empty()))
+    {
+        if (SaveCurrentScene(state))
+        {
+            host::DownloadFile(state.scenePath);
+        }
+    }
+    if (ImGui::MenuItem("Download File..."))
+    {
+        ui.fileBrowserPurpose = FileBrowserPurpose::DOWNLOAD_FILE;
+        OpenFileBrowser(ui.fileBrowser, FileBrowserMode::OPEN_FILE, "Download File", GetBrowseStart(state), "");
+    }
+    if (ImGui::MenuItem("Upload Files..."))
+    {
+        ui.fileBrowserPurpose = FileBrowserPurpose::UPLOAD_FILES;
+        const std::filesystem::path start = state.scenePath.empty() ? host::GetWorkDirectory() : state.scenePath.parent_path();
+        OpenFileBrowser(ui.fileBrowser, FileBrowserMode::SELECT_FOLDER, "Upload Into Folder", start, "");
     }
 }
 

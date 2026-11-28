@@ -25,7 +25,9 @@ enum class FileBrowserPurpose : UInt8
     NONE,
     OPEN_SCENE,
     SAVE_SCENE,
-    ADD_TEMPLATE_FOLDER
+    ADD_TEMPLATE_FOLDER,
+    UPLOAD_FILES,
+    DOWNLOAD_FILE
 };
 
 struct ViewportState

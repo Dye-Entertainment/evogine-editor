@@ -1,4 +1,5 @@
 #include "imgui_layer.h"
+#include "host_platform.h"
 #include "ui/editor_theme.h"
 #include "graphics/render_pass.h"
 #include "graphics/renderer.h"
@@ -31,11 +32,13 @@ Bool ImGuiLayer::Initialize(const std::function<void()> &on_close_requested)
         return false;
     }
 
+    host::OnWindowCreated(sdl_backend->sdlWindow);
+
     IMGUI_CHECKVERSION();
     ImGui::CreateContext();
     ImGuiIO &io = ImGui::GetIO();
     io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard | ImGuiConfigFlags_DockingEnable;
-    io.IniFilename = "evogine_editor_layout.ini";
+    io.IniFilename = host::GetLayoutIniPath();
     ApplyEditorTheme();
 
     if (!ImGui_ImplSDL3_InitForOpenGL(sdl_backend->sdlWindow, sdl_backend->renderContext))

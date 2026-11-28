@@ -20,6 +20,7 @@ class EditorUi final
     void DrawShortcutsWindow();
     void DrawUnsavedChangesPopup(EditorState &state);
     void DrawFileBrowser(EditorState &state);
+    void DrawBrowserFileMenuItems(EditorState &state);
     void HandleShortcuts(EditorState &state);
     void RunOrConfirm(EditorState &state, const PendingAction action);
     void ExecutePendingAction(EditorState &state);

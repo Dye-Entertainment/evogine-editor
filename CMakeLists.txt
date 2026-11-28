@@ -26,6 +26,12 @@ set(UTILS_ENABLED ON CACHE BOOL "Enable feature" FORCE)
 set(IMGUI_EXTENSION_ENABLED OFF CACHE BOOL "Editor builds its own ImGui" FORCE)
 set(SDL_EXTENSION_ENABLED ON CACHE BOOL "Enable feature" FORCE)
 
+if (EMSCRIPTEN)
+    # The editor relies on C++ exceptions (JSON parsing), so every target is built with them
+    add_compile_options(-fwasm-exceptions)
+    add_link_options(-fwasm-exceptions)
+endif ()
+
 add_subdirectory(${EVOGINE_DIR}/src engine_build)
 
 set(EDITOR_IMGUI_DIR ${EVOGINE_DIR}/thirdparty/imgui)
@@ -46,6 +52,20 @@ target_link_libraries(evogine-editor PRIVATE evogine editor_imgui)
 
 file(GLOB_RECURSE EDITOR_ENGINE_TEMPLATE_DIRS LIST_DIRECTORIES true "${EVOGINE_DIR}/src/*")
 list(FILTER EDITOR_ENGINE_TEMPLATE_DIRS INCLUDE REGEX "/component_templates$")
+if (EMSCRIPTEN)
+    # The browser has no access to the host file system: package the template folders into the
+    # virtual file system under /evogine/<path inside the engine> and point the editor there.
+    set(EDITOR_WEB_TEMPLATE_DIRS "")
+    foreach (template_dir IN LISTS EDITOR_ENGINE_TEMPLATE_DIRS)
+        file(RELATIVE_PATH relative_dir "${EVOGINE_DIR}" "${template_dir}")
+        # The engine's own component registry reads them from game://templates (natively a post-build copy)
+        target_link_options(evogine-editor PRIVATE
+                "SHELL:--preload-file \"${template_dir}@/evogine/${relative_dir}\""
+                "SHELL:--preload-file \"${template_dir}@/game/templates\"")
+        list(APPEND EDITOR_WEB_TEMPLATE_DIRS "/evogine/${relative_dir}")
+    endforeach ()
+    set(EDITOR_ENGINE_TEMPLATE_DIRS ${EDITOR_WEB_TEMPLATE_DIRS})
+endif ()
 list(JOIN EDITOR_ENGINE_TEMPLATE_DIRS "|" EDITOR_ENGINE_TEMPLATE_DIRS_STRING)
 target_compile_definitions(evogine-editor PRIVATE
         EDITOR_ENGINE_TEMPLATE_DIRS="${EDITOR_ENGINE_TEMPLATE_DIRS_STRING}"
@@ -55,3 +75,19 @@ ADD_RESOURCE_PATH("game,${CMAKE_CURRENT_LIST_DIR}/resources")
 GENERATE_RESOURCE_HEADER()
 generate_components()
 GENERATE_ECS_HEADER()
+
+if (EMSCRIPTEN)
+    # Produces index.html/.js/.wasm/.data, ready to be served as a static site (GitHub Pages)
+    set(EDITOR_WEB_SHELL "${CMAKE_CURRENT_LIST_DIR}/web/shell.html")
+    set_target_properties(evogine-editor PROPERTIES OUTPUT_NAME "index" SUFFIX ".html"
+            LINK_DEPENDS "${EDITOR_WEB_SHELL}")
+    # Resource mounts resolve relative to the working directory ("engine", "game")
+    target_link_options(evogine-editor PRIVATE
+            "SHELL:--shell-file \"${EDITOR_WEB_SHELL}\""
+            "SHELL:--preload-file \"${EVOGINE_DIR}/resources@/engine\""
+            "-lidbfs.js"
+            "-sFORCE_FILESYSTEM=1"
+            "-sEXPORTED_RUNTIME_METHODS=FS"
+            "-sSTACK_SIZE=1048576"
+    )
+endif ()

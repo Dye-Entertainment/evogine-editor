@@ -2,6 +2,7 @@
 #include "core/command_line.h"
 #include "core/scene.h"
 #include "core/scene_manager.h"
+#include "platform/host_platform.h"
 #include "state/editor_state_utils.h"
 #include "utils/logger.h"
 
@@ -17,7 +18,7 @@ namespace
 {
 std::string templateDirectoriesOption;
 std::string sceneOption;
-std::string settingsOption = "evogine_editor.json";
+std::string settingsOption = editor::host::GetDefaultSettingsPath().string();
 
 COMMAND_LINE_OPTION("-templates", templateDirectoriesOption);
 COMMAND_LINE_OPTION("-scene", sceneOption);

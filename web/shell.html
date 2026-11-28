@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Evogine Editor</title>
+    <style>
+        html, body { margin: 0; height: 100%; overflow: hidden; background: #16161a; }
+        canvas { display: block; outline: none; }
+        #status {
+            position: fixed; inset: 0; display: flex; flex-direction: column; gap: 12px;
+            align-items: center; justify-content: center;
+            font: 14px system-ui, sans-serif; color: #c8c8d0; pointer-events: none;
+        }
+        #status progress { width: 260px; }
+        #status.error { color: #ff7a70; white-space: pre-wrap; text-align: center; padding: 24px; }
+    </style>
+</head>
+<body>
+<canvas id="canvas" tabindex="-1"></canvas>
+<div id="status"><span id="status-text">Loading Evogine Editor…</span><progress id="progress" hidden></progress></div>
+
+<script>
+// User files live in /projects, which is backed by IndexedDB so scenes, templates, settings and
+// the window layout survive page reloads. Files are brought in and out with
+// File > Upload Files... / Download Scene / Download File...
+const WORK_DIRECTORY = '/projects';
+const statusElement = document.getElementById('status');
+const statusText = document.getElementById('status-text');
+const progressElement = document.getElementById('progress');
+const canvasElement = document.getElementById('canvas');
+canvasElement.addEventListener('contextmenu', (event) => event.preventDefault());
+
+let syncInProgress = false;
+let syncQueued = false;
+
+function syncStorage() {
+    if (typeof FS === 'undefined' || !Module.storageReady) {
+        return;
+    }
+    if (syncInProgress) {
+        syncQueued = true;
+        return;
+    }
+    syncInProgress = true;
+    FS.syncfs(false, (error) => {
+        syncInProgress = false;
+        if (error) {
+            console.warn('Saving browser storage failed', error);
+        }
+        if (syncQueued) {
+            syncQueued = false;
+            syncStorage();
+        }
+    });
+}
+
+function showError(text) {
+    statusElement.hidden = false;
+    statusElement.classList.add('error');
+    statusText.textContent = text;
+    progressElement.hidden = true;
+}
+
+var Module = {
+    canvas: canvasElement,
+    arguments: Array.from(new URLSearchParams(window.location.search).entries()).flat().filter((value) => value !== ''),
+    editorSyncStorage: syncStorage,
+    preRun: [() => {
+        FS.mkdirTree(WORK_DIRECTORY);
+        FS.mount(IDBFS, {}, WORK_DIRECTORY);
+        addRunDependency('editor-storage');
+        FS.syncfs(true, (error) => {
+            if (error) {
+                console.warn('Loading browser storage failed', error);
+            }
+            Module.storageReady = true;
+            removeRunDependency('editor-storage');
+        });
+    }],
+    setStatus: (text) => {
+        const match = text && text.match(/([^(]+)\((\d+(\.\d+)?)\/(\d+)\)/);
+        if (match) {
+            statusText.textContent = match[1].trim();
+            progressElement.hidden = false;
+            progressElement.value = parseInt(match[2], 10);
+            progressElement.max = parseInt(match[4], 10);
+        } else if (text) {
+            statusText.textContent = text;
+            progressElement.hidden = true;
+        }
+        statusElement.hidden = !text;
+    },
+    onRuntimeInitialized: () => {
+        statusElement.hidden = true;
+        // Saves are cheap (only changed files are written), so sync on a short interval
+        setInterval(syncStorage, 2000);
+    },
+    onAbort: (what) => showError('The editor stopped: ' + what + '\nSee the browser console for details.'),
+};
+
+document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') {
+        syncStorage();
+    }
+});
+window.addEventListener('pagehide', syncStorage);
+window.addEventListener('error', (event) => {
+    if (!Module.calledRun) {
+        showError('Failed to start: ' + event.message);
+    }
+});
+if (!document.createElement('canvas').getContext('webgl2')) {
+    showError('This browser does not support WebGL 2, which the editor requires.');
+}
+</script>
+{{{ SCRIPT }}}
+</body>
+</html>

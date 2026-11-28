@@ -25,6 +25,31 @@ make run-linux        # or ./build-linux/Debug/evogine-editor
 | `-templates "<dir>;<dir>"` | Add project template folders (saved to the settings file) |
 | `-settings <file>` | Settings file (default `evogine_editor.json` in the working directory) |
 
+## Web version (Emscripten / GitHub Pages)
+
+Requires Emscripten (`emcc` on the PATH or `EMSDK` set), plus the tools above for evogen.
+
+```sh
+make setup-web        # init evogine with only the dependencies the web build needs, build evogen
+make configure-web
+make build-web        # writes build-web/index.{html,js,wasm,data}
+make serve-web        # http://localhost:8000
+```
+
+`.github/workflows/pages.yml` builds this on every push to `master` and deploys it to GitHub Pages.
+It needs the `SSH_PRIVATE_KEY` secret with read access to the private evogine repository, and
+**Settings > Pages > Source** set to **GitHub Actions**.
+
+Differences in the browser:
+
+* User files live in `/projects`, stored in the browser's IndexedDB, so scenes, project templates,
+  settings and the window layout survive reloads (per browser and site).
+* **File > Upload Files...** copies files from your computer into a folder there;
+  **File > Download Scene** and **File > Download File...** save them back to your computer.
+* The engine template folders are packaged as snapshots under `/evogine/...`; edits to them
+  are lost on reload, so create new templates in a project folder under `/projects`.
+* Command line options can be passed as URL parameters, e.g. `?-scene=/projects/level.scene.json`.
+
 ## How templates are used
 
 * Engine template folders are discovered at configure time and baked into the binary; project

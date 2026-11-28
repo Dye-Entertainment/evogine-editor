@@ -1,6 +1,7 @@
 #include "template_panel.h"
 #include "panel_utils.h"
 #include "ui_state.h"
+#include "platform/host_platform.h"
 #include "scene/editor_scene_utils.h"
 #include "state/editor_state_utils.h"
 #include "templates/component_template_utils.h"
@@ -489,7 +490,7 @@ void DrawNewTemplatePopup(EditorState &state, TemplateEditorState &editor)
                 editor.newTemplateDirectory = directory.path;
             }
         }
-        const auto local = std::filesystem::current_path() / "templates";
+        const auto local = host::GetWorkDirectory() / "templates";
         if (ImGui::Selectable(("new folder: " + local.string()).c_str()))
         {
             editor.newTemplateDirectory = local;
