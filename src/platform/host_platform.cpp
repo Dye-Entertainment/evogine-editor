@@ -2,6 +2,7 @@
 
 #include "compiled/warning_off.h"
 #include <SDL3/SDL_video.h>
+#include <cstdlib>
 #ifdef __EMSCRIPTEN__
 #include <emscripten.h>
 #endif
@@ -54,6 +55,34 @@ EM_JS(void, editor_host_download_file, (const char *path_ptr), {
     } catch (error) {
         console.error('Download of ' + path + ' failed', error);
     }
+});
+EM_JS_DEPS(editor_host_local_folder, "$stringToNewUTF8");
+
+EM_JS(void, editor_host_open_local_folder, (), {
+    if (Module.editorOpenLocalFolder) {
+        Module.editorOpenLocalFolder();
+    }
+});
+
+EM_JS(void, editor_host_reopen_local_folder, (), {
+    if (Module.editorReopenLocalFolder) {
+        Module.editorReopenLocalFolder();
+    }
+});
+
+EM_JS(char *, editor_host_reopenable_local_folder, (), {
+    const name = Module.editorStoredLocalFolderName ? Module.editorStoredLocalFolderName() : '';
+    return name ? stringToNewUTF8(name) : 0;
+});
+
+EM_JS(char *, editor_host_take_opened_local_folder, (int *connected, int *skipped), {
+    const ready = Module.editorTakeOpenedLocalFolder ? Module.editorTakeOpenedLocalFolder() : null;
+    if (!ready) {
+        return 0;
+    }
+    HEAP32[connected >> 2] = ready.writable ? 1 : 0;
+    HEAP32[skipped >> 2] = ready.skipped | 0;
+    return stringToNewUTF8(ready.path);
 });
 // clang-format on
 #endif
@@ -119,6 +148,54 @@ void DownloadFile(const std::filesystem::path &path)
     editor_host_download_file(path.string().c_str());
 #else
     (void)path;
+#endif
+}
+
+void OpenLocalFolder()
+{
+#ifdef __EMSCRIPTEN__
+    editor_host_open_local_folder();
+#endif
+}
+
+std::string GetReopenableLocalFolderName()
+{
+#ifdef __EMSCRIPTEN__
+    char *name = editor_host_reopenable_local_folder();
+    if (!name)
+    {
+        return {};
+    }
+    std::string result(name);
+    std::free(name);
+    return result;
+#else
+    return {};
+#endif
+}
+
+void ReopenLocalFolder()
+{
+#ifdef __EMSCRIPTEN__
+    editor_host_reopen_local_folder();
+#endif
+}
+
+std::optional<LocalFolder> TakeOpenedLocalFolder()
+{
+#ifdef __EMSCRIPTEN__
+    int connected = 0;
+    int skipped = 0;
+    char *path = editor_host_take_opened_local_folder(&connected, &skipped);
+    if (!path)
+    {
+        return std::nullopt;
+    }
+    LocalFolder folder{path, connected != 0, skipped};
+    std::free(path);
+    return folder;
+#else
+    return std::nullopt;
 #endif
 }
 } // namespace editor::host

@@ -41,6 +41,10 @@ void EditorUi::Draw(EditorState &state)
     DrawMenuBar(state);
     DrawStatusBar(state);
     HandleShortcuts(state);
+    if constexpr (host::IsWeb())
+    {
+        PollLocalFolder(state);
+    }
 
     DrawHierarchyPanel(state, ui);
     DrawViewportPanel(state, ui);
@@ -625,6 +629,17 @@ void EditorUi::DrawFileBrowser(EditorState &state)
 void EditorUi::DrawBrowserFileMenuItems(EditorState &state)
 {
     ImGui::Separator();
+    if (ImGui::MenuItem("Open Local Folder..."))
+    {
+        host::OpenLocalFolder();
+    }
+    if (const std::string folder = host::GetReopenableLocalFolderName(); !folder.empty())
+    {
+        if (ImGui::MenuItem(("Reopen Local Folder '" + folder + "'").c_str()))
+        {
+            host::ReopenLocalFolder();
+        }
+    }
     if (ImGui::MenuItem("Download Scene", nullptr, false, !state.scenePath.empty()))
     {
         if (SaveCurrentScene(state))
@@ -643,6 +658,25 @@ void EditorUi::DrawBrowserFileMenuItems(EditorState &state)
         const std::filesystem::path start = state.scenePath.empty() ? host::GetWorkDirectory() : state.scenePath.parent_path();
         OpenFileBrowser(ui.fileBrowser, FileBrowserMode::SELECT_FOLDER, "Upload Into Folder", start, "");
     }
+}
+
+// A local folder finished loading: report it and let the user pick a scene inside it
+void EditorUi::PollLocalFolder(EditorState &state)
+{
+    const auto folder = host::TakeOpenedLocalFolder();
+    if (!folder)
+    {
+        return;
+    }
+    std::string message = "Opened local folder " + folder->path.filename().string();
+    message += folder->connected ? " (saves go straight to the files on disk)" : " (a copy: download changed files to keep them)";
+    Log(state, LogLevel::INFO, message);
+    if (folder->skippedFiles > 0)
+    {
+        Log(state, LogLevel::WARNING, std::to_string(folder->skippedFiles) + " files in the folder were too large or too many to load");
+    }
+    ui.fileBrowserPurpose = FileBrowserPurpose::OPEN_SCENE;
+    OpenFileBrowser(ui.fileBrowser, FileBrowserMode::OPEN_FILE, "Open Scene", folder->path, SCENE_EXTENSION);
 }
 
 void EditorUi::BeginOpenScene(EditorState &state)

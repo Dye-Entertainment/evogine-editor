@@ -42,6 +42,14 @@ Pages serves that branch (**Settings > Pages > Source**: *Deploy from a branch*,
 
 Differences in the browser:
 
+* **File > Open Local Folder...** opens a folder on your computer (for example a game's
+  `resources` folder) and then asks which scene to open from it. In Chrome, Edge and other
+  Chromium browsers the folder stays connected: saving writes straight to the files on disk, and
+  files changed on disk by other programs are picked up within a couple of seconds. After a
+  reload, **File > Reopen Local Folder** reconnects it (the browser asks for permission again).
+  Firefox and Safari can't write to local folders, so there the folder is imported as a copy.
+  Folders such as `.git`, `node_modules`, `thirdparty` and `build-*` are skipped, as are files
+  over 64 MB.
 * User files live in `/projects`, stored in the browser's IndexedDB, so scenes, project templates,
   settings and the window layout survive reloads (per browser and site).
 * **File > Upload Files...** copies files from your computer into a folder there;

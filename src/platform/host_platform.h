@@ -3,6 +3,8 @@
 
 #include "compiled/warning_off.h"
 #include <filesystem>
+#include <optional>
+#include <string>
 #include "compiled/warning_on.h"
 
 // Differences between the native editor and the browser (Emscripten) build.
@@ -35,4 +37,20 @@ void OnWindowCreated(void *sdl_window);
 void FlushStorage();
 void UploadFiles(const std::filesystem::path &directory);
 void DownloadFile(const std::filesystem::path &path);
+
+// Web only: a folder from the user's computer, copied into /local/<name> (web/local_folder.js).
+// When connected, files written there are saved back to disk and changes on disk are read in.
+struct LocalFolder
+{
+    std::filesystem::path path;
+    Bool connected{false};
+    Int32 skippedFiles{0};
+};
+
+// Asks the browser for a folder; the result arrives later through TakeOpenedLocalFolder
+void OpenLocalFolder();
+// Name of the folder opened in an earlier session that can be reconnected, or empty
+std::string GetReopenableLocalFolderName();
+void ReopenLocalFolder();
+std::optional<LocalFolder> TakeOpenedLocalFolder();
 } // namespace editor::host
