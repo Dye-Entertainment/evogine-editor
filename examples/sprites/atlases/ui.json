@@ -1,0 +1,55 @@
+{
+  "meta": {
+    "app": "Sprite Slicer",
+    "version": "1.0",
+    "image": "ui.png",
+    "format": "RGBA8888",
+    "width": 32,
+    "height": 16,
+    "spriteCount": 2,
+    "animationCount": 0
+  },
+  "sprites": {
+    "panel": {
+      "id": "panel",
+      "name": "panel",
+      "x": 0,
+      "y": 0,
+      "width": 16,
+      "height": 16,
+      "rotated": false,
+      "trimmed": false,
+      "trimX": 0,
+      "trimY": 0,
+      "sourceWidth": 16,
+      "sourceHeight": 16,
+      "border": {
+        "left": 4,
+        "top": 4,
+        "right": 4,
+        "bottom": 4
+      }
+    },
+    "plank": {
+      "id": "plank",
+      "name": "plank",
+      "x": 16,
+      "y": 4,
+      "width": 16,
+      "height": 8,
+      "rotated": false,
+      "trimmed": false,
+      "trimX": 0,
+      "trimY": 0,
+      "sourceWidth": 16,
+      "sourceHeight": 8,
+      "border": {
+        "left": 3,
+        "top": 0,
+        "right": 3,
+        "bottom": 0
+      }
+    }
+  },
+  "animations": {}
+}

@@ -1157,6 +1157,70 @@
           "flipY": false
         }
       }
+    },
+    {
+      "id": 44,
+      "name": "Sign",
+      "parent": 0,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            4.5,
+            2.5,
+            0.0
+          ]
+        },
+        "Sprite": {
+          "atlas": "atlases/ui.json",
+          "sprite": "panel",
+          "pixelsPerUnit": 16.0,
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "flipX": false,
+          "flipY": false,
+          "drawMode": 1,
+          "size": [
+            3.0,
+            1.5
+          ]
+        }
+      }
+    },
+    {
+      "id": 45,
+      "name": "Plank",
+      "parent": 0,
+      "components": {
+        "Transform": {
+          "localPosition": [
+            1.0,
+            1.75,
+            0.0
+          ]
+        },
+        "Sprite": {
+          "atlas": "atlases/ui.json",
+          "sprite": "plank",
+          "pixelsPerUnit": 16.0,
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "flipX": false,
+          "flipY": false,
+          "drawMode": 2,
+          "size": [
+            4.0,
+            0.5
+          ]
+        }
+      }
     }
   ]
 }

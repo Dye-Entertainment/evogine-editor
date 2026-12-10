@@ -1,5 +1,5 @@
 #include "sprite_atlas_cache.h"
-#include "resource/readers/sprite_atlas/sprite_atlas_json.h"
+#include "nlohmannjson/resource/readers/sprite_atlas/sprite_atlas_json.h"
 #include "utils/logger.h"
 
 #include "compiled/warning_off.h"
@@ -24,18 +24,18 @@ Bool LoadAtlas(const std::filesystem::path &path, PreviewSpriteAtlas &preview)
     std::stringstream text;
     text << file.rdbuf();
     const auto data = nlohmann::json::parse(text.str(), nullptr, false);
-    if (data.is_discarded() || !resource::IsSpriteAtlasJson(data))
+    if (data.is_discarded() || !resource::nlohmannjson::IsSpriteAtlasJson(data))
     {
         return false;
     }
     std::string error;
     preview.atlas = {};
-    if (!resource::ParseSpriteAtlas(data, preview.atlas, error))
+    if (!resource::nlohmannjson::ParseSpriteAtlas(data, preview.atlas, error))
     {
         LOGWARNING("Sprite atlas %s: %s", path.string().c_str(), error.c_str());
         return false;
     }
-    const auto image = resource::GetSpriteAtlasImagePath(data);
+    const auto image = resource::nlohmannjson::GetSpriteAtlasImagePath(data);
     if (!image)
     {
         return false;

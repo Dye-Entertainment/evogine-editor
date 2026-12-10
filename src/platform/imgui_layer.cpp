@@ -25,7 +25,7 @@ Bool ImGuiLayer::Initialize(const std::function<void()> &on_close_requested)
     onCloseRequested = on_close_requested;
 
     const auto &window = window::Manager::GetInstance()->GetWindow(0);
-    const auto *sdl_backend = static_cast<const sdl::window::WindowBackend *>(window.backend);
+    const auto *sdl_backend = static_cast<const window::sdl::WindowBackend *>(window.backend);
     if (!sdl_backend || !sdl_backend->sdlWindow)
     {
         LOGERROR("Editor requires the SDL window backend");

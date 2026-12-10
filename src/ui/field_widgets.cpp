@@ -8,6 +8,7 @@
 #include "templates/field_type_utils.h"
 
 #include "compiled/warning_off.h"
+#include <array>
 #include <cstring>
 #include <imgui.h>
 #include <limits>
@@ -18,6 +19,87 @@ namespace editor
 {
 namespace
 {
+// Integer properties that hold an engine enum, shown as a dropdown (value = index into names)
+struct EnumHint
+{
+    const Char *component;
+    const Char *field;
+    std::vector<const Char *> names;
+};
+
+const std::vector<EnumHint> &GetEnumHints()
+{
+    static const std::vector<EnumHint> hints = {
+        {"Sprite", "drawMode", {"Simple", "Sliced", "Tiled"}},
+        {"Rigidbody", "bodyType", {"Static", "Dynamic", "Kinematic"}},
+        {"HingeJoint", "motorMode", {"Off", "Velocity", "Position"}},
+        {"SliderJoint", "motorMode", {"Off", "Velocity", "Position"}},
+        {"PostProcessing", "tonemapper", {"None", "AgX", "ACES"}},
+    };
+    return hints;
+}
+
+const std::vector<const Char *> *FindEnumNames(const std::string &component_name, const FieldTemplate &field)
+{
+    if (field.arrayCount != 1 || !IsIntegerKind(field.type.kind) || field.type.size > sizeof(Int64))
+    {
+        return nullptr;
+    }
+    for (const auto &hint : GetEnumHints())
+    {
+        if (component_name == hint.component && field.name == hint.field)
+        {
+            return &hint.names;
+        }
+    }
+    return nullptr;
+}
+
+Bool DrawEnumCombo(const FieldTemplate &field, const std::vector<const Char *> &names, Byte *data)
+{
+    const UInt32 size = field.type.size;
+    Int64 value = 0;
+    if (IsSignedKind(field.type.kind))
+    {
+        std::array<Byte, sizeof(Int64)> bytes{};
+        std::memcpy(bytes.data(), data, size);
+        // Sign-extend from the field's width (little endian)
+        if (size < sizeof(Int64) && (bytes[size - 1] & 0x80) != 0)
+        {
+            std::memset(bytes.data() + size, 0xFF, sizeof(Int64) - size);
+        }
+        std::memcpy(&value, bytes.data(), sizeof(Int64));
+    }
+    else
+    {
+        UInt64 unsigned_value = 0;
+        std::memcpy(&unsigned_value, data, size);
+        value = static_cast<Int64>(unsigned_value);
+    }
+    const Bool known = value >= 0 && value < static_cast<Int64>(names.size());
+    const std::string preview = known ? names[static_cast<size_t>(value)] : std::to_string(value) + " (unknown)";
+    Bool changed = false;
+    if (ImGui::BeginCombo("##enum", preview.c_str()))
+    {
+        for (size_t index = 0; index < names.size(); ++index)
+        {
+            const Bool selected = known && static_cast<size_t>(value) == index;
+            if (ImGui::Selectable(names[index], selected) && !selected)
+            {
+                const auto new_value = static_cast<Int64>(index);
+                std::memcpy(data, &new_value, size);
+                changed = true;
+            }
+            if (selected)
+            {
+                ImGui::SetItemDefaultFocus();
+            }
+        }
+        ImGui::EndCombo();
+    }
+    return changed;
+}
+
 ImGuiDataType ToImGuiDataType(const FieldKind kind)
 {
     switch (kind)
@@ -201,8 +283,8 @@ Bool DrawElement(
 }
 
 Bool DrawFieldValue(
-    EditorState &state, UiState &ui, const FieldTemplate &field, Byte *component_data,
-    const EntityId entity_id, const std::string &raw_key
+    EditorState &state, UiState &ui, const std::string &component_name, const FieldTemplate &field,
+    Byte *component_data, const EntityId entity_id, const std::string &raw_key
 )
 {
     Byte *data = component_data + field.offset;
@@ -225,6 +307,11 @@ Bool DrawFieldValue(
             ImGui::SetTooltip("Max %u characters", field.arrayCount - 1);
         }
         return false;
+    }
+    if (const auto *enum_names = FindEnumNames(component_name, field))
+    {
+        ImGui::SetNextItemWidth(-FLT_MIN);
+        return DrawEnumCombo(field, *enum_names, data);
     }
     if (field.arrayCount == 1)
     {
@@ -379,7 +466,7 @@ Bool DrawComponentFields(
 
         ImGui::TableSetColumnIndex(1);
         const std::vector<Byte> before = component.data;
-        if (DrawFieldValue(state, ui, field, component.data.data(), entity_id, raw_key))
+        if (DrawFieldValue(state, ui, component_template.name, field, component.data.data(), entity_id, raw_key))
         {
             if (!state.history.pendingEdit)
             {
