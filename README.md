@@ -96,8 +96,12 @@ both:
 | `Sprite.sprite` | Sprite id or name, used when the entity has no `SpriteAnimator` |
 | `Sprite.pixelsPerUnit` | Atlas pixels per world unit; the sprite is centered on its untrimmed size |
 | `Sprite.tint`, `flipX`, `flipY` | Color multiplier and mirroring |
+| `Sprite.drawMode` | *Simple*, *Sliced* (nine-slice: the middle stretches) or *Tiled* (the middle repeats); Sliced and Tiled use the sprite's `border` from the atlas |
+| `Sprite.size` | Size in world units for Sliced and Tiled; 0 uses the sprite's own size |
 | `SpriteAnimator.animation` | Animation key or name; frame timing, `loop` and `reverse` come from the atlas |
 | `SpriteAnimator.playing`, `speed`, `time` | Plays with the editor clock while `playing`, otherwise shows the frame at `time` |
+
+The example's `Sign` (sliced) and `Plank` (tiled) use `examples/sprites/atlases/ui.json`.
 
 The atlas format is described in `evogine/src/backend/nlohmannjson/resource/readers/sprite_atlas/format.md`.
 
@@ -107,6 +111,21 @@ A component with a `tilemap` text property (for example a game's own `MapInfo` c
 that Tiled JSON map in the Scene view, below every sprite, with the map's top-left corner on the
 entity and one world unit per map pixel (y up). Tile layers must be uncompressed; tilesets can be
 embedded or external JSON (`.tsj`). The map is reloaded when its file changes on disk.
+
+### Gizmos
+
+With **Shapes** on, the Scene view also draws:
+
+* **Joints**: any component with a `connectedEntity` reference (the 2D and 3D joints) draws a line
+  from its `anchor` to the connected entity's `connectedAnchor`, both in their entity's local frame.
+* **2D spot lights**: a component with `radius` and `outerAngle` (`SpotLight2D`) draws its cone along
+  the entity's local +X axis, with the `innerAngle` edges inside it.
+* Shapes from `halfExtents` and `radius` properties, as before (colliders, `PointLight2D`, `ShadowCaster2D`).
+
+### Enum properties
+
+Integer properties that hold an engine enum are edited with a dropdown: `Sprite.drawMode`,
+`Rigidbody.bodyType`, `HingeJoint.motorMode`, `SliderJoint.motorMode` and `PostProcessing.tonemapper`.
 
 ## How templates are used
 
@@ -119,6 +138,8 @@ embedded or external JSON (`.tsj`). The map is reloaded when its file changes on
   with `ecs::Scene::Assign(entity, componentId, size)`.
 * Types the editor cannot represent (`std::map`, `resource::AssetProxy<...>`, ...) are shown as
   runtime-managed and are not stored in scene files.
+* `std::vector` properties (for example the vertices of `PolygonCollider` and `ChainCollider`) are
+  runtime-managed as well, so those shapes are not drawn or edited in the Scene view.
 * Template files are watched; edits on disk are reloaded automatically and existing component
   values are migrated by property name. Values whose property was removed or changed type are kept
   as *orphaned values* and written back on save until discarded.

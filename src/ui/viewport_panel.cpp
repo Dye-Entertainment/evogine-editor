@@ -9,6 +9,7 @@
 #include "scene/transform_utils.h"
 #include "state/editor_state_utils.h"
 #include "templates/component_template_utils.h"
+#include "templates/field_type_utils.h"
 
 #include "compiled/warning_off.h"
 #include <algorithm>
@@ -43,6 +44,9 @@ const ImU32 SELECTED_COLOR = IM_COL32(255, 170, 40, 255);
 const ImU32 SHAPE_COLOR = IM_COL32(90, 170, 255, 170);
 const ImU32 LABEL_COLOR = IM_COL32(220, 220, 220, 200);
 const ImU32 MISSING_TEXTURE_COLOR = IM_COL32(255, 0, 255, 110);
+const ImU32 GIZMO_COLOR = IM_COL32(255, 220, 90, 150);
+constexpr Float PI = 3.14159265358979f;
+constexpr Int32 ARC_SEGMENTS = 24;
 
 struct ViewTransform
 {
@@ -87,6 +91,7 @@ struct DrawnEntity
     ImVec2 screen;
     std::vector<ShapeOutline> shapes;
     std::vector<SpriteQuad> sprites;
+    std::vector<std::vector<ImVec2>> gizmos; // open polylines (joints, light cones), not pickable
 };
 
 TextureCache &GetTextureCache()
@@ -188,9 +193,84 @@ std::optional<UInt32> GetAnimatedSpriteIndex(const EditorState &state, const Edi
     return std::nullopt;
 }
 
+// One stretch of a sliced or tiled sprite along an axis: slice coordinates (source pixels across
+// the target size) mapped linearly onto source pixel coordinates (y up)
+struct SliceSegment
+{
+    Float sliceStart;
+    Float sliceEnd;
+    Float sourceStart;
+    Float sourceEnd;
+};
+
+// Mirrors SliceAxis in the engine's sprite.fs: borders keep their size (shrunk together when the
+// target is smaller than both), the middle stretches (sliced) or repeats (tiled)
+std::vector<SliceSegment> BuildSliceSegments(const Float target, const Float source, const Float low, const Float high, const Bool tiled)
+{
+    constexpr size_t MAX_TILES = 256;
+    std::vector<SliceSegment> segments;
+    const Float shrink = std::min(1.0f, target / std::max(low + high, 0.0001f));
+    const Float target_low = low * shrink;
+    const Float target_high = high * shrink;
+    const auto add = [&segments](const Float slice_start, const Float slice_end, const Float source_start, const Float source_end)
+    {
+        if (slice_end - slice_start > 1e-4f)
+        {
+            segments.push_back({slice_start, slice_end, source_start, source_end});
+        }
+    };
+    add(0.0f, target_low, 0.0f, low);
+    const Float middle_start = target_low;
+    const Float middle_end = target - target_high;
+    const Float source_middle = std::max(source - low - high, 0.0001f);
+    if (middle_end > middle_start)
+    {
+        if (tiled)
+        {
+            Float position = middle_start;
+            for (size_t tile = 0; tile < MAX_TILES && position < middle_end - 1e-4f; ++tile)
+            {
+                const Float tile_end = std::min(position + source_middle, middle_end);
+                add(position, tile_end, low, low + (tile_end - position));
+                position = tile_end;
+            }
+        }
+        else
+        {
+            add(middle_start, middle_end, low, low + source_middle);
+        }
+    }
+    add(target - target_high, target, source - high, source);
+    return segments;
+}
+
+// Clips a segment to the sprite's trimmed pixels (the rest of the source rectangle is transparent)
+std::optional<SliceSegment> ClipToTrim(const SliceSegment &segment, const Float trim_start, const Float trim_size)
+{
+    const Float source_min = std::max(segment.sourceStart, trim_start);
+    const Float source_max = std::min(segment.sourceEnd, trim_start + trim_size);
+    if (source_max - source_min <= 1e-4f)
+    {
+        return std::nullopt;
+    }
+    const Float source_length = segment.sourceEnd - segment.sourceStart;
+    const auto to_slice = [&](const Float source_value)
+    {
+        return segment.sliceStart + (segment.sliceEnd - segment.sliceStart) * (source_value - segment.sourceStart) / source_length;
+    };
+    return SliceSegment{to_slice(source_min), to_slice(source_max), source_min, source_max};
+}
+
+struct AtlasSpriteDraw
+{
+    std::vector<SpriteQuad> quads;
+    std::array<ImVec2, 4> outline;
+};
+
 // A component with an 'atlas' text property (the engine's Sprite) draws one sprite of a Sprite
-// Slicer atlas, named by its 'sprite' property or chosen by the entity's animation
-std::optional<SpriteQuad> CollectAtlasSprite(const EditorState &state, const EditorEntity &entity, const ComponentInstance &component, const ComponentTemplate &component_template, const SpatialTransform &world, const Float center_x, const Float center_y, const ViewTransform &view)
+// Slicer atlas, named by its 'sprite' property or chosen by the entity's animation; 'drawMode'
+// 1 (sliced) or 2 (tiled) stretches or repeats the middle between the sprite's borders to 'size'
+std::optional<AtlasSpriteDraw> CollectAtlasSprite(const EditorState &state, const EditorEntity &entity, const ComponentInstance &component, const ComponentTemplate &component_template, const SpatialTransform &world, const Float center_x, const Float center_y, const ViewTransform &view)
 {
     const auto atlas_path = ReadTextField(component, component_template, "atlas");
     if (!atlas_path || atlas_path->empty())
@@ -216,30 +296,105 @@ std::optional<SpriteQuad> CollectAtlasSprite(const EditorState &state, const Edi
     const Float pixels_per_unit = ReadFieldValue<Float>(component, component_template, "pixelsPerUnit", FieldKind::FLOAT).value_or(1.0f);
     const Bool flip_x = ReadFieldValue<Bool>(component, component_template, "flipX", FieldKind::BOOL).value_or(false);
     const Bool flip_y = ReadFieldValue<Bool>(component, component_template, "flipY", FieldKind::BOOL).value_or(false);
-    const resource::SpriteQuad quad = resource::GetSpriteQuad(atlas, atlas.sprites[*sprite_index], pixels_per_unit, flip_x, flip_y);
+    const UInt8 draw_mode_value = ReadFieldValue<UInt8>(component, component_template, "drawMode", FieldKind::UINT8).value_or(0);
+    const auto draw_mode = draw_mode_value <= static_cast<UInt8>(resource::SpriteDrawMode::Tiled) ? static_cast<resource::SpriteDrawMode>(draw_mode_value) : resource::SpriteDrawMode::Simple;
+    const auto size = ReadFieldValue<std::array<Float, 2>>(component, component_template, "size", FieldKind::FVEC2).value_or(std::array<Float, 2>{0.0f, 0.0f});
+    const resource::SpriteQuad quad = resource::GetSlicedSpriteQuad(atlas, atlas.sprites[*sprite_index], draw_mode, FVec2{size[0], size[1]}, pixels_per_unit, flip_x, flip_y);
 
-    SpriteQuad sprite;
+    const auto to_screen = [&](const Float local_x, const Float local_y)
+    {
+        const Vector3 rotated = Rotate(world.rotation, Vector3{local_x, local_y, 0.0f});
+        return view.ToScreen(center_x + rotated.x, center_y + rotated.y);
+    };
+    const auto position_at = [&quad](const Float u, const Float v)
+    {
+        return std::array<Float, 2>{quad.positionRect.x + (quad.positionRect.z - quad.positionRect.x) * u, quad.positionRect.y + (quad.positionRect.w - quad.positionRect.y) * v};
+    };
+    // (source_x, source_y) are 0..1 across the sprite's trimmed pixels, y up, after flipping
+    const auto atlas_uv = [&quad](const Float source_x, const Float source_y)
+    {
+        const Float stored_x = quad.rotated ? source_y : source_x;
+        const Float stored_y = quad.rotated ? source_x : 1.0f - source_y;
+        return ImVec2(quad.atlasRect.x + stored_x * quad.atlasRect.z, quad.atlasRect.y + stored_y * quad.atlasRect.w);
+    };
+
+    ImU32 tint = IM_COL32_WHITE;
+    if (const auto tint_value = ReadFieldValue<std::array<Float, 4>>(component, component_template, "tint", FieldKind::FVEC4))
+    {
+        tint = ToColor(*tint_value);
+    }
+
+    AtlasSpriteDraw draw;
     const Float corners[4][2] = {{0, 0}, {1, 0}, {1, 1}, {0, 1}};
     for (size_t index = 0; index < 4; ++index)
     {
-        const Float u = corners[index][0];
-        const Float v = corners[index][1];
-        const Vector3 local{quad.positionRect.x + (quad.positionRect.z - quad.positionRect.x) * u, quad.positionRect.y + (quad.positionRect.w - quad.positionRect.y) * v, 0.0f};
-        const Vector3 rotated = Rotate(world.rotation, local);
-        sprite.corners[index] = view.ToScreen(center_x + rotated.x, center_y + rotated.y);
+        const auto position = position_at(corners[index][0], corners[index][1]);
+        draw.outline[index] = to_screen(position[0], position[1]);
+    }
 
-        const Float source_x = flip_x ? 1.0f - u : u;
-        const Float source_y = flip_y ? 1.0f - v : v;
-        const Float stored_x = quad.rotated ? source_y : source_x;
-        const Float stored_y = quad.rotated ? source_x : 1.0f - source_y;
-        sprite.uvs[index] = ImVec2(quad.atlasRect.x + stored_x * quad.atlasRect.z, quad.atlasRect.y + stored_y * quad.atlasRect.w);
-    }
-    sprite.texture = preview->image;
-    if (const auto tint = ReadFieldValue<std::array<Float, 4>>(component, component_template, "tint", FieldKind::FVEC4))
+    if (quad.drawMode == resource::SpriteDrawMode::Simple)
     {
-        sprite.tint = ToColor(*tint);
+        SpriteQuad sprite;
+        sprite.corners = draw.outline;
+        for (size_t index = 0; index < 4; ++index)
+        {
+            const Float u = corners[index][0];
+            const Float v = corners[index][1];
+            sprite.uvs[index] = atlas_uv(flip_x ? 1.0f - u : u, flip_y ? 1.0f - v : v);
+        }
+        sprite.texture = preview->image;
+        sprite.tint = tint;
+        draw.quads.push_back(std::move(sprite));
+        return draw;
     }
-    return sprite;
+
+    // Sliced or tiled: one quad per patch, each mapping linearly onto the atlas
+    const Bool tiled = quad.drawMode == resource::SpriteDrawMode::Tiled;
+    const auto build_axis = [&](const Float target, const Float source, const Float low, const Float high, const Float trim_start, const Float trim_size)
+    {
+        std::vector<SliceSegment> clipped;
+        for (const auto &segment : BuildSliceSegments(target, source, low, high, tiled))
+        {
+            if (const auto inside = ClipToTrim(segment, trim_start, trim_size))
+            {
+                clipped.push_back(*inside);
+            }
+        }
+        return clipped;
+    };
+    const auto columns = build_axis(quad.sliceTargetSize.x, quad.sliceSourceSize.x, quad.sliceBorder.x, quad.sliceBorder.z, quad.sliceTrimRect.x, quad.sliceTrimRect.z);
+    const auto rows = build_axis(quad.sliceTargetSize.y, quad.sliceSourceSize.y, quad.sliceBorder.y, quad.sliceBorder.w, quad.sliceTrimRect.y, quad.sliceTrimRect.w);
+    if (quad.sliceTargetSize.x <= 0.0f || quad.sliceTargetSize.y <= 0.0f || quad.sliceTrimRect.z <= 0.0f || quad.sliceTrimRect.w <= 0.0f)
+    {
+        return draw;
+    }
+    for (const auto &row : rows)
+    {
+        for (const auto &column : columns)
+        {
+            SpriteQuad sprite;
+            const Float slice_x[2] = {column.sliceStart, column.sliceEnd};
+            const Float slice_y[2] = {row.sliceStart, row.sliceEnd};
+            const Float source_x[2] = {column.sourceStart, column.sourceEnd};
+            const Float source_y[2] = {row.sourceStart, row.sourceEnd};
+            const Int32 patch_corners[4][2] = {{0, 0}, {1, 0}, {1, 1}, {0, 1}};
+            for (size_t index = 0; index < 4; ++index)
+            {
+                const Int32 ix = patch_corners[index][0];
+                const Int32 iy = patch_corners[index][1];
+                // Slice coordinates run along the flipped sprite, like SliceCoords in sprite.vs
+                const Float u = slice_x[ix] / quad.sliceTargetSize.x;
+                const Float v = slice_y[iy] / quad.sliceTargetSize.y;
+                const auto position = position_at(flip_x ? 1.0f - u : u, flip_y ? 1.0f - v : v);
+                sprite.corners[index] = to_screen(position[0], position[1]);
+                sprite.uvs[index] = atlas_uv((source_x[ix] - quad.sliceTrimRect.x) / quad.sliceTrimRect.z, (source_y[iy] - quad.sliceTrimRect.y) / quad.sliceTrimRect.w);
+            }
+            sprite.texture = preview->image;
+            sprite.tint = tint;
+            draw.quads.push_back(std::move(sprite));
+        }
+    }
+    return draw;
 }
 
 // A component with a 'tilemap' text property draws that Tiled map with its top-left corner on the
@@ -311,6 +466,84 @@ void CollectTilemap(const EditorState &state, const ComponentInstance &component
     }
 }
 
+std::optional<Vector3> ReadAnchor(const ComponentInstance &component, const ComponentTemplate &component_template, const Char *name)
+{
+    if (const auto anchor2 = ReadFieldValue<std::array<Float, 2>>(component, component_template, name, FieldKind::FVEC2))
+    {
+        return Vector3{(*anchor2)[0], (*anchor2)[1], 0.0f};
+    }
+    return ReadFieldValue<Vector3>(component, component_template, name, FieldKind::FVEC3);
+}
+
+// A joint (any component with a 'connectedEntity' reference) links its 'anchor' on this entity to
+// its 'connectedAnchor' on the connected one; both anchors are in their body's local frame
+void CollectJoint(const EditorState &state, const ComponentInstance &component, const ComponentTemplate &component_template, const SpatialTransform &world, const ViewTransform &view, DrawnEntity &item)
+{
+    const auto *field = FindField(component_template, "connectedEntity");
+    if (!field || !IsEntityReferenceType(field->typeName))
+    {
+        return;
+    }
+    const auto connected_id = ReadFieldValue<UInt64>(component, component_template, "connectedEntity", FieldKind::UINT64);
+    const Vector3 anchor = ReadAnchor(component, component_template, "anchor").value_or(Vector3{});
+    const Vector3 rotated_anchor = Rotate(world.rotation, anchor);
+    const ImVec2 start = view.ToScreen(world.position.x + rotated_anchor.x, world.position.y + rotated_anchor.y);
+
+    // A small cross marks the anchor
+    constexpr Float CROSS = 4.0f;
+    item.gizmos.push_back({ImVec2(start.x - CROSS, start.y - CROSS), ImVec2(start.x + CROSS, start.y + CROSS)});
+    item.gizmos.push_back({ImVec2(start.x - CROSS, start.y + CROSS), ImVec2(start.x + CROSS, start.y - CROSS)});
+    if (!connected_id || !FindEntity(state.scene, *connected_id))
+    {
+        return;
+    }
+    const auto connected_world = ComputeWorldTransform(state.scene, state.registry, *connected_id);
+    const Vector3 connected_anchor = Rotate(connected_world.rotation, ReadAnchor(component, component_template, "connectedAnchor").value_or(Vector3{}));
+    const ImVec2 end = view.ToScreen(connected_world.position.x + connected_anchor.x, connected_world.position.y + connected_anchor.y);
+    item.gizmos.push_back({start, end});
+    item.gizmos.push_back({ImVec2(end.x - CROSS, end.y - CROSS), ImVec2(end.x + CROSS, end.y + CROSS)});
+    item.gizmos.push_back({ImVec2(end.x - CROSS, end.y + CROSS), ImVec2(end.x + CROSS, end.y - CROSS)});
+}
+
+// A 2D spot light ('radius' with 'outerAngle', half angles in degrees) shines along the
+// entity's local +X axis; the outer cone is the pick shape, the inner cone edges are gizmos
+Bool CollectSpotCone(const ComponentInstance &component, const ComponentTemplate &component_template, const SpatialTransform &world, const Float center_x, const Float center_y, const ViewTransform &view, DrawnEntity &item)
+{
+    const auto radius = ReadFieldValue<Float>(component, component_template, "radius", FieldKind::FLOAT);
+    const auto outer_angle = ReadFieldValue<Float>(component, component_template, "outerAngle", FieldKind::FLOAT);
+    if (!radius || !outer_angle)
+    {
+        return false;
+    }
+    const Float outer = std::clamp(*outer_angle, 0.0f, 180.0f) * PI / 180.0f;
+    const Float inner = std::clamp(ReadFieldValue<Float>(component, component_template, "innerAngle", FieldKind::FLOAT).value_or(*outer_angle), 0.0f, *outer_angle) * PI / 180.0f;
+    const Vector3 direction = Rotate(world.rotation, Vector3{1.0f, 0.0f, 0.0f});
+    const Float heading = std::atan2(direction.y, direction.x);
+    const Float length = std::abs(*radius);
+    const ImVec2 center = view.ToScreen(center_x, center_y);
+    const auto point_at = [&](const Float angle)
+    {
+        return view.ToScreen(center_x + std::cos(heading + angle) * length, center_y + std::sin(heading + angle) * length);
+    };
+
+    ShapeOutline cone;
+    if (outer < PI)
+    {
+        cone.polygon.push_back(center);
+    }
+    for (Int32 index = 0; index <= ARC_SEGMENTS; ++index)
+    {
+        cone.polygon.push_back(point_at(-outer + 2.0f * outer * static_cast<Float>(index) / static_cast<Float>(ARC_SEGMENTS)));
+    }
+    item.shapes.push_back(std::move(cone));
+    if (inner > 0.0f && inner < outer)
+    {
+        item.gizmos.push_back({center, point_at(-inner)});
+        item.gizmos.push_back({center, point_at(inner)});
+    }
+    return true;
+}
+
 void CollectShapes(const EditorState &state, const EditorEntity &entity, const SpatialTransform &world, const ViewTransform &view, DrawnEntity &item)
 {
     std::vector<ShapeOutline> &shapes = item.shapes;
@@ -347,13 +580,17 @@ void CollectShapes(const EditorState &state, const EditorEntity &entity, const S
             }
         }
         CollectTilemap(state, component, *component_template, world, view, item);
+        CollectJoint(state, component, *component_template, world, view, item);
         if (auto atlas_sprite = CollectAtlasSprite(state, entity, component, *component_template, world, center_x, center_y, view))
         {
             ShapeOutline shape;
-            shape.polygon.assign(atlas_sprite->corners.begin(), atlas_sprite->corners.end());
+            shape.polygon.assign(atlas_sprite->outline.begin(), atlas_sprite->outline.end());
             shape.isSprite = true;
             shapes.push_back(std::move(shape));
-            item.sprites.push_back(std::move(*atlas_sprite));
+            for (auto &sprite : atlas_sprite->quads)
+            {
+                item.sprites.push_back(std::move(sprite));
+            }
             continue;
         }
         const auto texture = ReadTextField(component, *component_template, "texture");
@@ -400,6 +637,10 @@ void CollectShapes(const EditorState &state, const EditorEntity &entity, const S
                 shape.polygon.push_back(view.ToScreen(center_x + rotated.x, center_y + rotated.y));
             }
             shapes.push_back(std::move(shape));
+        }
+        if (CollectSpotCone(component, *component_template, world, center_x, center_y, view, item))
+        {
+            continue;
         }
         if (const auto radius = ReadFieldValue<Float>(component, *component_template, "radius", FieldKind::FLOAT))
         {
@@ -538,7 +779,7 @@ void DrawToolbar(ViewportState &viewport)
     ImGui::TextDisabled("(?)");
     if (ImGui::IsItemHovered())
     {
-        ImGui::SetTooltip("Left click: select    Left drag: move (drag the red/green handle to lock an axis)\nMiddle/right drag: pan    Wheel: zoom    F: frame selected    Home: frame all\nShows the X/Y plane of each entity's Transform, plus shapes from\n'halfExtents' and 'radius' properties, and sprites from 'texture' properties\n(path relative to the scene file, sized by 'halfExtents', with optional 'tint', 'layer' and 'flipX').\nSprite components draw a sprite of a Sprite Slicer atlas ('atlas', 'sprite', 'pixelsPerUnit',\n'tint', 'flipX', 'flipY'); a SpriteAnimator's 'animation' plays while 'playing' is set.");
+        ImGui::SetTooltip("Left click: select    Left drag: move (drag the red/green handle to lock an axis)\nMiddle/right drag: pan    Wheel: zoom    F: frame selected    Home: frame all\nShows the X/Y plane of each entity's Transform, plus shapes from\n'halfExtents' and 'radius' properties, and sprites from 'texture' properties\n(path relative to the scene file, sized by 'halfExtents', with optional 'tint', 'layer' and 'flipX').\nSprite components draw a sprite of a Sprite Slicer atlas ('atlas', 'sprite', 'pixelsPerUnit',\n'tint', 'flipX', 'flipY'; 'drawMode' Sliced/Tiled with 'size' uses the sprite's borders);\na SpriteAnimator's 'animation' plays while 'playing' is set.\nJoints ('connectedEntity', 'anchor', 'connectedAnchor') draw a link between the bodies;\n2D spot lights ('radius', 'outerAngle', 'innerAngle') draw their cone along local +X.");
     }
 }
 } // namespace
@@ -806,6 +1047,13 @@ void DrawViewportPanel(EditorState &state, UiState &ui)
                 {
                     draw_list->AddPolyline(shape.polygon.data(), static_cast<Int32>(shape.polygon.size()), color, ImDrawFlags_Closed, 1.5f);
                 }
+            }
+        }
+        if (viewport.showShapes)
+        {
+            for (const auto &gizmo : item.gizmos)
+            {
+                draw_list->AddPolyline(gizmo.data(), static_cast<Int32>(gizmo.size()), is_selected ? SELECTED_COLOR : GIZMO_COLOR, ImDrawFlags_None, 1.5f);
             }
         }
         draw_list->AddCircleFilled(item.screen, is_selected ? MARKER_RADIUS + 1.5f : MARKER_RADIUS, is_selected ? SELECTED_COLOR : ENTITY_COLOR);
