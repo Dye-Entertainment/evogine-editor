@@ -153,6 +153,7 @@ Integer properties that hold an engine enum are edited with a dropdown: `Sprite.
 {
   "format": "evogine-scene",
   "version": 1,
+  "systems": ["game.systems.PlayerSystem"],
   "entities": [
     {
       "id": 1,
@@ -170,3 +171,28 @@ Integer properties that hold an engine enum are edited with a dropdown: `Sprite.
 Entities are stored in hierarchy pre-order, `parent` 0 means root. Values are keyed by property
 name; vectors are arrays, `Char[N]` properties are strings and `ecs::EntityID` properties hold
 editor entity ids.
+
+`systems` lists the systems a game runs for the scene, in order (for a script runtime, class
+names). Edit it in the Inspector while no entity is selected (**Scene Systems**); it is left out
+of the file when empty.
+
+### Loading a scene in a game
+
+The engine reads these files with `ecs::LoadSceneFile` (`ecs/core/scene_file.h`): it creates one
+entity per file entity, with a `Name`, its components filled field by field from the game's own
+component templates (fields the file leaves out keep their defaults) and its parent link. The
+returned `SceneFile` maps file ids to the new entities and holds the `systems` names and any
+warnings:
+
+```cpp
+std::string error;
+const auto file = ecs::LoadSceneFile(resource::AssetPath("levels/village.scene.json"), scene, error);
+if (!file)
+{
+    // error says why
+}
+const ecs::EntityID elder = file->entities.at(4); // the file's entity id 4
+```
+
+So the game must register every component the scene uses (its `component_templates` folder must
+be the one the editor shows), and add the folder with the scene files to its resources.

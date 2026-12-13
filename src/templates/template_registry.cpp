@@ -106,6 +106,12 @@ void TemplateRegistry::Reload()
             const auto existing = indices.find(component_template->name);
             if (existing != indices.end())
             {
+                // Games copy the engine's templates into resources/templates on every build:
+                // an unchanged copy is skipped, so the template keeps its original file
+                if (component_template->source == loaded[existing->second].source)
+                {
+                    continue;
+                }
                 component_template->warnings.push_back(
                     "overrides " + loaded[existing->second].sourcePath.string()
                 );

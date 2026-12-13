@@ -35,6 +35,9 @@ struct EditorScene
 {
     std::map<EntityId, EditorEntity> entities;
     std::vector<EntityId> roots;
+    // The systems a game runs for this scene, in order (the file's "systems"; for a script
+    // runtime these are class names such as game.systems.PlayerSystem)
+    std::vector<std::string> systems;
     EntityId nextId{1};
 };
 } // namespace editor

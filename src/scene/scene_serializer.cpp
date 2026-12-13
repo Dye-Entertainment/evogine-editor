@@ -322,11 +322,16 @@ nlohmann::json SerializeScene(const EditorScene &scene, const TemplateRegistry &
             {"components", components},
         });
     }
-    return {
+    nlohmann::json json = {
         {"format", SCENE_FORMAT_NAME},
         {"version", SCENE_FORMAT_VERSION},
-        {"entities", entities},
     };
+    if (!scene.systems.empty())
+    {
+        json["systems"] = scene.systems;
+    }
+    json["entities"] = entities;
+    return json;
 }
 
 std::optional<EditorScene> DeserializeScene(
@@ -349,6 +354,27 @@ std::optional<EditorScene> DeserializeScene(
     }
 
     EditorScene scene;
+    if (const auto systems = json.find("systems"); systems != json.end())
+    {
+        if (!systems->is_array())
+        {
+            warnings.push_back("scene 'systems' is not an array, ignored");
+        }
+        else
+        {
+            for (const auto &system : *systems)
+            {
+                if (system.is_string() && !system.get<std::string>().empty())
+                {
+                    scene.systems.push_back(system.get<std::string>());
+                }
+                else
+                {
+                    warnings.push_back("skipped a scene system that is not a name");
+                }
+            }
+        }
+    }
     std::vector<std::pair<EntityId, EntityId>> parent_links;
     for (const auto &entity_json : json["entities"])
     {

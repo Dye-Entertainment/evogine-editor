@@ -8,7 +8,9 @@
 
 #include "compiled/warning_off.h"
 #include <imgui.h>
+#include <algorithm>
 #include <map>
+#include <optional>
 #include <misc/cpp/imgui_stdlib.h>
 #include "compiled/warning_on.h"
 
@@ -164,6 +166,93 @@ Bool DrawComponentHeaderMenu(EditorState &state, UiState &ui, EditorEntity &enti
     ImGui::EndPopup();
     return removed;
 }
+// Scene settings, shown while no entity is selected: the systems a game runs for the scene
+void DrawSceneSettings(EditorState &state, UiState &ui)
+{
+    ImGui::TextDisabled("Select an entity in the Hierarchy or Scene view.");
+    ImGui::Separator();
+    ImGui::SetNextItemOpen(true, ImGuiCond_Once);
+    if (!ImGui::CollapsingHeader("Scene Systems"))
+    {
+        return;
+    }
+    ImGui::TextWrapped(
+        "Systems a game runs for this scene, in order (saved as the scene file's \"systems\"; "
+        "with a script runtime, class names such as game.systems.PlayerSystem)."
+    );
+    auto &systems = state.scene.systems;
+    std::optional<size_t> remove_index;
+    std::optional<std::pair<size_t, size_t>> swap;
+    for (size_t index = 0; index < systems.size(); ++index)
+    {
+        ImGui::PushID(static_cast<int>(index));
+        ImGui::BeginDisabled(index == 0);
+        if (ImGui::ArrowButton("##up", ImGuiDir_Up))
+        {
+            swap = std::make_pair(index - 1, index);
+        }
+        ImGui::EndDisabled();
+        ImGui::SameLine();
+        ImGui::BeginDisabled(index + 1 == systems.size());
+        if (ImGui::ArrowButton("##down", ImGuiDir_Down))
+        {
+            swap = std::make_pair(index, index + 1);
+        }
+        ImGui::EndDisabled();
+        ImGui::SameLine();
+        ImGui::SetNextItemWidth(-30.0f);
+        std::string name = systems[index];
+        if (ImGui::InputText("##system", &name))
+        {
+            if (!state.history.pendingEdit)
+            {
+                BeginContinuousEdit(state, "Rename system");
+            }
+            systems[index] = name;
+            MarkDirty(state);
+        }
+        ImGui::SameLine();
+        if (ImGui::SmallButton("X"))
+        {
+            remove_index = index;
+        }
+        if (ImGui::IsItemHovered())
+        {
+            ImGui::SetTooltip("Remove %s", systems[index].c_str());
+        }
+        ImGui::PopID();
+    }
+    if (swap)
+    {
+        RecordUndo(state, "Reorder systems");
+        std::swap(systems[swap->first], systems[swap->second]);
+        MarkDirty(state);
+    }
+    else if (remove_index)
+    {
+        RecordUndo(state, "Remove system " + systems[*remove_index]);
+        systems.erase(systems.begin() + static_cast<std::ptrdiff_t>(*remove_index));
+        MarkDirty(state);
+    }
+
+    ImGui::SetNextItemWidth(-60.0f);
+    const Bool submitted = ImGui::InputTextWithHint(
+        "##new_system", "game.systems.MySystem", &ui.newSystemName,
+        ImGuiInputTextFlags_EnterReturnsTrue
+    );
+    ImGui::SameLine();
+    const Bool can_add = !ui.newSystemName.empty() &&
+                         std::find(systems.begin(), systems.end(), ui.newSystemName) == systems.end();
+    ImGui::BeginDisabled(!can_add);
+    if ((ImGui::Button("Add") || submitted) && can_add)
+    {
+        RecordUndo(state, "Add system " + ui.newSystemName);
+        systems.push_back(ui.newSystemName);
+        ui.newSystemName.clear();
+        MarkDirty(state);
+    }
+    ImGui::EndDisabled();
+}
 } // namespace
 
 void DrawInspectorPanel(EditorState &state, UiState &ui)
@@ -181,7 +270,7 @@ void DrawInspectorPanel(EditorState &state, UiState &ui)
     EditorEntity *entity = FindEntity(state.scene, state.selection);
     if (!entity)
     {
-        ImGui::TextDisabled("Select an entity in the Hierarchy or Scene view.");
+        DrawSceneSettings(state, ui);
         ImGui::End();
         return;
     }

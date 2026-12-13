@@ -79,6 +79,7 @@ struct UiState
     Bool showShortcuts{false};
     Bool showDemo{false};
     Bool showHiddenFields{false};
+    std::string newSystemName;
     Bool layoutInitialized{false};
 
     std::string hierarchyFilter;
