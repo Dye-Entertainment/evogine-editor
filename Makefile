@@ -8,7 +8,7 @@ WEB_BUILD_DIR ?= build-web
 WEB_CONFIGURATION ?= Release
 WEB_TOOLCHAIN ?= $(EVOGINE_DIR)/src/platform/emscripten/toolchain/emscripten.cmake
 # The engine submodules the web build (and evogen) need; avoids cloning every engine dependency
-WEB_ENGINE_SUBMODULES ?= thirdparty/imgui thirdparty/sdl thirdparty/nlohmannjson thirdparty/stb thirdparty/fastgltf thirdparty/simdjson
+WEB_ENGINE_SUBMODULES ?= thirdparty/imgui thirdparty/sdl thirdparty/nlohmannjson thirdparty/stb thirdparty/fastgltf thirdparty/simdjson thirdparty/basis_universal
 
 setup:
 	git submodule update --init --recursive
