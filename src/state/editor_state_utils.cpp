@@ -278,6 +278,15 @@ void LoadSettings(EditorState &state, const std::filesystem::path &path)
         }
         state.settings.newTemplateDirectory = json.value("newTemplateDirectory", std::string{});
         state.autoReloadTemplates = json.value("autoReloadTemplates", true);
+        if (const auto game = json.find("game"); game != json.end() && game->is_object())
+        {
+            auto &launch = state.settings.game;
+            launch.executable = game->value("executable", std::string{});
+            launch.workingDirectory = game->value("workingDirectory", std::string{});
+            launch.arguments = game->value("arguments", std::string{});
+            launch.environment = game->value("environment", std::string{});
+            launch.saveBeforePlay = game->value("saveBeforePlay", true);
+        }
     }
     catch (const std::exception &exception)
     {
@@ -306,6 +315,13 @@ void SaveSettings(const EditorState &state)
     json["recentScenes"] = recent;
     json["newTemplateDirectory"] = state.settings.newTemplateDirectory.string();
     json["autoReloadTemplates"] = state.autoReloadTemplates;
+    json["game"] = {
+        {"executable", state.settings.game.executable.string()},
+        {"workingDirectory", state.settings.game.workingDirectory.string()},
+        {"arguments", state.settings.game.arguments},
+        {"environment", state.settings.game.environment},
+        {"saveBeforePlay", state.settings.game.saveBeforePlay},
+    };
     std::ofstream stream(state.settings.settingsPath, std::ios::trunc);
     if (stream.is_open())
     {

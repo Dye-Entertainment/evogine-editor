@@ -40,12 +40,26 @@ struct UndoHistory
     std::optional<UndoEntry> pendingEdit;
 };
 
+// How Play starts the game. Arguments and environment values may use placeholders, see
+// play_utils.h
+struct GameLaunchSettings
+{
+    std::filesystem::path executable;
+    // Empty: the executable's folder
+    std::filesystem::path workingDirectory;
+    std::string arguments;
+    // One NAME=value per line
+    std::string environment;
+    Bool saveBeforePlay{true};
+};
+
 struct EditorSettings
 {
     std::filesystem::path settingsPath;
     std::vector<std::filesystem::path> projectTemplateDirectories;
     std::filesystem::path newTemplateDirectory;
     std::vector<std::filesystem::path> recentScenes;
+    GameLaunchSettings game;
 };
 
 struct EditorState

@@ -1,5 +1,6 @@
 #pragma once
 #include "ui_state.h"
+#include "platform/game_process.h"
 
 namespace editor
 {
@@ -28,7 +29,12 @@ class EditorUi final
     void BeginOpenScene(EditorState &state);
     void BeginSaveSceneAs(EditorState &state);
     Bool SaveCurrentScene(EditorState &state);
+    void DrawGameMenu(EditorState &state);
+    void DrawGameSettings(EditorState &state);
+    void StartGame(EditorState &state, const PlayValues &values);
+    void PollGame(EditorState &state);
 
     UiState ui;
+    GameProcess game;
 };
 } // namespace editor

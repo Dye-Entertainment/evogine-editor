@@ -41,6 +41,9 @@ void EditorUi::Draw(EditorState &state)
     DrawMenuBar(state);
     DrawStatusBar(state);
     HandleShortcuts(state);
+    PollGame(state);
+    ui.gameRunning = game.IsRunning();
+    ui.gameConfigured = !state.settings.game.executable.empty();
     if constexpr (host::IsWeb())
     {
         PollLocalFolder(state);
@@ -53,6 +56,12 @@ void EditorUi::Draw(EditorState &state)
     DrawLogPanel(state);
     DrawSettingsWindow(state);
     DrawShortcutsWindow();
+    if (ui.playRequest)
+    {
+        const PlayValues values = std::move(*ui.playRequest);
+        ui.playRequest.reset();
+        StartGame(state, values);
+    }
     if (ui.showDemo)
     {
         ImGui::ShowDemoWindow(&ui.showDemo);
@@ -214,6 +223,7 @@ void EditorUi::DrawMenuBar(EditorState &state)
         }
         ImGui::EndMenu();
     }
+    DrawGameMenu(state);
     if (ImGui::BeginMenu("View"))
     {
         ImGui::MenuItem("Hierarchy", nullptr, &ui.showHierarchy);
@@ -245,6 +255,11 @@ void EditorUi::DrawStatusBar(EditorState &state)
             ImGui::Text("%zu entities", state.scene.entities.size());
             ImGui::Separator();
             ImGui::Text("%zu templates", state.registry.GetTemplates().size());
+            if (game.IsRunning())
+            {
+                ImGui::Separator();
+                ImGui::TextColored(ImVec4(0.45f, 0.85f, 0.45f, 1.0f), "Game running");
+            }
             if (!state.registry.GetLoadErrors().empty())
             {
                 ImGui::TextColored(ImVec4(1.0f, 0.45f, 0.4f, 1.0f), "(%zu failed)", state.registry.GetLoadErrors().size());
@@ -401,6 +416,7 @@ void EditorUi::DrawSettingsWindow(EditorState &state)
         }
         ImGui::EndCombo();
     }
+    DrawGameSettings(state);
     ImGui::TextDisabled("Settings file: %s", state.settings.settingsPath.string().c_str());
     ImGui::End();
 }
@@ -426,6 +442,8 @@ void EditorUi::DrawShortcutsWindow()
         {"Delete", "Delete selected entity"},
         {"F2", "Rename selected entity"},
         {"F5", "Reload component templates"},
+        {"Ctrl+P", "Play / stop the game"},
+        {"Scene: right click", "Play from here"},
         {"Scene: F / Home", "Frame selected / all"},
         {"Scene: Ctrl+drag", "Snap to grid while moving"},
     };
@@ -498,6 +516,18 @@ void EditorUi::HandleShortcuts(EditorState &state)
     else if (ImGui::IsKeyPressed(ImGuiKey_F5, false))
     {
         ReloadTemplates(state);
+    }
+    else if (ctrl && ImGui::IsKeyPressed(ImGuiKey_P, false) && GameProcess::IsSupported())
+    {
+        if (game.IsRunning())
+        {
+            ui.gameStopRequested = true;
+            game.Stop();
+        }
+        else
+        {
+            ui.playRequest = GetPlayValues(state, std::nullopt);
+        }
     }
 }
 
@@ -618,6 +648,10 @@ void EditorUi::DrawFileBrowser(EditorState &state)
     case FileBrowserPurpose::UPLOAD_FILES:
         host::UploadFiles(*chosen);
         break;
+    case FileBrowserPurpose::CHOOSE_GAME_EXECUTABLE:
+        state.settings.game.executable = *chosen;
+        SaveSettings(state);
+        break;
     case FileBrowserPurpose::DOWNLOAD_FILE:
         host::DownloadFile(*chosen);
         break;
@@ -700,5 +734,177 @@ Bool EditorUi::SaveCurrentScene(EditorState &state)
         return false;
     }
     return SaveScene(state, state.scenePath);
+}
+
+void EditorUi::DrawGameMenu(EditorState &state)
+{
+    if (!ImGui::BeginMenu("Game"))
+    {
+        return;
+    }
+    const Bool supported = GameProcess::IsSupported();
+    const Bool configured = !state.settings.game.executable.empty();
+    if (ImGui::MenuItem("Play", "Ctrl+P", false, supported && configured && !game.IsRunning()))
+    {
+        ui.playRequest = GetPlayValues(state, std::nullopt);
+    }
+    if (ImGui::MenuItem("Stop", "Ctrl+P", false, game.IsRunning()))
+    {
+        ui.gameStopRequested = true;
+        game.Stop();
+    }
+    ImGui::Separator();
+    if (ImGui::MenuItem("Game Settings..."))
+    {
+        ui.showSettings = true;
+    }
+    if (!supported)
+    {
+        ImGui::TextDisabled("Starting a game needs the desktop editor");
+    }
+    else if (!configured)
+    {
+        ImGui::TextDisabled("Choose the game's executable in Settings first");
+    }
+    else
+    {
+        ImGui::TextDisabled("Right click in the Scene view: Play From Here");
+    }
+    ImGui::EndMenu();
+}
+
+void EditorUi::DrawGameSettings(EditorState &state)
+{
+    ImGui::SeparatorText("Game (Play)");
+    if (!GameProcess::IsSupported())
+    {
+        ImGui::TextWrapped("Starting a game needs the desktop editor.");
+        return;
+    }
+    auto &game_settings = state.settings.game;
+    Bool changed = false;
+    const auto path_input = [&](const Char *label, std::filesystem::path &path, const Char *hint)
+    {
+        std::string text = path.string();
+        ImGui::SetNextItemWidth(-110.0f);
+        if (ImGui::InputTextWithHint(label, hint, &text))
+        {
+            path = text;
+        }
+        changed = changed || ImGui::IsItemDeactivatedAfterEdit();
+    };
+    ImGui::AlignTextToFramePadding();
+    ImGui::TextUnformatted("Executable");
+    path_input("##game_executable", game_settings.executable, "e.g. ../small-cap/build-linux/Release/small-cap");
+    ImGui::SameLine();
+    if (ImGui::Button("Browse..."))
+    {
+        ui.fileBrowserPurpose = FileBrowserPurpose::CHOOSE_GAME_EXECUTABLE;
+        const auto start = game_settings.executable.empty() ? host::GetWorkDirectory() : game_settings.executable.parent_path();
+        OpenFileBrowser(ui.fileBrowser, FileBrowserMode::OPEN_FILE, "Choose Game Executable", start, "");
+    }
+    ImGui::TextUnformatted("Working folder");
+    path_input("##game_working_directory", game_settings.workingDirectory, "empty: the executable's folder");
+    ImGui::TextUnformatted("Arguments");
+    ImGui::SetNextItemWidth(-110.0f);
+    ImGui::InputTextWithHint("##game_arguments", "e.g. --level ${map}", &game_settings.arguments);
+    changed = changed || ImGui::IsItemDeactivatedAfterEdit();
+
+    ImGui::TextUnformatted("Environment (one NAME=value per line)");
+    ImGui::SameLine();
+    ImGui::SetNextItemWidth(160.0f);
+    if (ImGui::BeginCombo("##game_preset", "Use preset", ImGuiComboFlags_HeightSmall))
+    {
+        for (const auto &preset : GetGamePresets())
+        {
+            if (ImGui::Selectable(preset.name))
+            {
+                game_settings.environment = preset.environment;
+                changed = true;
+            }
+            if (ImGui::IsItemHovered())
+            {
+                ImGui::SetTooltip("%s", preset.description);
+            }
+        }
+        ImGui::EndCombo();
+    }
+    ImGui::InputTextMultiline("##game_environment", &game_settings.environment, ImVec2(-110.0f, ImGui::GetTextLineHeight() * 5.0f));
+    changed = changed || ImGui::IsItemDeactivatedAfterEdit();
+    changed = ImGui::Checkbox("Save the scene before playing", &game_settings.saveBeforePlay) || changed;
+    ImGui::TextDisabled("Placeholders: ${map} ${mapFile} ${tileX} ${tileY} ${mapX} ${mapY} ${x} ${y} ${scene}");
+    if (ImGui::IsItemHovered())
+    {
+        ImGui::SetTooltip(
+            "${map}: the Tiled map's name (clicked, else selected entity's, else the scene's first)\n"
+            "${tileX} ${tileY}: the clicked point in map tiles (Play From Here)\n"
+            "An argument or line whose placeholder has no value is left out."
+        );
+    }
+    if (changed)
+    {
+        SaveSettings(state);
+    }
+}
+
+void EditorUi::StartGame(EditorState &state, const PlayValues &values)
+{
+    if (game.IsRunning())
+    {
+        Log(state, LogLevel::WARNING, "The game is already running");
+        return;
+    }
+    if (state.settings.game.executable.empty())
+    {
+        ui.showSettings = true;
+        Log(state, LogLevel::WARNING, "Choose the game's executable in Settings > Game first");
+        return;
+    }
+    if (state.settings.game.saveBeforePlay && state.isDirty && !state.scenePath.empty())
+    {
+        SaveScene(state, state.scenePath);
+    }
+    std::vector<std::string> warnings;
+    const GameLaunch launch = BuildGameLaunch(state.settings.game, values, warnings);
+    for (const auto &warning : warnings)
+    {
+        Log(state, LogLevel::WARNING, "Play: " + warning);
+    }
+    std::string error;
+    if (!game.Start(launch.executable, launch.arguments, launch.workingDirectory, launch.environment, error))
+    {
+        Log(state, LogLevel::ERROR, "Cannot start the game: " + error);
+        return;
+    }
+    std::string summary = "Started " + launch.executable.filename().string();
+    for (const auto &argument : launch.arguments)
+    {
+        summary += " " + argument;
+    }
+    for (const auto &[name, value] : launch.environment)
+    {
+        summary += " " + name + "=" + value;
+    }
+    Log(state, LogLevel::INFO, summary);
+    ui.showLog = true;
+}
+
+void EditorUi::PollGame(EditorState &state)
+{
+    const Bool was_running = game.IsRunning();
+    game.Poll([&](const std::string &line) { Log(state, LogLevel::INFO, "[game] " + line); });
+    if (was_running && !game.IsRunning())
+    {
+        const Int32 code = game.GetExitCode().value_or(0);
+        if (ui.gameStopRequested)
+        {
+            Log(state, LogLevel::INFO, "Stopped the game");
+        }
+        else
+        {
+            Log(state, code == 0 ? LogLevel::INFO : LogLevel::WARNING, "The game exited with code " + std::to_string(code));
+        }
+        ui.gameStopRequested = false;
+    }
 }
 } // namespace editor

@@ -23,7 +23,7 @@ make run-linux        # or ./build-linux/Debug/evogine-editor
 | --- | --- |
 | `-scene <file>` | Open a scene on start |
 | `-templates "<dir>;<dir>"` | Add project template folders (saved to the settings file) |
-| `-settings <file>` | Settings file (default `evogine_editor.json` in the working directory) |
+| `-settings <file>` | Settings file (default `evogine_editor.json` in the working directory); also holds the Play settings |
 
 ## Web version (Emscripten / GitHub Pages)
 
@@ -118,6 +118,41 @@ Small Cap and Critter Cap read from their maps) are outlined over it, labelled w
 if unnamed, their type: rectangles, ellipses, points, polygons, polylines and tile objects, with
 their rotation. **Map Objects** in the Scene view's toolbar turns them off; **Labels** hides the
 names.
+
+### Playing the game
+
+**Game > Play** (Ctrl+P) starts your game from the editor, and **Play From Here** in the Scene
+view's right-click menu starts it at the clicked point of a Tiled map. The game runs as its own
+program: its output appears in the Log as `[game]` lines, **Game > Stop** (Ctrl+P again) ends it,
+and closing the editor ends it too. It plays the game's last build: rebuild the game after
+changing its code; maps and other resources are read from disk as usual. Desktop only.
+
+Set it up in **File > Settings > Game**: the executable (for example
+`../small-cap/build-linux/Release/small-cap`), the working folder (empty: the executable's
+folder), arguments and environment variables (one `NAME=value` per line). **Use preset** fills in
+the environment for Small Cap or Critter Cap, which skip their title screen and start on a given
+map and tile:
+
+```
+SMALLCAP_AUTOSTART=1
+SMALLCAP_MAP=${map}
+SMALLCAP_POS=${tileX},${tileY}
+```
+
+Arguments and values may use these placeholders:
+
+| Placeholder | Value |
+| --- | --- |
+| `${map}`, `${mapFile}` | The Tiled map's name (file name without `.json`) and path: the clicked map, else the selected entity's, else the scene's first |
+| `${tileX}`, `${tileY}` | The clicked point in map tiles, y down (Play From Here) |
+| `${mapX}`, `${mapY}` | The clicked point in map pixels, y down (Play From Here) |
+| `${x}`, `${y}` | The clicked point in scene units (Play From Here) |
+| `${scene}` | The scene file |
+
+An argument or line whose placeholder has no value is left out, so plain Play starts the game
+on the map without a position. The scene is saved before playing unless that option is turned
+off. Stop asks the game to quit and ends it if it is still running two seconds later (engine
+games do not act on the quit request yet).
 
 ### Gizmos
 

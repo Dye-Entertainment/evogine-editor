@@ -1,6 +1,7 @@
 #pragma once
 #include "file_browser.h"
 #include "scene/editor_scene.h"
+#include "state/play_utils.h"
 #include "templates/component_template.h"
 
 #include "compiled/warning_off.h"
@@ -27,6 +28,7 @@ enum class FileBrowserPurpose : UInt8
     SAVE_SCENE,
     ADD_TEMPLATE_FOLDER,
     UPLOAD_FILES,
+    CHOOSE_GAME_EXECUTABLE,
     DOWNLOAD_FILE
 };
 
@@ -48,6 +50,9 @@ struct ViewportState
     Float dragStartWorldY{0.0f};
     Float dragStartMouseX{0.0f};
     Float dragStartMouseY{0.0f};
+    // Where the Scene view's context menu was opened, in scene units
+    Float contextX{0.0f};
+    Float contextY{0.0f};
 };
 
 struct TemplateEditorState
@@ -81,6 +86,11 @@ struct UiState
     Bool showDemo{false};
     Bool showHiddenFields{false};
     std::string newSystemName;
+    // Set to start the game (Play, Play From Here); handled by EditorUi
+    std::optional<PlayValues> playRequest;
+    Bool gameRunning{false};
+    Bool gameStopRequested{false};
+    Bool gameConfigured{false};
     Bool layoutInitialized{false};
 
     std::string hierarchyFilter;

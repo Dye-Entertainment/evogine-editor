@@ -3,6 +3,7 @@
 #include "texture_cache.h"
 #include "tiled_map_cache.h"
 #include "ui_state.h"
+#include "platform/game_process.h"
 #include "platform/host_platform.h"
 #include "resource/sprite_atlas_utils.h"
 #include "scene/editor_scene_utils.h"
@@ -860,6 +861,150 @@ void DrawToolbar(ViewportState &viewport)
         ImGui::SetTooltip("Left click: select    Left drag: move (drag the red/green handle to lock an axis)\nMiddle/right drag: pan    Wheel: zoom    F: frame selected    Home: frame all\nShows the X/Y plane of each entity's Transform, plus shapes from\n'halfExtents' and 'radius' properties, and sprites from 'texture' properties\n(path relative to the scene file, sized by 'halfExtents', with optional 'tint', 'layer' and 'flipX').\nSprite components draw a sprite of a Sprite Slicer atlas ('atlas', 'sprite', 'pixelsPerUnit',\n'tint', 'flipX', 'flipY'; 'drawMode' Sliced/Tiled with 'size' uses the sprite's borders);\na SpriteAnimator's 'animation' plays while 'playing' is set.\nJoints ('connectedEntity', 'anchor', 'connectedAnchor') draw a link between the bodies;\n2D spot lights ('radius', 'outerAngle', 'innerAngle') draw their cone along local +X.");
     }
 }
+struct SceneMap
+{
+    EntityId entity{NO_ENTITY};
+    std::filesystem::path file;
+    const PreviewTiledMap *map{nullptr};
+    SpatialTransform world;
+};
+
+std::vector<SceneMap> CollectSceneMaps(const EditorState &state)
+{
+    std::vector<SceneMap> maps;
+    for (const auto id : CollectPreOrder(state.scene))
+    {
+        const auto &entity = state.scene.entities.at(id);
+        for (const auto &component : entity.components)
+        {
+            const auto *component_template = component.templateMissing ? nullptr : state.registry.Find(component.templateName);
+            if (!component_template)
+            {
+                continue;
+            }
+            const auto tilemap = ReadTextField(component, *component_template, "tilemap");
+            if (!tilemap || tilemap->empty())
+            {
+                continue;
+            }
+            SceneMap scene_map;
+            scene_map.entity = id;
+            scene_map.file = ResolveTexturePath(state, *tilemap);
+            scene_map.map = GetTiledMapCache().Get(scene_map.file, state.time);
+            scene_map.world = ComputeWorldTransform(state.scene, state.registry, id);
+            maps.push_back(std::move(scene_map));
+        }
+    }
+    return maps;
+}
+
+std::string FormatNumber(const Float value)
+{
+    char text[32];
+    std::snprintf(text, sizeof(text), "%.2f", static_cast<Double>(value));
+    return text;
+}
+} // namespace
+
+PlayValues GetPlayValues(const EditorState &state, const std::optional<std::pair<Float, Float>> &scene_point)
+{
+    PlayValues values;
+    if (!state.scenePath.empty())
+    {
+        values["scene"] = state.scenePath.string();
+    }
+    const auto maps = CollectSceneMaps(state);
+    const SceneMap *chosen = nullptr;
+    if (scene_point)
+    {
+        values["x"] = FormatNumber(scene_point->first);
+        values["y"] = FormatNumber(scene_point->second);
+        // The last map drawn under the point, as it is the one on top
+        for (const auto &scene_map : maps)
+        {
+            if (!scene_map.map)
+            {
+                continue;
+            }
+            const Vector3 local = Rotate(Conjugate(scene_map.world.rotation), Vector3{scene_point->first - scene_map.world.position.x, scene_point->second - scene_map.world.position.y, 0.0f});
+            const Float map_x = local.x;
+            const Float map_y = -local.y;
+            const auto width = static_cast<Float>(scene_map.map->width * scene_map.map->tileWidth);
+            const auto height = static_cast<Float>(scene_map.map->height * scene_map.map->tileHeight);
+            if (map_x < 0.0f || map_y < 0.0f || map_x >= width || map_y >= height)
+            {
+                continue;
+            }
+            chosen = &scene_map;
+            values["mapX"] = FormatNumber(map_x);
+            values["mapY"] = FormatNumber(map_y);
+            values["tileX"] = FormatNumber(map_x / static_cast<Float>(scene_map.map->tileWidth));
+            values["tileY"] = FormatNumber(map_y / static_cast<Float>(scene_map.map->tileHeight));
+        }
+    }
+    if (!chosen)
+    {
+        for (const auto &scene_map : maps)
+        {
+            if (scene_map.entity == state.selection)
+            {
+                chosen = &scene_map;
+                break;
+            }
+        }
+    }
+    if (!chosen && !maps.empty())
+    {
+        chosen = &maps.front();
+    }
+    if (chosen)
+    {
+        values["map"] = chosen->file.stem().string();
+        values["mapFile"] = chosen->file.string();
+    }
+    return values;
+}
+
+namespace
+{
+// Right click (without dragging) in the Scene view
+void DrawContextMenu(const EditorState &state, UiState &ui)
+{
+    if (!ImGui::BeginPopup("SceneContextMenu"))
+    {
+        return;
+    }
+    const std::pair<Float, Float> point{ui.viewport.contextX, ui.viewport.contextY};
+    const PlayValues values = GetPlayValues(state, point);
+    const auto map = values.find("map");
+    if (values.count("tileX"))
+    {
+        ImGui::TextDisabled("%s, tile %s, %s", map->second.c_str(), values.at("tileX").c_str(), values.at("tileY").c_str());
+    }
+    else
+    {
+        ImGui::TextDisabled("%s, %s", values.at("x").c_str(), values.at("y").c_str());
+    }
+    ImGui::Separator();
+    const Bool can_play = GameProcess::IsSupported() && ui.gameConfigured && !ui.gameRunning;
+    if (ImGui::MenuItem("Play From Here", nullptr, false, can_play))
+    {
+        ui.playRequest = values;
+    }
+    if (!GameProcess::IsSupported())
+    {
+        ImGui::TextDisabled("Starting a game needs the desktop editor");
+    }
+    else if (!ui.gameConfigured)
+    {
+        ImGui::TextDisabled("Choose the game in File > Settings first");
+    }
+    else if (ui.gameRunning)
+    {
+        ImGui::TextDisabled("The game is running");
+    }
+    ImGui::EndPopup();
+}
 } // namespace
 
 void DrawViewportPanel(EditorState &state, UiState &ui)
@@ -961,6 +1106,14 @@ void DrawViewportPanel(EditorState &state, UiState &ui)
         const ImVec2 after = view.ToWorld(io.MousePos);
         viewport.centerX += before.x - after.x;
         viewport.centerY += before.y - after.y;
+    }
+    constexpr Float CLICK_SLOP_SQUARED = 16.0f;
+    if (hovered && ImGui::IsMouseReleased(ImGuiMouseButton_Right) && io.MouseDragMaxDistanceSqr[ImGuiMouseButton_Right] < CLICK_SLOP_SQUARED)
+    {
+        const ImVec2 point = view.ToWorld(io.MousePos);
+        viewport.contextX = point.x;
+        viewport.contextY = point.y;
+        ImGui::OpenPopup("SceneContextMenu");
     }
     if (active && (ImGui::IsMouseDragging(ImGuiMouseButton_Middle, 0.0f) || ImGui::IsMouseDragging(ImGuiMouseButton_Right, 0.0f)))
     {
@@ -1197,6 +1350,7 @@ void DrawViewportPanel(EditorState &state, UiState &ui)
         draw_list->AddText(ImVec2(canvas_origin.x + (canvas_size.x - text_size.x) * 0.5f, canvas_origin.y + (canvas_size.y - text_size.y) * 0.5f), IM_COL32(200, 200, 200, 120), hint);
     }
     draw_list->PopClipRect();
+    DrawContextMenu(state, ui);
     ImGui::End();
 }
 } // namespace editor
