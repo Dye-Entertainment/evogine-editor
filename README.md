@@ -110,7 +110,14 @@ The atlas format is described in `evogine/src/backend/nlohmannjson/resource/read
 A component with a `tilemap` text property (for example a game's own `MapInfo` component) draws
 that Tiled JSON map in the Scene view, below every sprite, with the map's top-left corner on the
 entity and one world unit per map pixel (y up). Tile layers must be uncompressed; tilesets can be
-embedded or external JSON (`.tsj`). The map is reloaded when its file changes on disk.
+embedded or external JSON (`.tsj`); layers inside group layers are drawn too. The map is reloaded
+when its file changes on disk.
+
+The objects of the map's object layers (the spawn points, doors, signs and NPCs games such as
+Small Cap and Critter Cap read from their maps) are outlined over it, labelled with their name or,
+if unnamed, their type: rectangles, ellipses, points, polygons, polylines and tile objects, with
+their rotation. **Map Objects** in the Scene view's toolbar turns them off; **Labels** hides the
+names.
 
 ### Gizmos
 

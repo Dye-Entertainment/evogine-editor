@@ -32,6 +32,126 @@ Int32 GetInt(const nlohmann::json &data, const Char *name, const Int32 fallback)
     return it != data.end() && it->is_number_integer() ? it->get<Int32>() : fallback;
 }
 
+Float GetFloat(const nlohmann::json &data, const Char *name)
+{
+    const auto it = data.find(name);
+    return it != data.end() && it->is_number() ? it->get<Float>() : 0.0f;
+}
+
+std::string GetString(const nlohmann::json &data, const Char *name)
+{
+    const auto it = data.find(name);
+    return it != data.end() && it->is_string() ? it->get<std::string>() : std::string();
+}
+
+void ReadObjects(const nlohmann::json &layer, std::vector<PreviewMapObject> &objects)
+{
+    const auto list = layer.find("objects");
+    if (list == layer.end() || !list->is_array())
+    {
+        return;
+    }
+    for (const auto &data : *list)
+    {
+        if (!data.is_object() || !data.value("visible", true))
+        {
+            continue;
+        }
+        PreviewMapObject object;
+        object.x = GetFloat(data, "x");
+        object.y = GetFloat(data, "y");
+        object.width = GetFloat(data, "width");
+        object.height = GetFloat(data, "height");
+        object.rotation = GetFloat(data, "rotation");
+        object.label = GetString(data, "name");
+        if (object.label.empty())
+        {
+            object.label = GetString(data, "type");
+        }
+        if (object.label.empty())
+        {
+            object.label = GetString(data, "class");
+        }
+        const auto read_points = [&](const Char *name)
+        {
+            const auto points = data.find(name);
+            if (points == data.end() || !points->is_array())
+            {
+                return false;
+            }
+            for (const auto &point : *points)
+            {
+                if (point.is_object())
+                {
+                    object.points.emplace_back(GetFloat(point, "x"), GetFloat(point, "y"));
+                }
+            }
+            return true;
+        };
+        if (read_points("polygon"))
+        {
+            object.shape = PreviewMapObjectShape::POLYGON;
+        }
+        else if (read_points("polyline"))
+        {
+            object.shape = PreviewMapObjectShape::POLYLINE;
+        }
+        else if (data.value("point", false))
+        {
+            object.shape = PreviewMapObjectShape::POINT;
+        }
+        else if (data.value("ellipse", false))
+        {
+            object.shape = PreviewMapObjectShape::ELLIPSE;
+        }
+        else if (data.contains("gid"))
+        {
+            // Tile objects sit on their bottom-left corner
+            object.y -= object.height;
+        }
+        objects.push_back(std::move(object));
+    }
+}
+
+void ReadLayers(const nlohmann::json &layers, const size_t cells, PreviewTiledMap &map)
+{
+    for (const auto &layer : layers)
+    {
+        if (!layer.is_object() || !layer.value("visible", true))
+        {
+            continue;
+        }
+        const std::string type = layer.value("type", std::string());
+        if (type == "objectgroup")
+        {
+            ReadObjects(layer, map.objects);
+            continue;
+        }
+        if (type == "group")
+        {
+            if (const auto children = layer.find("layers"); children != layer.end() && children->is_array())
+            {
+                ReadLayers(*children, cells, map);
+            }
+            continue;
+        }
+        const auto tiles = layer.find("data");
+        if (type != "tilelayer" || tiles == layer.end() || !tiles->is_array())
+        {
+            continue;
+        }
+        std::vector<UInt32> gids(cells, 0);
+        for (size_t index = 0; index < cells && index < tiles->size(); ++index)
+        {
+            if ((*tiles)[index].is_number_unsigned())
+            {
+                gids[index] = (*tiles)[index].get<UInt32>();
+            }
+        }
+        map.layers.push_back(std::move(gids));
+    }
+}
+
 Bool ReadTileset(const nlohmann::json &data, const std::filesystem::path &directory, PreviewTileset &tileset)
 {
     const auto image = data.find("image");
@@ -93,23 +213,7 @@ Bool LoadMap(const std::filesystem::path &path, PreviewTiledMap &map)
 
     if (const auto layers = data.find("layers"); layers != data.end() && layers->is_array())
     {
-        for (const auto &layer : *layers)
-        {
-            const auto tiles = layer.find("data");
-            if (layer.value("type", std::string()) != "tilelayer" || !layer.value("visible", true) || tiles == layer.end() || !tiles->is_array())
-            {
-                continue;
-            }
-            std::vector<UInt32> gids(cells, 0);
-            for (size_t index = 0; index < cells && index < tiles->size(); ++index)
-            {
-                if ((*tiles)[index].is_number_unsigned())
-                {
-                    gids[index] = (*tiles)[index].get<UInt32>();
-                }
-            }
-            map.layers.push_back(std::move(gids));
-        }
+        ReadLayers(*layers, cells, map);
     }
     return cells > 0 && !map.tilesets.empty();
 }

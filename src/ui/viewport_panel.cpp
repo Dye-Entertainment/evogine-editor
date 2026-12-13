@@ -45,6 +45,8 @@ const ImU32 SHAPE_COLOR = IM_COL32(90, 170, 255, 170);
 const ImU32 LABEL_COLOR = IM_COL32(220, 220, 220, 200);
 const ImU32 MISSING_TEXTURE_COLOR = IM_COL32(255, 0, 255, 110);
 const ImU32 GIZMO_COLOR = IM_COL32(255, 220, 90, 150);
+const ImU32 MAP_OBJECT_COLOR = IM_COL32(120, 200, 255, 200);
+const ImU32 MAP_OBJECT_LABEL_COLOR = IM_COL32(170, 220, 255, 220);
 constexpr Float PI = 3.14159265358979f;
 constexpr Int32 ARC_SEGMENTS = 24;
 
@@ -84,6 +86,14 @@ struct SpriteQuad
     Int32 layer{0};
 };
 
+// A Tiled object layer object, outlined over its map
+struct MapObjectOverlay
+{
+    std::vector<ImVec2> outline;
+    Bool closed{true};
+    std::string label;
+};
+
 struct DrawnEntity
 {
     EntityId id{NO_ENTITY};
@@ -92,6 +102,7 @@ struct DrawnEntity
     std::vector<ShapeOutline> shapes;
     std::vector<SpriteQuad> sprites;
     std::vector<std::vector<ImVec2>> gizmos; // open polylines (joints, light cones), not pickable
+    std::vector<MapObjectOverlay> mapObjects;
 };
 
 TextureCache &GetTextureCache()
@@ -397,6 +408,66 @@ std::optional<AtlasSpriteDraw> CollectAtlasSprite(const EditorState &state, cons
     return draw;
 }
 
+// Object layer objects as outlines: map pixels (y down) to the entity's frame (y up); an object's
+// rotation turns it clockwise about its (x, y), as in Tiled
+void CollectMapObjects(const PreviewTiledMap &map, const SpatialTransform &world, const ViewTransform &view, DrawnEntity &item)
+{
+    constexpr Int32 ELLIPSE_SEGMENTS = 24;
+    constexpr Float POINT_SIZE = 6.0f; // screen pixels
+    for (const auto &object : map.objects)
+    {
+        const Float radians = object.rotation * 3.14159265f / 180.0f;
+        const Float cos_r = std::cos(radians);
+        const Float sin_r = std::sin(radians);
+        const auto to_screen = [&](const Float dx, const Float dy)
+        {
+            const Float px = object.x + dx * cos_r - dy * sin_r;
+            const Float py = object.y + dx * sin_r + dy * cos_r;
+            const Vector3 rotated = Rotate(world.rotation, Vector3{px, -py, 0.0f});
+            return view.ToScreen(world.position.x + rotated.x, world.position.y + rotated.y);
+        };
+        MapObjectOverlay overlay;
+        overlay.label = object.label;
+        switch (object.shape)
+        {
+        case PreviewMapObjectShape::POINT:
+        {
+            const ImVec2 center = to_screen(0.0f, 0.0f);
+            overlay.outline = {
+                ImVec2(center.x, center.y - POINT_SIZE), ImVec2(center.x + POINT_SIZE, center.y),
+                ImVec2(center.x, center.y + POINT_SIZE), ImVec2(center.x - POINT_SIZE, center.y),
+            };
+            break;
+        }
+        case PreviewMapObjectShape::ELLIPSE:
+            for (Int32 index = 0; index < ELLIPSE_SEGMENTS; ++index)
+            {
+                const Float angle = static_cast<Float>(index) * 2.0f * 3.14159265f / static_cast<Float>(ELLIPSE_SEGMENTS);
+                overlay.outline.push_back(to_screen(object.width * 0.5f * (1.0f + std::cos(angle)), object.height * 0.5f * (1.0f + std::sin(angle))));
+            }
+            break;
+        case PreviewMapObjectShape::POLYGON:
+        case PreviewMapObjectShape::POLYLINE:
+            for (const auto &[px, py] : object.points)
+            {
+                overlay.outline.push_back(to_screen(px, py));
+            }
+            overlay.closed = object.shape == PreviewMapObjectShape::POLYGON;
+            break;
+        case PreviewMapObjectShape::RECTANGLE:
+            overlay.outline = {
+                to_screen(0.0f, 0.0f), to_screen(object.width, 0.0f),
+                to_screen(object.width, object.height), to_screen(0.0f, object.height),
+            };
+            break;
+        }
+        if (!overlay.outline.empty())
+        {
+            item.mapObjects.push_back(std::move(overlay));
+        }
+    }
+}
+
 // A component with a 'tilemap' text property draws that Tiled map with its top-left corner on the
 // entity, one world unit per map pixel and y up
 void CollectTilemap(const EditorState &state, const ComponentInstance &component, const ComponentTemplate &component_template, const SpatialTransform &world, const ViewTransform &view, DrawnEntity &item)
@@ -464,6 +535,7 @@ void CollectTilemap(const EditorState &state, const ComponentInstance &component
             }
         }
     }
+    CollectMapObjects(*map, world, view, item);
 }
 
 std::optional<Vector3> ReadAnchor(const ComponentInstance &component, const ComponentTemplate &component_template, const Char *name)
@@ -766,6 +838,12 @@ void DrawToolbar(ViewportState &viewport)
     ImGui::SameLine();
     ImGui::Checkbox("Sprites", &viewport.showSprites);
     ImGui::SameLine();
+    ImGui::Checkbox("Map Objects", &viewport.showMapObjects);
+    if (ImGui::IsItemHovered())
+    {
+        ImGui::SetTooltip("Outline the objects of Tiled maps' object layers (spawns, doors, NPCs...)");
+    }
+    ImGui::SameLine();
     if (ImGui::Button("Frame All"))
     {
         viewport.requestFrameAll = true;
@@ -1046,6 +1124,23 @@ void DrawViewportPanel(EditorState &state, UiState &ui)
                 else
                 {
                     draw_list->AddPolyline(shape.polygon.data(), static_cast<Int32>(shape.polygon.size()), color, ImDrawFlags_Closed, 1.5f);
+                }
+            }
+        }
+        if (viewport.showMapObjects)
+        {
+            for (const auto &object : item.mapObjects)
+            {
+                draw_list->AddPolyline(object.outline.data(), static_cast<Int32>(object.outline.size()), MAP_OBJECT_COLOR, object.closed ? ImDrawFlags_Closed : ImDrawFlags_None, 1.5f);
+                if (viewport.showLabels && !object.label.empty())
+                {
+                    ImVec2 top_left = object.outline.front();
+                    for (const auto &point : object.outline)
+                    {
+                        top_left.x = std::min(top_left.x, point.x);
+                        top_left.y = std::min(top_left.y, point.y);
+                    }
+                    draw_list->AddText(ImVec2(top_left.x + 2.0f, top_left.y - ImGui::GetTextLineHeight()), MAP_OBJECT_LABEL_COLOR, object.label.c_str());
                 }
             }
         }
