@@ -1,0 +1,738 @@
+{
+ "meta": {
+  "app": "Sprite Slicer",
+  "version": "1.0",
+  "image": "grove.png",
+  "format": "RGBA8888",
+  "width": 256,
+  "height": 128,
+  "spriteCount": 34,
+  "animationCount": 8
+ },
+ "sprites": {
+  "sprite_001": {
+   "id": "sprite_001",
+   "name": "keeper_idle_0",
+   "x": 0,
+   "y": 0,
+   "width": 16,
+   "height": 16,
+   "rotated": false,
+   "trimmed": false,
+   "trimX": 0,
+   "trimY": 0,
+   "sourceWidth": 16,
+   "sourceHeight": 16,
+   "sourceX": 0,
+   "sourceY": 0
+  },
+  "sprite_002": {
+   "id": "sprite_002",
+   "name": "keeper_idle_1",
+   "x": 17,
+   "y": 0,
+   "width": 16,
+   "height": 16,
+   "rotated": false,
+   "trimmed": false,
+   "trimX": 0,
+   "trimY": 0,
+   "sourceWidth": 16,
+   "sourceHeight": 16,
+   "sourceX": 0,
+   "sourceY": 0
+  },
+  "sprite_003": {
+   "id": "sprite_003",
+   "name": "keeper_walk_0",
+   "x": 34,
+   "y": 0,
+   "width": 16,
+   "height": 16,
+   "rotated": false,
+   "trimmed": false,
+   "trimX": 0,
+   "trimY": 0,
+   "sourceWidth": 16,
+   "sourceHeight": 16,
+   "sourceX": 0,
+   "sourceY": 0
+  },
+  "sprite_004": {
+   "id": "sprite_004",
+   "name": "keeper_walk_1",
+   "x": 51,
+   "y": 0,
+   "width": 16,
+   "height": 16,
+   "rotated": false,
+   "trimmed": false,
+   "trimX": 0,
+   "trimY": 0,
+   "sourceWidth": 16,
+   "sourceHeight": 16,
+   "sourceX": 0,
+   "sourceY": 0
+  },
+  "sprite_005": {
+   "id": "sprite_005",
+   "name": "keeper_walk_2",
+   "x": 68,
+   "y": 0,
+   "width": 16,
+   "height": 16,
+   "rotated": false,
+   "trimmed": false,
+   "trimX": 0,
+   "trimY": 0,
+   "sourceWidth": 16,
+   "sourceHeight": 16,
+   "sourceX": 0,
+   "sourceY": 0
+  },
+  "sprite_006": {
+   "id": "sprite_006",
+   "name": "keeper_walk_3",
+   "x": 85,
+   "y": 0,
+   "width": 16,
+   "height": 16,
+   "rotated": false,
+   "trimmed": false,
+   "trimX": 0,
+   "trimY": 0,
+   "sourceWidth": 16,
+   "sourceHeight": 16,
+   "sourceX": 0,
+   "sourceY": 0
+  },
+  "sprite_007": {
+   "id": "sprite_007",
+   "name": "keeper_hurt",
+   "x": 102,
+   "y": 0,
+   "width": 16,
+   "height": 16,
+   "rotated": false,
+   "trimmed": false,
+   "trimX": 0,
+   "trimY": 0,
+   "sourceWidth": 16,
+   "sourceHeight": 16,
+   "sourceX": 0,
+   "sourceY": 0
+  },
+  "sprite_008": {
+   "id": "sprite_008",
+   "name": "wisp_0",
+   "x": 119,
+   "y": 0,
+   "width": 16,
+   "height": 16,
+   "rotated": false,
+   "trimmed": false,
+   "trimX": 0,
+   "trimY": 0,
+   "sourceWidth": 16,
+   "sourceHeight": 16,
+   "sourceX": 0,
+   "sourceY": 0
+  },
+  "sprite_009": {
+   "id": "sprite_009",
+   "name": "wisp_1",
+   "x": 136,
+   "y": 0,
+   "width": 16,
+   "height": 16,
+   "rotated": false,
+   "trimmed": false,
+   "trimX": 0,
+   "trimY": 0,
+   "sourceWidth": 16,
+   "sourceHeight": 16,
+   "sourceX": 0,
+   "sourceY": 0
+  },
+  "sprite_010": {
+   "id": "sprite_010",
+   "name": "wisp_2",
+   "x": 153,
+   "y": 0,
+   "width": 16,
+   "height": 16,
+   "rotated": false,
+   "trimmed": false,
+   "trimX": 0,
+   "trimY": 0,
+   "sourceWidth": 16,
+   "sourceHeight": 16,
+   "sourceX": 0,
+   "sourceY": 0
+  },
+  "sprite_011": {
+   "id": "sprite_011",
+   "name": "wisp_hit",
+   "x": 170,
+   "y": 0,
+   "width": 16,
+   "height": 16,
+   "rotated": false,
+   "trimmed": false,
+   "trimX": 0,
+   "trimY": 0,
+   "sourceWidth": 16,
+   "sourceHeight": 16,
+   "sourceX": 0,
+   "sourceY": 0
+  },
+  "sprite_012": {
+   "id": "sprite_012",
+   "name": "ember_0",
+   "x": 187,
+   "y": 0,
+   "width": 16,
+   "height": 16,
+   "rotated": false,
+   "trimmed": false,
+   "trimX": 0,
+   "trimY": 0,
+   "sourceWidth": 16,
+   "sourceHeight": 16,
+   "sourceX": 0,
+   "sourceY": 0
+  },
+  "sprite_013": {
+   "id": "sprite_013",
+   "name": "ember_1",
+   "x": 204,
+   "y": 0,
+   "width": 16,
+   "height": 16,
+   "rotated": false,
+   "trimmed": false,
+   "trimX": 0,
+   "trimY": 0,
+   "sourceWidth": 16,
+   "sourceHeight": 16,
+   "sourceX": 0,
+   "sourceY": 0
+  },
+  "sprite_014": {
+   "id": "sprite_014",
+   "name": "ember_2",
+   "x": 221,
+   "y": 0,
+   "width": 16,
+   "height": 16,
+   "rotated": false,
+   "trimmed": false,
+   "trimX": 0,
+   "trimY": 0,
+   "sourceWidth": 16,
+   "sourceHeight": 16,
+   "sourceX": 0,
+   "sourceY": 0
+  },
+  "sprite_015": {
+   "id": "sprite_015",
+   "name": "shrine_dark",
+   "x": 238,
+   "y": 0,
+   "width": 16,
+   "height": 16,
+   "rotated": false,
+   "trimmed": false,
+   "trimX": 0,
+   "trimY": 0,
+   "sourceWidth": 16,
+   "sourceHeight": 16,
+   "sourceX": 0,
+   "sourceY": 0
+  },
+  "sprite_016": {
+   "id": "sprite_016",
+   "name": "shrine_lit_0",
+   "x": 0,
+   "y": 17,
+   "width": 16,
+   "height": 16,
+   "rotated": false,
+   "trimmed": false,
+   "trimX": 0,
+   "trimY": 0,
+   "sourceWidth": 16,
+   "sourceHeight": 16,
+   "sourceX": 0,
+   "sourceY": 0
+  },
+  "sprite_017": {
+   "id": "sprite_017",
+   "name": "shrine_lit_1",
+   "x": 17,
+   "y": 17,
+   "width": 16,
+   "height": 16,
+   "rotated": false,
+   "trimmed": false,
+   "trimX": 0,
+   "trimY": 0,
+   "sourceWidth": 16,
+   "sourceHeight": 16,
+   "sourceX": 0,
+   "sourceY": 0
+  },
+  "sprite_018": {
+   "id": "sprite_018",
+   "name": "tree",
+   "x": 34,
+   "y": 17,
+   "width": 16,
+   "height": 16,
+   "rotated": false,
+   "trimmed": false,
+   "trimX": 0,
+   "trimY": 0,
+   "sourceWidth": 16,
+   "sourceHeight": 16,
+   "sourceX": 0,
+   "sourceY": 0
+  },
+  "sprite_019": {
+   "id": "sprite_019",
+   "name": "rock",
+   "x": 51,
+   "y": 17,
+   "width": 16,
+   "height": 16,
+   "rotated": false,
+   "trimmed": false,
+   "trimX": 0,
+   "trimY": 0,
+   "sourceWidth": 16,
+   "sourceHeight": 16,
+   "sourceX": 0,
+   "sourceY": 0
+  },
+  "sprite_020": {
+   "id": "sprite_020",
+   "name": "bush",
+   "x": 68,
+   "y": 17,
+   "width": 16,
+   "height": 16,
+   "rotated": false,
+   "trimmed": false,
+   "trimX": 0,
+   "trimY": 0,
+   "sourceWidth": 16,
+   "sourceHeight": 16,
+   "sourceX": 0,
+   "sourceY": 0
+  },
+  "sprite_021": {
+   "id": "sprite_021",
+   "name": "grass_0",
+   "x": 85,
+   "y": 17,
+   "width": 16,
+   "height": 16,
+   "rotated": false,
+   "trimmed": false,
+   "trimX": 0,
+   "trimY": 0,
+   "sourceWidth": 16,
+   "sourceHeight": 16,
+   "sourceX": 0,
+   "sourceY": 0
+  },
+  "sprite_022": {
+   "id": "sprite_022",
+   "name": "grass_1",
+   "x": 102,
+   "y": 17,
+   "width": 16,
+   "height": 16,
+   "rotated": false,
+   "trimmed": false,
+   "trimX": 0,
+   "trimY": 0,
+   "sourceWidth": 16,
+   "sourceHeight": 16,
+   "sourceX": 0,
+   "sourceY": 0
+  },
+  "sprite_023": {
+   "id": "sprite_023",
+   "name": "path_0",
+   "x": 119,
+   "y": 17,
+   "width": 16,
+   "height": 16,
+   "rotated": false,
+   "trimmed": false,
+   "trimX": 0,
+   "trimY": 0,
+   "sourceWidth": 16,
+   "sourceHeight": 16,
+   "sourceX": 0,
+   "sourceY": 0
+  },
+  "sprite_024": {
+   "id": "sprite_024",
+   "name": "ruin_floor",
+   "x": 136,
+   "y": 17,
+   "width": 16,
+   "height": 16,
+   "rotated": false,
+   "trimmed": false,
+   "trimX": 0,
+   "trimY": 0,
+   "sourceWidth": 16,
+   "sourceHeight": 16,
+   "sourceX": 0,
+   "sourceY": 0
+  },
+  "sprite_025": {
+   "id": "sprite_025",
+   "name": "ruin_wall",
+   "x": 153,
+   "y": 17,
+   "width": 16,
+   "height": 16,
+   "rotated": false,
+   "trimmed": false,
+   "trimX": 0,
+   "trimY": 0,
+   "sourceWidth": 16,
+   "sourceHeight": 16,
+   "sourceX": 0,
+   "sourceY": 0
+  },
+  "sprite_026": {
+   "id": "sprite_026",
+   "name": "gate_closed",
+   "x": 170,
+   "y": 17,
+   "width": 32,
+   "height": 16,
+   "rotated": false,
+   "trimmed": false,
+   "trimX": 0,
+   "trimY": 0,
+   "sourceWidth": 32,
+   "sourceHeight": 16,
+   "sourceX": 0,
+   "sourceY": 0
+  },
+  "sprite_027": {
+   "id": "sprite_027",
+   "name": "gate_open",
+   "x": 203,
+   "y": 17,
+   "width": 32,
+   "height": 16,
+   "rotated": false,
+   "trimmed": false,
+   "trimX": 0,
+   "trimY": 0,
+   "sourceWidth": 32,
+   "sourceHeight": 16,
+   "sourceX": 0,
+   "sourceY": 0
+  },
+  "sprite_028": {
+   "id": "sprite_028",
+   "name": "heart_full",
+   "x": 236,
+   "y": 17,
+   "width": 8,
+   "height": 8,
+   "rotated": false,
+   "trimmed": false,
+   "trimX": 0,
+   "trimY": 0,
+   "sourceWidth": 8,
+   "sourceHeight": 8,
+   "sourceX": 0,
+   "sourceY": 0
+  },
+  "sprite_029": {
+   "id": "sprite_029",
+   "name": "heart_empty",
+   "x": 245,
+   "y": 17,
+   "width": 8,
+   "height": 8,
+   "rotated": false,
+   "trimmed": false,
+   "trimX": 0,
+   "trimY": 0,
+   "sourceWidth": 8,
+   "sourceHeight": 8,
+   "sourceX": 0,
+   "sourceY": 0
+  },
+  "sprite_030": {
+   "id": "sprite_030",
+   "name": "ember_icon",
+   "x": 0,
+   "y": 34,
+   "width": 8,
+   "height": 8,
+   "rotated": false,
+   "trimmed": false,
+   "trimX": 0,
+   "trimY": 0,
+   "sourceWidth": 8,
+   "sourceHeight": 8,
+   "sourceX": 0,
+   "sourceY": 0
+  },
+  "sprite_031": {
+   "id": "sprite_031",
+   "name": "panel",
+   "x": 9,
+   "y": 34,
+   "width": 12,
+   "height": 12,
+   "rotated": false,
+   "trimmed": false,
+   "trimX": 0,
+   "trimY": 0,
+   "sourceWidth": 12,
+   "sourceHeight": 12,
+   "sourceX": 0,
+   "sourceY": 0,
+   "border": {
+    "left": 3,
+    "top": 3,
+    "right": 3,
+    "bottom": 3
+   }
+  },
+  "sprite_032": {
+   "id": "sprite_032",
+   "name": "burst_0",
+   "x": 22,
+   "y": 34,
+   "width": 32,
+   "height": 32,
+   "rotated": false,
+   "trimmed": false,
+   "trimX": 0,
+   "trimY": 0,
+   "sourceWidth": 32,
+   "sourceHeight": 32,
+   "sourceX": 0,
+   "sourceY": 0
+  },
+  "sprite_033": {
+   "id": "sprite_033",
+   "name": "burst_1",
+   "x": 55,
+   "y": 34,
+   "width": 32,
+   "height": 32,
+   "rotated": false,
+   "trimmed": false,
+   "trimX": 0,
+   "trimY": 0,
+   "sourceWidth": 32,
+   "sourceHeight": 32,
+   "sourceX": 0,
+   "sourceY": 0
+  },
+  "sprite_034": {
+   "id": "sprite_034",
+   "name": "burst_2",
+   "x": 88,
+   "y": 34,
+   "width": 32,
+   "height": 32,
+   "rotated": false,
+   "trimmed": false,
+   "trimX": 0,
+   "trimY": 0,
+   "sourceWidth": 32,
+   "sourceHeight": 32,
+   "sourceX": 0,
+   "sourceY": 0
+  }
+ },
+ "animations": {
+  "Idle": {
+   "id": "anim_001",
+   "name": "Idle",
+   "loop": true,
+   "reverse": false,
+   "speed": 1,
+   "totalDuration": 900,
+   "frames": [
+    {
+     "sprite": "sprite_001",
+     "duration": 450
+    },
+    {
+     "sprite": "sprite_002",
+     "duration": 450
+    }
+   ]
+  },
+  "Walk": {
+   "id": "anim_002",
+   "name": "Walk",
+   "loop": true,
+   "reverse": false,
+   "speed": 1,
+   "totalDuration": 480,
+   "frames": [
+    {
+     "sprite": "sprite_003",
+     "duration": 120
+    },
+    {
+     "sprite": "sprite_004",
+     "duration": 120
+    },
+    {
+     "sprite": "sprite_005",
+     "duration": 120
+    },
+    {
+     "sprite": "sprite_006",
+     "duration": 120
+    }
+   ]
+  },
+  "Hurt": {
+   "id": "anim_003",
+   "name": "Hurt",
+   "loop": true,
+   "reverse": false,
+   "speed": 1,
+   "totalDuration": 160,
+   "frames": [
+    {
+     "sprite": "sprite_007",
+     "duration": 80
+    },
+    {
+     "sprite": "sprite_001",
+     "duration": 80
+    }
+   ]
+  },
+  "Wisp": {
+   "id": "anim_004",
+   "name": "Wisp",
+   "loop": true,
+   "reverse": false,
+   "speed": 1,
+   "totalDuration": 560,
+   "frames": [
+    {
+     "sprite": "sprite_008",
+     "duration": 140
+    },
+    {
+     "sprite": "sprite_009",
+     "duration": 140
+    },
+    {
+     "sprite": "sprite_010",
+     "duration": 140
+    },
+    {
+     "sprite": "sprite_009",
+     "duration": 140
+    }
+   ]
+  },
+  "WispHit": {
+   "id": "anim_005",
+   "name": "WispHit",
+   "loop": true,
+   "reverse": false,
+   "speed": 1,
+   "totalDuration": 120,
+   "frames": [
+    {
+     "sprite": "sprite_011",
+     "duration": 60
+    },
+    {
+     "sprite": "sprite_008",
+     "duration": 60
+    }
+   ]
+  },
+  "Ember": {
+   "id": "anim_006",
+   "name": "Ember",
+   "loop": true,
+   "reverse": false,
+   "speed": 1,
+   "totalDuration": 440,
+   "frames": [
+    {
+     "sprite": "sprite_012",
+     "duration": 110
+    },
+    {
+     "sprite": "sprite_013",
+     "duration": 110
+    },
+    {
+     "sprite": "sprite_014",
+     "duration": 110
+    },
+    {
+     "sprite": "sprite_013",
+     "duration": 110
+    }
+   ]
+  },
+  "ShrineLit": {
+   "id": "anim_007",
+   "name": "ShrineLit",
+   "loop": true,
+   "reverse": false,
+   "speed": 1,
+   "totalDuration": 360,
+   "frames": [
+    {
+     "sprite": "sprite_016",
+     "duration": 180
+    },
+    {
+     "sprite": "sprite_017",
+     "duration": 180
+    }
+   ]
+  },
+  "Burst": {
+   "id": "anim_008",
+   "name": "Burst",
+   "loop": false,
+   "reverse": false,
+   "speed": 1,
+   "totalDuration": 210,
+   "frames": [
+    {
+     "sprite": "sprite_032",
+     "duration": 70
+    },
+    {
+     "sprite": "sprite_033",
+     "duration": 70
+    },
+    {
+     "sprite": "sprite_034",
+     "duration": 70
+    }
+   ]
+  }
+ }
+}

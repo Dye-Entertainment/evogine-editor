@@ -1,0 +1,37 @@
+{
+   "name": "Wisp",
+   "properties": {
+      "speed": {
+         "type": "Float",
+         "default": "34"
+      },
+      "aggroRadius": {
+         "type": "Float",
+         "default": "96"
+      },
+      "damage": {
+         "type": "Int32",
+         "default": "1"
+      },
+      "health": {
+         "type": "Int32",
+         "default": "2"
+      },
+      "stun": {
+         "type": "Float",
+         "default": "0"
+      },
+      "wander": {
+         "type": "Float",
+         "default": "0"
+      },
+      "home": {
+         "type": "FVec2",
+         "default": "0,0"
+      }
+   },
+   "includes": [
+      "platform/types.h",
+      "primitive/fvec2.h"
+   ]
+}

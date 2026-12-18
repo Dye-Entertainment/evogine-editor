@@ -5,6 +5,7 @@
 #include "compiled/warning_off.h"
 #include <deque>
 #include <filesystem>
+#include <memory>
 #include <optional>
 #include <string>
 #include <vector>
@@ -24,7 +25,12 @@ struct LogEntry
     LogLevel level{LogLevel::INFO};
     std::string message;
     Double timestamp{0.0};
+    // Where the message points to (a compiler error), opened by double-clicking the entry
+    std::filesystem::path file;
+    Int32 line{0};
 };
+
+struct Project;
 
 struct UndoEntry
 {
@@ -59,12 +65,17 @@ struct EditorSettings
     std::vector<std::filesystem::path> projectTemplateDirectories;
     std::filesystem::path newTemplateDirectory;
     std::vector<std::filesystem::path> recentScenes;
+    std::vector<std::filesystem::path> recentProjects;
     GameLaunchSettings game;
 };
 
 struct EditorState
 {
     TemplateRegistry registry;
+    // The open game project, if any: its template folders, asset mounts, scripts and build
+    std::shared_ptr<Project> project;
+    // Engine template folders (baked in at configure time), kept to rebuild the folder list
+    std::vector<std::filesystem::path> engineTemplateDirectories;
     EditorScene scene;
     std::filesystem::path scenePath;
     Bool isDirty{false};

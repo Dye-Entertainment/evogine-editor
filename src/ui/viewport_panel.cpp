@@ -5,6 +5,7 @@
 #include "ui_state.h"
 #include "platform/game_process.h"
 #include "platform/host_platform.h"
+#include "project/project.h"
 #include "resource/sprite_atlas_utils.h"
 #include "scene/editor_scene_utils.h"
 #include "scene/transform_utils.h"
@@ -152,17 +153,12 @@ std::optional<std::string> ReadTextField(const ComponentInstance &component, con
 }
 
 // Texture paths are relative to the scene file (or the work directory for an unsaved scene); a
-// mount prefix such as game:// is treated as the scene's directory
+// mount prefix such as game:// resolves through the open project's mounts, else to the scene's
+// directory
 std::filesystem::path ResolveTexturePath(const EditorState &state, const std::string &texture)
 {
-    const auto mount = texture.find("://");
-    const std::filesystem::path path(mount == std::string::npos ? texture : texture.substr(mount + 3));
-    if (path.is_absolute())
-    {
-        return path;
-    }
     const auto base = state.scenePath.empty() ? host::GetWorkDirectory() : state.scenePath.parent_path();
-    return base / path;
+    return ResolveAssetPath(state.project.get(), base, texture);
 }
 
 ImU32 ToColor(const std::array<Float, 4> &color)
@@ -912,6 +908,7 @@ PlayValues GetPlayValues(const EditorState &state, const std::optional<std::pair
     if (!state.scenePath.empty())
     {
         values["scene"] = state.scenePath.string();
+        values["sceneAsset"] = state.project ? ToAssetPath(*state.project, state.scenePath).value_or(state.scenePath.string()) : state.scenePath.string();
     }
     const auto maps = CollectSceneMaps(state);
     const SceneMap *chosen = nullptr;

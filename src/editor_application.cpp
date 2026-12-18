@@ -18,10 +18,12 @@ namespace
 {
 std::string templateDirectoriesOption;
 std::string sceneOption;
+std::string projectOption;
 std::string settingsOption = editor::host::GetDefaultSettingsPath().string();
 
 COMMAND_LINE_OPTION("-templates", templateDirectoriesOption);
 COMMAND_LINE_OPTION("-scene", sceneOption);
+COMMAND_LINE_OPTION("-project", projectOption);
 COMMAND_LINE_OPTION("-settings", settingsOption);
 
 std::vector<std::filesystem::path> SplitPaths(const std::string &text, const Char separator)
@@ -81,6 +83,10 @@ Bool EditorApplication::DerrivedInitialize()
     ConfigureTemplateDirectories(*state, engine_directories);
     ReloadTemplates(*state);
 
+    if (!projectOption.empty())
+    {
+        OpenProject(*state, std::filesystem::absolute(projectOption));
+    }
     if (!sceneOption.empty())
     {
         OpenScene(*state, sceneOption);

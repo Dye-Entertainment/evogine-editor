@@ -1,6 +1,13 @@
 #pragma once
 #include "ui_state.h"
 #include "platform/game_process.h"
+#include "project/project.h"
+
+#include "compiled/warning_off.h"
+#include <deque>
+#include <optional>
+#include <vector>
+#include "compiled/warning_on.h"
 
 namespace editor
 {
@@ -34,7 +41,41 @@ class EditorUi final
     void StartGame(EditorState &state, const PlayValues &values);
     void PollGame(EditorState &state);
 
+    // Projects, scripts and builds (project_ui.cpp)
+    enum class ToolTaskKind : UInt8
+    {
+        COMPILE_SCRIPTS,
+        BUILD_GAME,
+        PLAY
+    };
+    struct ToolTask
+    {
+        ToolTaskKind kind{ToolTaskKind::PLAY};
+        PlayValues values;
+    };
+    void DrawProjectMenuItems(EditorState &state);
+    void DrawProjectWindow(EditorState &state);
+    void DrawScriptsPanel(EditorState &state);
+    void DrawNewProjectPopup(EditorState &state);
+    // Play, after building what the project's buildBeforePlay asks for
+    void RequestPlay(EditorState &state, const PlayValues &values);
+    void QueueTask(EditorState &state, const ToolTaskKind kind, const PlayValues &values = {});
+    void PollTasks(EditorState &state);
+    Bool IsBuilding() const;
+    void CancelTasks(EditorState &state);
+    void OpenInCodeEditor(EditorState &state, const std::filesystem::path &file, const Int32 line);
+    void RefreshScriptClasses(EditorState &state, const Bool force);
+
     UiState ui;
     GameProcess game;
+    GameProcess tool;
+    GameProcess opener;
+    std::deque<ToolTask> tasks;
+    std::optional<ToolTask> runningTask;
+    std::filesystem::path runningTaskDirectory;
+    Double runningTaskStart{0.0};
+    Int32 runningTaskErrors{0};
+    std::vector<ScriptClass> scriptClasses;
+    Double scriptsScannedAt{-1000.0};
 };
 } // namespace editor

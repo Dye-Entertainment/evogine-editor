@@ -1,4 +1,5 @@
 #include "editor_state_utils.h"
+#include "project/project.h"
 #include "scene/editor_scene_utils.h"
 #include "scene/scene_serializer.h"
 #include "utils/logger.h"
@@ -44,7 +45,12 @@ void PushUndoEntry(EditorState &state, UndoEntry entry)
 
 void Log(EditorState &state, const LogLevel level, const std::string &message)
 {
-    state.log.push_back({level, message, state.time});
+    Log(state, level, message, {}, 0);
+}
+
+void Log(EditorState &state, const LogLevel level, const std::string &message, const std::filesystem::path &file, const Int32 line)
+{
+    state.log.push_back({level, message, state.time, file, line});
     if (state.log.size() > MAX_LOG_ENTRIES)
     {
         state.log.pop_front();
@@ -200,14 +206,33 @@ void ConfigureTemplateDirectories(
     EditorState &state, const std::vector<std::filesystem::path> &engine_directories
 )
 {
+    state.engineTemplateDirectories = engine_directories;
     std::vector<TemplateDirectory> directories;
     for (const auto &directory : engine_directories)
     {
         directories.push_back({directory, true});
     }
+    const auto add_project_directory = [&directories](const std::filesystem::path &directory)
+    {
+        for (const auto &existing : directories)
+        {
+            if (existing.path == directory)
+            {
+                return;
+            }
+        }
+        directories.push_back({directory, false});
+    };
     for (const auto &directory : state.settings.projectTemplateDirectories)
     {
-        directories.push_back({directory, false});
+        add_project_directory(directory);
+    }
+    if (state.project)
+    {
+        for (const auto &directory : state.project->templateFolders)
+        {
+            add_project_directory(directory);
+        }
     }
     state.registry.SetDirectories(directories);
 }
@@ -276,6 +301,10 @@ void LoadSettings(EditorState &state, const std::filesystem::path &path)
         {
             state.settings.recentScenes.emplace_back(scene);
         }
+        for (const auto &project : json.value("recentProjects", std::vector<std::string>{}))
+        {
+            state.settings.recentProjects.emplace_back(project);
+        }
         state.settings.newTemplateDirectory = json.value("newTemplateDirectory", std::string{});
         state.autoReloadTemplates = json.value("autoReloadTemplates", true);
         if (const auto game = json.find("game"); game != json.end() && game->is_object())
@@ -313,6 +342,12 @@ void SaveSettings(const EditorState &state)
     }
     json["templateDirectories"] = directories;
     json["recentScenes"] = recent;
+    std::vector<std::string> recent_projects;
+    for (const auto &project : state.settings.recentProjects)
+    {
+        recent_projects.push_back(project.string());
+    }
+    json["recentProjects"] = recent_projects;
     json["newTemplateDirectory"] = state.settings.newTemplateDirectory.string();
     json["autoReloadTemplates"] = state.autoReloadTemplates;
     json["game"] = {
@@ -355,6 +390,112 @@ std::filesystem::path GetDefaultNewTemplateDirectory(const EditorState &state)
         }
     }
     return std::filesystem::current_path() / "templates";
+}
+
+Bool OpenProject(EditorState &state, const std::filesystem::path &path)
+{
+    std::string error;
+    auto project = LoadProject(path, error);
+    if (!project)
+    {
+        Log(state, LogLevel::ERROR, "Failed to open project " + path.string() + ": " + error);
+        return false;
+    }
+    state.project = std::make_shared<Project>(std::move(*project));
+    ConfigureTemplateDirectories(state, state.engineTemplateDirectories);
+    ReloadTemplates(state);
+    AddRecentProject(state, state.project->path);
+    Log(state, LogLevel::INFO, "Opened project " + state.project->name + " (" + state.project->path.string() + ")");
+    for (const auto &[mount, folder] : state.project->mounts)
+    {
+        std::error_code error_code;
+        if (!std::filesystem::is_directory(folder, error_code))
+        {
+            Log(state, LogLevel::WARNING, "Project mount " + mount + ":// points to a missing folder: " + folder.string());
+        }
+    }
+    std::error_code error_code;
+    if (!state.project->startScene.empty() && std::filesystem::is_regular_file(state.project->startScene, error_code))
+    {
+        OpenScene(state, state.project->startScene);
+    }
+    return true;
+}
+
+void CloseProject(EditorState &state)
+{
+    if (!state.project)
+    {
+        return;
+    }
+    Log(state, LogLevel::INFO, "Closed project " + state.project->name);
+    state.project.reset();
+    ConfigureTemplateDirectories(state, state.engineTemplateDirectories);
+    ReloadTemplates(state);
+}
+
+void AddRecentProject(EditorState &state, const std::filesystem::path &path)
+{
+    auto &recent = state.settings.recentProjects;
+    recent.erase(std::remove(recent.begin(), recent.end(), path), recent.end());
+    recent.insert(recent.begin(), path);
+    if (recent.size() > MAX_RECENT_SCENES)
+    {
+        recent.resize(MAX_RECENT_SCENES);
+    }
+    SaveSettings(state);
+}
+
+const GameLaunchSettings &GetGameLaunchSettings(const EditorState &state)
+{
+    return state.project ? state.project->game : state.settings.game;
+}
+
+GameLaunchSettings &GetGameLaunchSettings(EditorState &state)
+{
+    return state.project ? state.project->game : state.settings.game;
+}
+
+Bool SaveOpenProject(EditorState &state)
+{
+    if (!state.project)
+    {
+        return false;
+    }
+    std::string error;
+    if (!SaveProject(*state.project, error))
+    {
+        Log(state, LogLevel::ERROR, "Failed to save the project: " + error);
+        return false;
+    }
+    return true;
+}
+
+std::filesystem::path ResolveScenePath(const EditorState &state, const std::string &text)
+{
+    const auto base = state.scenePath.empty() ? std::filesystem::current_path() : state.scenePath.parent_path();
+    return ResolveAssetPath(state.project.get(), base, text);
+}
+
+std::string ToComponentPath(const EditorState &state, const std::filesystem::path &file)
+{
+    if (state.project)
+    {
+        if (const auto asset = ToAssetPath(*state.project, file))
+        {
+            return *asset;
+        }
+    }
+    if (!state.scenePath.empty())
+    {
+        std::error_code error_code;
+        const auto relative = std::filesystem::relative(file, state.scenePath.parent_path(), error_code);
+        if (!error_code && !relative.empty())
+        {
+            return relative.generic_string();
+        }
+    }
+    return file.generic_string();
 }
 
 std::string GetSceneDisplayName(const EditorState &state)

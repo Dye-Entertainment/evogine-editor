@@ -1,0 +1,32 @@
+{
+   "name": "Player",
+   "properties": {
+      "speed": {
+         "type": "Float",
+         "default": "72"
+      },
+      "maxHealth": {
+         "type": "Int32",
+         "default": "5"
+      },
+      "health": {
+         "type": "Int32",
+         "default": "5"
+      },
+      "invulnerable": {
+         "type": "Float",
+         "default": "0"
+      },
+      "burstCooldown": {
+         "type": "Float",
+         "default": "0"
+      },
+      "burstRadius": {
+         "type": "Float",
+         "default": "40"
+      }
+   },
+   "includes": [
+      "platform/types.h"
+   ]
+}

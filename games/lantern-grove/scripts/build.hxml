@@ -1,0 +1,9 @@
+-cp src
+-cp ../../../evogine/src/backend/haxe/script/library
+-main Main
+--macro evogine.ecs.Components.generate("components", ["../resources/templates"])
+--macro include("game.systems")
+--macro keep("game.systems")
+-D js-es=6
+-dce full
+--js ../resources/scripts/game.js

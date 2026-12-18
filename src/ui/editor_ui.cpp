@@ -7,6 +7,7 @@
 #include "core/application.h"
 #include "platform/host_platform.h"
 #include "scene/editor_scene_utils.h"
+#include "state/diagnostics.h"
 #include "state/editor_state_utils.h"
 
 #include "compiled/warning_off.h"
@@ -42,8 +43,13 @@ void EditorUi::Draw(EditorState &state)
     DrawStatusBar(state);
     HandleShortcuts(state);
     PollGame(state);
+    PollTasks(state);
+    if (opener.IsRunning())
+    {
+        opener.Poll([](const std::string &) {});
+    }
     ui.gameRunning = game.IsRunning();
-    ui.gameConfigured = !state.settings.game.executable.empty();
+    ui.gameConfigured = !GetGameLaunchSettings(state).executable.empty();
     if constexpr (host::IsWeb())
     {
         PollLocalFolder(state);
@@ -53,14 +59,16 @@ void EditorUi::Draw(EditorState &state)
     DrawViewportPanel(state, ui);
     DrawInspectorPanel(state, ui);
     DrawTemplatePanel(state, ui);
+    DrawScriptsPanel(state);
     DrawLogPanel(state);
     DrawSettingsWindow(state);
+    DrawProjectWindow(state);
     DrawShortcutsWindow();
     if (ui.playRequest)
     {
         const PlayValues values = std::move(*ui.playRequest);
         ui.playRequest.reset();
-        StartGame(state, values);
+        RequestPlay(state, values);
     }
     if (ui.showDemo)
     {
@@ -103,6 +111,7 @@ void EditorUi::DrawDockSpace()
             const ImGuiID right = ImGui::DockBuilderSplitNode(center, ImGuiDir_Right, 0.30f, nullptr, &center);
             const ImGuiID bottom = ImGui::DockBuilderSplitNode(center, ImGuiDir_Down, 0.36f, nullptr, &center);
             ImGui::DockBuilderDockWindow("Hierarchy", left);
+            ImGui::DockBuilderDockWindow("Scripts", left);
             ImGui::DockBuilderDockWindow("Inspector", right);
             ImGui::DockBuilderDockWindow("Scene", center);
             ImGui::DockBuilderDockWindow("Component Templates", bottom);
@@ -141,6 +150,9 @@ void EditorUi::DrawMenuBar(EditorState &state)
             }
             ImGui::EndMenu();
         }
+        ImGui::Separator();
+        ImGui::Separator();
+        DrawProjectMenuItems(state);
         ImGui::Separator();
         if (ImGui::MenuItem("Save", "Ctrl+S"))
         {
@@ -231,6 +243,8 @@ void EditorUi::DrawMenuBar(EditorState &state)
         ImGui::MenuItem("Inspector", nullptr, &ui.showInspector);
         ImGui::MenuItem("Component Templates", nullptr, &ui.showTemplates);
         ImGui::MenuItem("Log", nullptr, &ui.showLog);
+        ImGui::MenuItem("Scripts", nullptr, &ui.showScripts);
+        ImGui::MenuItem("Project Settings", nullptr, &ui.showProject, state.project != nullptr);
         ImGui::Separator();
         ImGui::MenuItem("ImGui Demo", nullptr, &ui.showDemo);
         ImGui::EndMenu();
@@ -255,6 +269,16 @@ void EditorUi::DrawStatusBar(EditorState &state)
             ImGui::Text("%zu entities", state.scene.entities.size());
             ImGui::Separator();
             ImGui::Text("%zu templates", state.registry.GetTemplates().size());
+            if (state.project)
+            {
+                ImGui::Separator();
+                ImGui::TextUnformatted(state.project->name.c_str());
+            }
+            if (IsBuilding())
+            {
+                ImGui::Separator();
+                ImGui::TextColored(ImVec4(1.0f, 0.8f, 0.3f, 1.0f), "Building...");
+            }
             if (game.IsRunning())
             {
                 ImGui::Separator();
@@ -318,6 +342,15 @@ void EditorUi::DrawLogPanel(EditorState &state)
             ImGui::TextDisabled("%7.1fs", entry.timestamp);
             ImGui::SameLine();
             ImGui::TextColored(color, "%s", entry.message.c_str());
+            if (!entry.file.empty() && ImGui::IsItemHovered())
+            {
+                ImGui::SetMouseCursor(ImGuiMouseCursor_Hand);
+                ImGui::SetTooltip("%s:%d\nDouble-click to open", entry.file.string().c_str(), entry.line);
+                if (ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
+                {
+                    OpenInCodeEditor(state, entry.file, entry.line);
+                }
+            }
         }
         if (ui.logAutoScroll && state.log.size() != ui.lastSeenLogSize)
         {
@@ -517,6 +550,14 @@ void EditorUi::HandleShortcuts(EditorState &state)
     {
         ReloadTemplates(state);
     }
+    else if (ImGui::IsKeyPressed(ImGuiKey_F7, false) && state.project && !IsBuilding())
+    {
+        QueueTask(state, ToolTaskKind::COMPILE_SCRIPTS);
+    }
+    else if (ImGui::IsKeyPressed(ImGuiKey_F8, false) && state.project && !IsBuilding())
+    {
+        QueueTask(state, ToolTaskKind::BUILD_GAME);
+    }
     else if (ctrl && ImGui::IsKeyPressed(ImGuiKey_P, false) && GameProcess::IsSupported())
     {
         if (game.IsRunning())
@@ -649,11 +690,23 @@ void EditorUi::DrawFileBrowser(EditorState &state)
         host::UploadFiles(*chosen);
         break;
     case FileBrowserPurpose::CHOOSE_GAME_EXECUTABLE:
-        state.settings.game.executable = *chosen;
+        GetGameLaunchSettings(state).executable = *chosen;
+        SaveOpenProject(state);
         SaveSettings(state);
         break;
     case FileBrowserPurpose::DOWNLOAD_FILE:
         host::DownloadFile(*chosen);
+        break;
+    case FileBrowserPurpose::OPEN_PROJECT:
+        if (OpenProject(state, *chosen))
+        {
+            ui.viewport.requestFrameAll = true;
+            scriptsScannedAt = -1000.0;
+        }
+        break;
+    case FileBrowserPurpose::NEW_PROJECT_FOLDER:
+        ui.newProjectFolder = *chosen;
+        ui.requestNewProjectPopup = true;
         break;
     case FileBrowserPurpose::NONE:
         break;
@@ -743,8 +796,21 @@ void EditorUi::DrawGameMenu(EditorState &state)
         return;
     }
     const Bool supported = GameProcess::IsSupported();
-    const Bool configured = !state.settings.game.executable.empty();
-    if (ImGui::MenuItem("Play", "Ctrl+P", false, supported && configured && !game.IsRunning()))
+    const Bool configured = !GetGameLaunchSettings(state).executable.empty();
+    if (ImGui::MenuItem("Compile Scripts", "F7", false, state.project && !IsBuilding()))
+    {
+        QueueTask(state, ToolTaskKind::COMPILE_SCRIPTS);
+    }
+    if (ImGui::MenuItem("Build Game", "F8", false, state.project && !IsBuilding()))
+    {
+        QueueTask(state, ToolTaskKind::BUILD_GAME);
+    }
+    if (ImGui::MenuItem("Cancel Build", nullptr, false, IsBuilding()))
+    {
+        CancelTasks(state);
+    }
+    ImGui::Separator();
+    if (ImGui::MenuItem("Play", "Ctrl+P", false, supported && configured && !game.IsRunning() && !IsBuilding()))
     {
         ui.playRequest = GetPlayValues(state, std::nullopt);
     }
@@ -781,7 +847,7 @@ void EditorUi::DrawGameSettings(EditorState &state)
         ImGui::TextWrapped("Starting a game needs the desktop editor.");
         return;
     }
-    auto &game_settings = state.settings.game;
+    auto &game_settings = GetGameLaunchSettings(state);
     Bool changed = false;
     const auto path_input = [&](const Char *label, std::filesystem::path &path, const Char *hint)
     {
@@ -844,6 +910,7 @@ void EditorUi::DrawGameSettings(EditorState &state)
     if (changed)
     {
         SaveSettings(state);
+        SaveOpenProject(state);
     }
 }
 
@@ -854,18 +921,18 @@ void EditorUi::StartGame(EditorState &state, const PlayValues &values)
         Log(state, LogLevel::WARNING, "The game is already running");
         return;
     }
-    if (state.settings.game.executable.empty())
+    if (GetGameLaunchSettings(state).executable.empty())
     {
         ui.showSettings = true;
         Log(state, LogLevel::WARNING, "Choose the game's executable in Settings > Game first");
         return;
     }
-    if (state.settings.game.saveBeforePlay && state.isDirty && !state.scenePath.empty())
+    if (GetGameLaunchSettings(state).saveBeforePlay && state.isDirty && !state.scenePath.empty())
     {
         SaveScene(state, state.scenePath);
     }
     std::vector<std::string> warnings;
-    const GameLaunch launch = BuildGameLaunch(state.settings.game, values, warnings);
+    const GameLaunch launch = BuildGameLaunch(GetGameLaunchSettings(state), values, warnings);
     for (const auto &warning : warnings)
     {
         Log(state, LogLevel::WARNING, "Play: " + warning);
@@ -892,7 +959,13 @@ void EditorUi::StartGame(EditorState &state, const PlayValues &values)
 void EditorUi::PollGame(EditorState &state)
 {
     const Bool was_running = game.IsRunning();
-    game.Poll([&](const std::string &line) { Log(state, LogLevel::INFO, "[game] " + line); });
+    game.Poll(
+        [&](const std::string &line)
+        {
+            const Diagnostic diagnostic = ParseDiagnostic(line, {});
+            Log(state, diagnostic.level, "[game] " + diagnostic.message, diagnostic.file, diagnostic.line);
+        }
+    );
     if (was_running && !game.IsRunning())
     {
         const Int32 code = game.GetExitCode().value_or(0);

@@ -1,0 +1,20 @@
+{
+   "name": "Shrine",
+   "properties": {
+      "id": {
+         "type": "Char",
+         "array_count": 32
+      },
+      "cost": {
+         "type": "Int32",
+         "default": "3"
+      },
+      "lit": {
+         "type": "Bool",
+         "default": "false"
+      }
+   },
+   "includes": [
+      "platform/types.h"
+   ]
+}

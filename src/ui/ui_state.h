@@ -29,7 +29,9 @@ enum class FileBrowserPurpose : UInt8
     ADD_TEMPLATE_FOLDER,
     UPLOAD_FILES,
     CHOOSE_GAME_EXECUTABLE,
-    DOWNLOAD_FILE
+    DOWNLOAD_FILE,
+    OPEN_PROJECT,
+    NEW_PROJECT_FOLDER
 };
 
 struct ViewportState
@@ -84,6 +86,14 @@ struct UiState
     Bool showSettings{false};
     Bool showShortcuts{false};
     Bool showDemo{false};
+    Bool showProject{false};
+    Bool showScripts{true};
+    Bool showAssets{true};
+    std::string newScriptName;
+    std::string scriptsFilter;
+    Bool requestNewProjectPopup{false};
+    std::string newProjectName;
+    std::filesystem::path newProjectFolder;
     Bool showHiddenFields{false};
     std::string newSystemName;
     // Set to start the game (Play, Play From Here); handled by EditorUi

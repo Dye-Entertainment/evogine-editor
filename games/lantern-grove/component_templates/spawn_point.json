@@ -1,0 +1,12 @@
+{
+   "name": "SpawnPoint",
+   "properties": {
+      "id": {
+         "type": "Char",
+         "array_count": 32
+      }
+   },
+   "includes": [
+      "platform/types.h"
+   ]
+}

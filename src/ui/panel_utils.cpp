@@ -1,6 +1,8 @@
 #include "panel_utils.h"
 
 #include "compiled/warning_off.h"
+#include <imgui.h>
+#include <imgui_internal.h>
 #include <algorithm>
 #include <cctype>
 #include "compiled/warning_on.h"
@@ -53,5 +55,17 @@ Bool ContainsCaseInsensitive(const std::string &text, const std::string &filter)
         { return std::tolower(static_cast<unsigned char>(left)) == std::tolower(static_cast<unsigned char>(right)); }
     );
     return it != text.end();
+}
+void DockNextToIfNew(const Char *window_name, const Char *next_to)
+{
+    if (ImGui::FindWindowSettingsByID(ImHashStr(window_name)) != nullptr || ImGui::FindWindowByName(window_name) != nullptr)
+    {
+        return;
+    }
+    const ImGuiWindow *neighbour = ImGui::FindWindowByName(next_to);
+    if (neighbour && neighbour->DockId != 0)
+    {
+        ImGui::SetNextWindowDockID(neighbour->DockId, ImGuiCond_Always);
+    }
 }
 } // namespace editor
