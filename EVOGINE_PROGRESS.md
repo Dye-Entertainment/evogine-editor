@@ -34,6 +34,7 @@ Work lives on two local branches (nothing pushed):
 | `56d15729` | **Haxe field references kept only 16 bits of the entity id.** Vector and array fields (position, tint, colour…) of any recycled entity read `undefined` and dropped writes. They now keep the version. |
 | `a5c484aa` | Runtime-only template fields are marked `editorvisible: false`; new cameras get usable near/far planes. |
 | `d5284133` | Scenes whose camera has no CameraController render (they drew nothing). |
+| `d5517e53` | A Haxe system that throws is reported once with its phase, scene and stack, and the scene runs on (it used to escape `Scene.load` and repeat every frame). Project templates write source maps. |
 
 ## Bugs found by making the game
 

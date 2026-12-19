@@ -10,9 +10,11 @@
 #include "scene/editor_scene_utils.h"
 #include "state/diagnostics.h"
 #include "state/editor_state_utils.h"
+#include "state/source_map.h"
 
 #include "compiled/warning_off.h"
 #include <imgui.h>
+#include <regex>
 #include <imgui_internal.h>
 #include <misc/cpp/imgui_stdlib.h>
 #include "compiled/warning_on.h"
@@ -34,6 +36,29 @@ std::filesystem::path GetBrowseStart(const EditorState &state)
         return state.settings.recentScenes.front().parent_path();
     }
     return host::GetWorkDirectory();
+}
+
+// Script errors point into the generated JavaScript ("at added (game://scripts/game.js:2280:3)").
+// With a source map next to the script, the Log entry points at the Haxe line it came from.
+void MapScriptPosition(const EditorState &state, Diagnostic &diagnostic)
+{
+    if (!diagnostic.file.empty())
+    {
+        return;
+    }
+    static const std::regex POSITION(R"(([A-Za-z]+://[^\s:()]+\.js|/[^\s:()]+\.js):(\d+):(\d+))");
+    std::smatch match;
+    if (!std::regex_search(diagnostic.message, match, POSITION))
+    {
+        return;
+    }
+    const auto script = ResolveScenePath(state, match[1].str());
+    if (const auto location = MapScriptLocation(script, std::stoi(match[2].str()), std::stoi(match[3].str())))
+    {
+        diagnostic.file = location->file;
+        diagnostic.line = location->line;
+        diagnostic.message += "  -> " + location->file.filename().string() + ":" + std::to_string(location->line);
+    }
 }
 } // namespace
 
@@ -974,7 +999,8 @@ void EditorUi::PollGame(EditorState &state)
     game.Poll(
         [&](const std::string &line)
         {
-            const Diagnostic diagnostic = ParseDiagnostic(line, {});
+            Diagnostic diagnostic = ParseDiagnostic(line, {});
+            MapScriptPosition(state, diagnostic);
             Log(state, diagnostic.level, "[game] " + diagnostic.message, diagnostic.file, diagnostic.line);
         }
     );

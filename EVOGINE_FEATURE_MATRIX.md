@@ -51,6 +51,8 @@ says what is missing.
 | Vector fields on recycled entities | **Fixed** |
 | Compile from the editor (F7), errors in the Log with jump to line | **New** |
 | Create a system from the Scripts panel | **New** |
+| Script errors: once per system with its phase and stack; the scene keeps running | **New** (engine) |
+| Script error lines mapped to the Haxe file and line through the source map, double-click opens | **New** |
 | Debugger / breakpoints | Missing |
 
 ## Workflow
