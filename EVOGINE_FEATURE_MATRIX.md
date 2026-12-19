@@ -62,7 +62,7 @@ says what is missing.
 | Projects (`*.evoproject.json`), Project Settings | **New** |
 | Build game (F8), Play (Ctrl+P) builds and runs the current scene | **New** / Existing |
 | Game output in the Log | Existing |
-| Pause / step a running game | Missing |
+| Pause / resume a running game (Ctrl+Shift+P, freezes the process) | **New** (Linux and macOS); frame step missing |
 | Stop | Existing: the game quits on SIGTERM in about a second, and is killed if not after 2 s |
 | Export / packaging | Missing (games build with CMake) |
 

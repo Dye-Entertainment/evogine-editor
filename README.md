@@ -157,7 +157,8 @@ Arguments and values may use these placeholders:
 
 An argument or line whose placeholder has no value is left out, so plain Play starts the game
 on the map without a position. The scene is saved before playing unless that option is turned
-off. Stop asks the game to quit (engine games close on it, in about a second) and ends it if it is
+off. **Game > Pause** (Ctrl+Shift+P) freezes the running game where it is and **Resume** lets it go on.
+Stop asks the game to quit (engine games close on it, in about a second) and ends it if it is
 still running two seconds later.
 
 ### Importing files

@@ -311,7 +311,14 @@ void EditorUi::DrawStatusBar(EditorState &state)
             if (game.IsRunning())
             {
                 ImGui::Separator();
-                ImGui::TextColored(ImVec4(0.45f, 0.85f, 0.45f, 1.0f), "Game running");
+                if (game.IsPaused())
+                {
+                    ImGui::TextColored(ImVec4(1.0f, 0.75f, 0.3f, 1.0f), "Game paused");
+                }
+                else
+                {
+                    ImGui::TextColored(ImVec4(0.45f, 0.85f, 0.45f, 1.0f), "Game running");
+                }
             }
             if (!state.registry.GetLoadErrors().empty())
             {
@@ -506,6 +513,7 @@ void EditorUi::DrawShortcutsWindow()
         {"F2", "Rename selected entity"},
         {"F5", "Reload component templates"},
         {"Ctrl+P", "Play / stop the game"},
+        {"Ctrl+Shift+P", "Pause / resume the running game"},
         {"Scene: right click", "Play from here"},
         {"Scene: F / Home", "Frame selected / all"},
         {"Scene: Ctrl+drag", "Snap to grid while moving"},
@@ -587,6 +595,11 @@ void EditorUi::HandleShortcuts(EditorState &state)
     else if (ImGui::IsKeyPressed(ImGuiKey_F8, false) && state.project && !IsBuilding())
     {
         QueueTask(state, ToolTaskKind::BUILD_GAME);
+    }
+    else if (ctrl && ImGui::GetIO().KeyShift && ImGui::IsKeyPressed(ImGuiKey_P, false) && game.IsRunning())
+    {
+        game.SetPaused(!game.IsPaused());
+        Log(state, LogLevel::INFO, game.IsPaused() ? "Paused the game" : "Resumed the game");
     }
     else if (ctrl && ImGui::IsKeyPressed(ImGuiKey_P, false) && GameProcess::IsSupported())
     {
@@ -850,6 +863,11 @@ void EditorUi::DrawGameMenu(EditorState &state)
     if (ImGui::MenuItem("Play", "Ctrl+P", false, supported && configured && !game.IsRunning() && !IsBuilding()))
     {
         ui.playRequest = GetPlayValues(state, std::nullopt);
+    }
+    if (ImGui::MenuItem(game.IsPaused() ? "Resume" : "Pause", "Ctrl+Shift+P", false, game.IsRunning()))
+    {
+        game.SetPaused(!game.IsPaused());
+        Log(state, LogLevel::INFO, game.IsPaused() ? "Paused the game" : "Resumed the game");
     }
     if (ImGui::MenuItem("Stop", "Ctrl+P", false, game.IsRunning()))
     {

@@ -31,7 +31,13 @@ Bool GameProcess::Start(
 
 void GameProcess::Poll(const std::function<void(const std::string &)> &) {}
 void GameProcess::Stop() {}
+void GameProcess::SetPaused(const Bool) {}
 void GameProcess::ReadOutput(const std::function<void(const std::string &)> &, const Bool) {}
+
+Bool GameProcess::IsPaused() const
+{
+    return false;
+}
 
 Bool GameProcess::IsRunning() const
 {
@@ -263,6 +269,7 @@ void GameProcess::Poll(const std::function<void(const std::string &)> &on_line)
         ReadOutput(on_line, true);
         exitCode = WIFEXITED(status) ? WEXITSTATUS(status) : 128 + (WIFSIGNALED(status) ? WTERMSIG(status) : 0);
         processId = -1;
+        paused = false;
         stopRequestedAt = -1.0;
         if (outputFd >= 0)
         {
@@ -279,10 +286,26 @@ void GameProcess::Poll(const std::function<void(const std::string &)> &on_line)
     }
 }
 
+void GameProcess::SetPaused(const Bool pause)
+{
+    if (processId > 0 && pause != paused)
+    {
+        kill(-processId, pause ? SIGSTOP : SIGCONT);
+        paused = pause;
+    }
+}
+
+Bool GameProcess::IsPaused() const
+{
+    return paused;
+}
+
 void GameProcess::Stop()
 {
     if (processId > 0)
     {
+        // A stopped process cannot act on SIGTERM
+        SetPaused(false);
         kill(-processId, SIGTERM);
         if (stopRequestedAt < 0.0)
         {

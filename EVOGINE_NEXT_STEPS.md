@@ -22,5 +22,5 @@
 ## Next development tasks
 
 * Box select in the Scene view; editing a field on every selected entity at once.
-* Pause and frame-step for a running game.
+* Frame-step for a paused game (needs a command channel to the game; pause freezes the process).
 * Asset import settings (pixels per unit, filtering) and converting formats on import.
