@@ -58,6 +58,12 @@ Differences in the browser:
   are lost on reload, so create new templates in a project folder under `/projects`.
 * Command line options can be passed as URL parameters, e.g. `?-scene=/projects/level.scene.json`.
 
+## Making a game
+
+`games/lantern-grove` is a complete small game made with the editor: Haxe gameplay on EvoGine,
+scenes and prefabs built in the editor. Its README covers building, playing and the editor
+workflow (projects, Assets, Scripts, F7/F8, Play, hot reload).
+
 ## Examples
 
 `examples/sprites/sprites.scene.json` is a small 2D scene of pixel-art sprites: ground tiles grouped
