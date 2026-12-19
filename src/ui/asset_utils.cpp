@@ -3,6 +3,8 @@
 #include "project/project.h"
 #include "resource/sprite_atlas_utils.h"
 #include "scene/editor_scene_utils.h"
+#include "scene/prefab_utils.h"
+#include "scene/scene_serializer.h"
 #include "scene/transform_utils.h"
 #include "state/editor_state_utils.h"
 #include "templates/component_template_utils.h"
@@ -157,6 +159,89 @@ EntityId CreateSpriteEntity(EditorState &state, const AssetDrag &drag, const Flo
             ComponentInstance *animator = AddComponent(entity, *animator_template);
             WriteTextField(*animator, *animator_template, "animation", animation);
         }
+    }
+    state.selection = id;
+    MarkDirty(state);
+    return id;
+}
+std::optional<std::filesystem::path> SaveAsPrefab(EditorState &state, const EntityId id)
+{
+    const auto *entity = FindEntity(state.scene, id);
+    if (!entity)
+    {
+        return std::nullopt;
+    }
+    std::filesystem::path folder;
+    if (state.project && !state.project->prefabsFolder.empty())
+    {
+        folder = state.project->prefabsFolder;
+    }
+    else if (!state.scenePath.empty())
+    {
+        folder = state.scenePath.parent_path();
+    }
+    else
+    {
+        Log(state, LogLevel::WARNING, "Save the scene (or open a project) before saving prefabs");
+        return std::nullopt;
+    }
+    std::string name;
+    for (const Char c : entity->name)
+    {
+        name += std::isalnum(static_cast<unsigned char>(c)) || c == '_' || c == '-' ? c : '_';
+    }
+    if (name.empty())
+    {
+        name = "Prefab";
+    }
+    std::error_code error_code;
+    std::filesystem::create_directories(folder, error_code);
+    const auto path = folder / (name + PREFAB_EXTENSION);
+    const Bool existed = std::filesystem::exists(path);
+    EditorScene prefab = ExtractSubtree(state.scene, id);
+    if (auto *root = FindEntity(prefab, prefab.roots.empty() ? NO_ENTITY : prefab.roots[0]))
+    {
+        if (auto transform = ReadLocalTransform(*root, state.registry))
+        {
+            WriteLocalPosition(*root, state.registry, Vector3{0.0f, 0.0f, transform->position.z});
+        }
+    }
+    std::string error;
+    if (!SaveSceneFile(prefab, state.registry, path, error))
+    {
+        Log(state, LogLevel::ERROR, "Save prefab: " + error);
+        return std::nullopt;
+    }
+    Log(state, LogLevel::INFO, std::string(existed ? "Updated prefab " : "Saved prefab ") + MakeAssetReference(state, path), path, 1);
+    return path;
+}
+
+EntityId PlacePrefab(EditorState &state, const std::string &reference, const Float x, const Float y)
+{
+    std::vector<std::string> warnings;
+    std::string error;
+    const auto prefab = LoadSceneFile(ResolveTexturePath(state, reference), state.registry, warnings, error);
+    if (!prefab)
+    {
+        Log(state, LogLevel::ERROR, "Prefab " + reference + ": " + error);
+        return NO_ENTITY;
+    }
+    for (const auto &warning : warnings)
+    {
+        Log(state, LogLevel::WARNING, "Prefab " + reference + ": " + warning);
+    }
+    if (prefab->roots.empty())
+    {
+        Log(state, LogLevel::WARNING, "Prefab " + reference + " has no entities");
+        return NO_ENTITY;
+    }
+    RecordUndo(state, "Place prefab " + reference);
+    const EntityId id = InsertScene(state.scene, *prefab, NO_ENTITY);
+    EditorEntity &entity = *FindEntity(state.scene, id);
+    entity.name = MakeUniqueName(state.scene, entity.name, NO_ENTITY);
+    if (auto transform = ReadLocalTransform(entity, state.registry))
+    {
+        WriteLocalPosition(entity, state.registry, Vector3{x, y, transform->position.z});
     }
     state.selection = id;
     MarkDirty(state);

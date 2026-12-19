@@ -2,6 +2,7 @@
 #include "editor_ui.h"
 #include "panel_utils.h"
 #include "platform/host_platform.h"
+#include "scene/prefab_utils.h"
 #include "state/editor_state_utils.h"
 
 #include "compiled/warning_off.h"
@@ -24,6 +25,7 @@ enum class AssetKind : UInt8
     ATLAS,
     TILED_MAP,
     SCENE,
+    PREFAB,
     SOUND,
     SCRIPT,
     JSON
@@ -42,6 +44,10 @@ AssetKind GetAssetKind(const EditorState &state, const std::filesystem::path &fi
     if (EndsWith(name, ".scene.json"))
     {
         return AssetKind::SCENE;
+    }
+    if (EndsWith(name, PREFAB_EXTENSION))
+    {
+        return AssetKind::PREFAB;
     }
     if (extension == ".png" || extension == ".jpg" || extension == ".jpeg" || extension == ".bmp" || extension == ".tga")
     {
@@ -78,6 +84,8 @@ const Char *GetAssetTag(const AssetKind kind)
         return "map";
     case AssetKind::SCENE:
         return "scn";
+    case AssetKind::PREFAB:
+        return "pfb";
     case AssetKind::SOUND:
         return "snd";
     case AssetKind::SCRIPT:
@@ -101,6 +109,8 @@ ImVec4 GetAssetColor(const AssetKind kind)
         return ImVec4(0.9f, 0.8f, 0.5f, 1.0f);
     case AssetKind::SCENE:
         return ImVec4(1.0f, 0.7f, 0.4f, 1.0f);
+    case AssetKind::PREFAB:
+        return ImVec4(0.45f, 0.85f, 0.95f, 1.0f);
     case AssetKind::SOUND:
         return ImVec4(0.85f, 0.6f, 0.95f, 1.0f);
     case AssetKind::SCRIPT:
@@ -236,6 +246,7 @@ void EditorUi::ActivateAsset(EditorState &state, const std::filesystem::path &fi
     switch (GetAssetKind(state, file))
     {
     case AssetKind::SCENE:
+    case AssetKind::PREFAB:
         ui.pendingOpenPath = file;
         RunOrConfirm(state, PendingAction::OPEN_SCENE);
         break;
@@ -290,6 +301,10 @@ void EditorUi::DrawAssetFile(EditorState &state, const std::filesystem::path &fi
         {
             ImGui::TextDisabled("Double-click to open");
         }
+        else if (kind == AssetKind::PREFAB)
+        {
+            ImGui::TextDisabled("Drag onto the Scene view to place a copy; double-click to edit it");
+        }
         else if (kind == AssetKind::SCRIPT || kind == AssetKind::JSON)
         {
             ImGui::TextDisabled("Double-click to open in the code editor");
@@ -304,7 +319,7 @@ void EditorUi::DrawAssetFile(EditorState &state, const std::filesystem::path &fi
         {
             ImGui::SetClipboardText(reference.c_str());
         }
-        if (ImGui::MenuItem("Open", nullptr, false, kind == AssetKind::SCENE || kind == AssetKind::SCRIPT || kind == AssetKind::JSON || kind == AssetKind::ATLAS))
+        if (ImGui::MenuItem("Open", nullptr, false, kind == AssetKind::SCENE || kind == AssetKind::PREFAB || kind == AssetKind::SCRIPT || kind == AssetKind::JSON || kind == AssetKind::ATLAS))
         {
             if (kind == AssetKind::ATLAS)
             {

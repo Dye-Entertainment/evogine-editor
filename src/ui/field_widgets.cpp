@@ -34,6 +34,7 @@ const std::vector<EnumHint> &GetEnumHints()
     static const std::vector<EnumHint> hints = {
         {"Sprite", "drawMode", {"Simple", "Sliced", "Tiled"}},
         {"Rigidbody", "bodyType", {"Static", "Dynamic", "Kinematic"}},
+        {"Rigidbody2D", "type", {"Static", "Dynamic", "Kinematic"}},
         {"HingeJoint", "motorMode", {"Off", "Velocity", "Position"}},
         {"SliderJoint", "motorMode", {"Off", "Velocity", "Position"}},
         {"PostProcessing", "tonemapper", {"None", "AgX", "ACES"}},

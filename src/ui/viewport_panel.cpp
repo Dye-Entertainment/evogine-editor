@@ -9,6 +9,7 @@
 #include "project/project.h"
 #include "resource/sprite_atlas_utils.h"
 #include "scene/editor_scene_utils.h"
+#include "scene/prefab_utils.h"
 #include "scene/transform_utils.h"
 #include "state/editor_state_utils.h"
 #include "templates/component_template_utils.h"
@@ -1021,11 +1022,19 @@ void DrawViewportPanel(EditorState &state, UiState &ui)
         {
             AssetDrag drag;
             std::memcpy(&drag, payload->Data, std::min(sizeof(drag), static_cast<size_t>(payload->DataSize)));
+            const ImVec2 point = view.ToWorld(io.MousePos);
+            const Float step = viewport.snap > 0.0f ? viewport.snap : 1.0f;
+            const Float x = std::round(point.x / step) * step;
+            const Float y = std::round(point.y / step) * step;
+            const std::string reference = drag.reference;
             if (drag.sprite[0] != 0 || drag.animation[0] != 0)
             {
-                const ImVec2 point = view.ToWorld(io.MousePos);
-                const Float step = viewport.snap > 0.0f ? viewport.snap : 1.0f;
-                CreateSpriteEntity(state, drag, std::round(point.x / step) * step, std::round(point.y / step) * step);
+                CreateSpriteEntity(state, drag, x, y);
+            }
+            else if (reference.size() > std::strlen(PREFAB_EXTENSION) &&
+                     reference.compare(reference.size() - std::strlen(PREFAB_EXTENSION), std::strlen(PREFAB_EXTENSION), PREFAB_EXTENSION) == 0)
+            {
+                PlacePrefab(state, reference, x, y);
             }
         }
         ImGui::EndDragDropTarget();

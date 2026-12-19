@@ -51,4 +51,11 @@ Bool DrawAtlasSprite(const EditorState &state, const PreviewSpriteAtlas &atlas, 
 // atlas sprite (and a SpriteAnimator playing it when an animation was dragged); NO_ENTITY when the
 // templates are missing
 EntityId CreateSpriteEntity(EditorState &state, const AssetDrag &drag, const Float x, const Float y);
+
+// Saves the entity and its children as <prefabs folder>/<name>.prefab.json (the project's
+// prefabs folder, else the scene's folder); the file, or nullopt after logging why not
+std::optional<std::filesystem::path> SaveAsPrefab(EditorState &state, const EntityId id);
+// A copy of the prefab's entities as a new root of the scene, its root moved to (x, y); selects
+// it. NO_ENTITY after logging why not
+EntityId PlacePrefab(EditorState &state, const std::string &reference, const Float x, const Float y);
 } // namespace editor

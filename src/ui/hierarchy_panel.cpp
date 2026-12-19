@@ -1,4 +1,5 @@
 #include "hierarchy_panel.h"
+#include "asset_utils.h"
 #include "panel_utils.h"
 #include "ui_state.h"
 #include "scene/editor_scene_utils.h"
@@ -49,6 +50,14 @@ void DrawEntityContextMenu(EditorState &state, UiState &ui, const EditorEntity &
     if (ImGui::MenuItem("Rename", "F2"))
     {
         BeginRename(state, ui, entity.id);
+    }
+    if (ImGui::MenuItem("Save as Prefab"))
+    {
+        SaveAsPrefab(state, entity.id);
+    }
+    if (ImGui::IsItemHovered())
+    {
+        ImGui::SetTooltip("Writes this entity and its children to a .prefab.json in the prefabs folder.\nDrag it from the Assets panel into scenes, or spawn it from scripts (Prefab.spawn).");
     }
     ImGui::Separator();
     const auto &siblings = GetSiblingList(state.scene, entity.parent);
