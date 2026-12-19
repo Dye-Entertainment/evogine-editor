@@ -46,7 +46,7 @@ two shrines, moves to the ruins), HudSystem (hearts, embers, shrines, hints, toa
 
 ## Playing it
 
-See `games/lantern-grove/README.md`.
+See `evogine/project_templates/2d-game/README.md` (the game moved there from `games/lantern-grove`).
 
 ### Tutorial sign (built in the editor only)
 - Entity > New "Tutorial" in the grove, Add Component > Label; set the position, align 1, a pale blue colour, the text and unlit in the Inspector. Ctrl+D made the second line ("TutorialOffer") and Ctrl+S saved.

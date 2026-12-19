@@ -79,29 +79,28 @@ GENERATE_ECS_HEADER()
 if (EMSCRIPTEN)
     # Produces index.html/.js/.wasm/.data, ready to be served as a static site (GitHub Pages)
     set(EDITOR_WEB_SHELL "${CMAKE_CURRENT_LIST_DIR}/web/shell.html")
-    file(GLOB_RECURSE EDITOR_WEB_EXAMPLE_FILES CONFIGURE_DEPENDS "${CMAKE_CURRENT_LIST_DIR}/examples/*")
-    # The sample game's sources, without its build output and generated files (opened with ?-project=...)
-    set(EDITOR_WEB_GAME "${CMAKE_CURRENT_LIST_DIR}/games/lantern-grove")
-    set(EDITOR_WEB_GAME_PARTS lantern-grove.evoproject.json component_templates resources/prefabs resources/scenes
+    # The 2D game template's sources, without its build output and generated files (opened with ?-project=...)
+    set(EDITOR_WEB_GAME "${EVOGINE_DIR}/project_templates/2d-game")
+    set(EDITOR_WEB_GAME_PARTS 2d-game.evoproject.json component_templates resources/prefabs resources/scenes
             resources/sounds resources/sprites scripts/src)
+    set(EDITOR_WEB_GAME_FILES)
     set(EDITOR_WEB_GAME_OPTIONS)
     foreach (part IN LISTS EDITOR_WEB_GAME_PARTS)
-        list(APPEND EDITOR_WEB_GAME_OPTIONS "SHELL:--preload-file \"${EDITOR_WEB_GAME}/${part}@/games/lantern-grove/${part}\"")
+        list(APPEND EDITOR_WEB_GAME_OPTIONS "SHELL:--preload-file \"${EDITOR_WEB_GAME}/${part}@/templates/2d-game/${part}\"")
         if (IS_DIRECTORY "${EDITOR_WEB_GAME}/${part}")
             file(GLOB_RECURSE part_files CONFIGURE_DEPENDS "${EDITOR_WEB_GAME}/${part}/*")
-            list(APPEND EDITOR_WEB_EXAMPLE_FILES ${part_files})
+            list(APPEND EDITOR_WEB_GAME_FILES ${part_files})
         else ()
-            list(APPEND EDITOR_WEB_EXAMPLE_FILES "${EDITOR_WEB_GAME}/${part}")
+            list(APPEND EDITOR_WEB_GAME_FILES "${EDITOR_WEB_GAME}/${part}")
         endif ()
     endforeach ()
     set_target_properties(evogine-editor PROPERTIES OUTPUT_NAME "index" SUFFIX ".html"
-            LINK_DEPENDS "${EDITOR_WEB_SHELL};${CMAKE_CURRENT_LIST_DIR}/web/local_folder.js;${EDITOR_WEB_EXAMPLE_FILES}")
+            LINK_DEPENDS "${EDITOR_WEB_SHELL};${CMAKE_CURRENT_LIST_DIR}/web/local_folder.js;${EDITOR_WEB_GAME_FILES}")
     # Resource mounts resolve relative to the working directory ("engine", "game")
     target_link_options(evogine-editor PRIVATE
             "SHELL:--shell-file \"${EDITOR_WEB_SHELL}\""
             "SHELL:--pre-js \"${CMAKE_CURRENT_LIST_DIR}/web/local_folder.js\""
             "SHELL:--preload-file \"${EVOGINE_DIR}/resources@/engine\""
-            "SHELL:--preload-file \"${CMAKE_CURRENT_LIST_DIR}/examples@/examples\""
             ${EDITOR_WEB_GAME_OPTIONS}
             "-lidbfs.js"
             "-sFORCE_FILESYSTEM=1"
