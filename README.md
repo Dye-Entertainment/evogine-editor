@@ -73,6 +73,13 @@ a Sprite Slicer atlas (`examples/sprites/atlases/hero.json`). Open it with **Fil
 `/examples` (`?-scene=/examples/sprites/sprites.scene.json`); changes saved there are not kept, so
 use *Save As* into `/projects`.
 
+The web build also includes the sample game, Lantern Grove (`games/lantern-grove`, its sources only),
+under `/games/lantern-grove`: open it with
+`?-project=/games/lantern-grove/lantern-grove.evoproject.json` (its start scene, the title screen)
+and add `&-scene=/games/lantern-grove/resources/scenes/grove.scene.json` for another scene. Its scenes,
+prefabs and assets can be browsed and edited, but changes there are not kept either, and compiling
+scripts and Play need the desktop editor.
+
 Its `TexturedSprite` component (one image per sprite) lives in `examples/sprites/templates`. When a scene is opened, a `templates`
 folder next to it is added as a project template folder automatically.
 
