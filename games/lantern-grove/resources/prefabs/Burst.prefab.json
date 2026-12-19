@@ -1,0 +1,81 @@
+{
+  "entities": [
+    {
+      "components": {
+        "Sprite": {
+          "atlas": "game://sprites/grove.json",
+          "drawMode": 0,
+          "flipX": false,
+          "flipY": false,
+          "loadedAtlasHash": 0,
+          "loadedNormalMapHash": 0,
+          "normalMap": "",
+          "pixelsPerUnit": 1.0,
+          "size": [
+            0.0,
+            0.0
+          ],
+          "sprite": "burst_0",
+          "spriteIndex": -1,
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "unlit": false
+        },
+        "SpriteAnimator": {
+          "animation": "Burst",
+          "animationIndex": -1,
+          "finished": false,
+          "playing": true,
+          "resolvedAnimationHash": 0,
+          "speed": 1.0,
+          "time": 0.0
+        },
+        "Transform": {
+          "hierarchyDepth": 0,
+          "isDirty": false,
+          "localPosition": [
+            0.0,
+            0.0,
+            -0.5
+          ],
+          "localRotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "localScale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "worldPosition": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "worldRotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "worldScale": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "id": 1,
+      "name": "Burst",
+      "parent": 0
+    }
+  ],
+  "format": "evogine-scene",
+  "version": 1
+}

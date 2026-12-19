@@ -97,8 +97,7 @@ class WispSystem extends System {
 		Body2D.setLinearVelocity(entity, dx / length * KNOCKBACK, dy / length * KNOCKBACK);
 		Sfx.play(Sfx.WISP, 0.7, 0.9 + Math.random() * 0.2);
 		if (wisp.health <= 0) {
-			var ember = Actors.sprite("Ember", "ember_0", "Ember", position.x, position.y, -0.2);
-			Ember.add(ember).value = 1;
+			Actors.spawn("Ember", position.x, position.y);
 			entity.destroy();
 		}
 	}

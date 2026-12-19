@@ -142,7 +142,7 @@ class PlayerSystem extends System {
 	function burst(stats:Player):Void {
 		stats.burstCooldown = BURST_COOLDOWN;
 		var position = Transform.on(player).worldPosition;
-		Actors.sprite("Burst", "burst_0", "Burst", position.x, position.y, -0.5);
+		Actors.spawn("Burst", position.x, position.y);
 		Sfx.play(Sfx.BURST, 0.8);
 		var wisps = scene.get(WispSystem);
 		for (entity in World2D.overlapCircle(position.x, position.y, stats.burstRadius)) {

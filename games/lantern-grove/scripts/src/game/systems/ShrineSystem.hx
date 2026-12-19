@@ -87,7 +87,7 @@ class ShrineSystem extends System {
 		if (celebrate) {
 			Sfx.play(Sfx.SHRINE, 0.9);
 			var position = Transform.on(shrine.entity).worldPosition;
-			Actors.sprite("Burst", "burst_0", "Burst", position.x, position.y + 4, -0.5);
+			Actors.spawn("Burst", position.x, position.y + 4);
 		}
 	}
 

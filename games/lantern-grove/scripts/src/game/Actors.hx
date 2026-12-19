@@ -6,6 +6,7 @@ import components.Sprite;
 import components.SpriteAnimator;
 import components.Transform;
 import evogine.ecs.Entity;
+import evogine.ecs.Prefab;
 
 class Actors {
 	public static inline var ATLAS = "game://sprites/grove.json";
@@ -42,6 +43,17 @@ class Actors {
 		sprite.sprite = spriteName;
 		if (animation != "") {
 			SpriteAnimator.add(entity).animation = animation;
+		}
+		return entity;
+	}
+
+	/** A copy of a prefab saved in the editor (game://prefabs/<name>.prefab.json), its root moved to x, y **/
+	public static function spawn(prefab:String, x:Float, y:Float):Entity {
+		var entity = Prefab.spawn('game://prefabs/$prefab.prefab.json');
+		var transform = Transform.of(entity);
+		if (transform != null) {
+			transform.localPosition.x = x;
+			transform.localPosition.y = y;
 		}
 		return entity;
 	}

@@ -33,12 +33,7 @@ class LabelSystem extends System {
 			if (current != null && current.key == key) {
 				continue;
 			}
-			if (current != null) {
-				for (glyph in current.glyphs) {
-					glyph.destroy();
-				}
-			}
-			rendered.set(entity, {key: key, glyphs: build(label)});
+			rendered.set(entity, {key: key, glyphs: build(label, current == null ? [] : current.glyphs)});
 		}
 		for (entity in [for (key in rendered.keys()) key]) {
 			if (!seen.exists(entity)) {
@@ -56,7 +51,8 @@ class LabelSystem extends System {
 		return text.length == 0 ? 0 : (text.length * (GLYPH_WIDTH + spacing) - spacing) * scale;
 	}
 
-	function build(label:Label):Array<Entity> {
+	/** Lays the text out on the label's glyph entities, reusing the old ones and destroying the rest **/
+	function build(label:Label, old:Array<Entity>):Array<Entity> {
 		var text = label.text;
 		var scale = label.scale <= 0 ? 1.0 : label.scale;
 		var width = measure(text, scale, label.spacing);
@@ -71,13 +67,16 @@ class LabelSystem extends System {
 				character = character.toUpperCase();
 			}
 			var name = NAMES.exists(character) ? NAMES.get(character) : character;
-			var glyph = Entity.create();
-			Name.add(glyph).name = "Glyph";
-			var transform = Transform.add(glyph);
+			var reused = glyphs.length < old.length && old[glyphs.length].valid;
+			var glyph = reused ? old[glyphs.length] : Entity.create();
+			var transform = reused ? Transform.on(glyph) : Transform.add(glyph);
+			if (!reused) {
+				Name.add(glyph).name = "Glyph";
+			}
 			transform.localPosition.x = start + (i * (GLYPH_WIDTH + label.spacing) + GLYPH_WIDTH / 2) * scale;
 			transform.localPosition.y = 0;
 			transform.localPosition.z = -0.01;
-			var sprite = Sprite.add(glyph);
+			var sprite = reused ? Sprite.on(glyph) : Sprite.add(glyph);
 			sprite.atlas = Actors.FONT;
 			sprite.sprite = "glyph_" + name;
 			sprite.pixelsPerUnit = 1.0 / scale;
@@ -86,8 +85,13 @@ class LabelSystem extends System {
 			sprite.tint.z = label.color.z;
 			sprite.tint.w = label.color.w;
 			sprite.unlit = label.unlit;
-			glyph.parent = label.entity;
+			if (!reused) {
+				glyph.parent = label.entity;
+			}
 			glyphs.push(glyph);
+		}
+		for (i in glyphs.length...old.length) {
+			old[i].destroy();
 		}
 		return glyphs;
 	}
