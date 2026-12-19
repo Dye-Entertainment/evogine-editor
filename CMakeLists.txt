@@ -90,7 +90,7 @@ if (EMSCRIPTEN)
             "SHELL:--preload-file \"${CMAKE_CURRENT_LIST_DIR}/examples@/examples\""
             "-lidbfs.js"
             "-sFORCE_FILESYSTEM=1"
-            "-sEXPORTED_RUNTIME_METHODS=FS"
+            "-sEXPORTED_RUNTIME_METHODS=FS,IDBFS"
             "-sSTACK_SIZE=1048576"
     )
 endif ()
