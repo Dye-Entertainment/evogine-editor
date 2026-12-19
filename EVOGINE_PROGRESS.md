@@ -60,3 +60,15 @@ Every one of these was found by playing or building Lantern Grove, and fixed at 
   **All tests passed (792 test cases)**.
 * Playthrough under Xvfb with scripted input: title → New Game → grove (2 shrines) → gate →
   ruins → heart shrine → ending → title; Continue restores the save; finishing clears it.
+
+## Final build and test results (2026-12-19)
+
+| Check | Result |
+| --- | --- |
+| Editor `make build-linux` | Builds, 0 errors (the warnings come from evogine/SDL headers and were already there) |
+| Game `cmake --build build-linux` (Haxe compile + link) | Builds |
+| `haxe build.hxml` (with source maps) | Builds |
+| evogine unit tests (`make run-test TEST=unit-tests PLATFORM=linux`) | All tests passed (445129 assertions in 792 test cases) |
+| Playthrough title > grove > ruins > end > title, Continue, death/respawn, hot reload | Works (screenshots under Xvfb) |
+| Script error in a system | Logged once with its stack, mapped to TitleSystem.hx:34 in the editor Log; the scene keeps running |
+| Pause / Resume / Stop from the Game menu | Paused frames identical over 2 s, running frames differ; Stop ends a paused game |
