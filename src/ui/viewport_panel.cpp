@@ -1,4 +1,5 @@
 #include "viewport_panel.h"
+#include "asset_utils.h"
 #include "sprite_atlas_cache.h"
 #include "texture_cache.h"
 #include "tiled_map_cache.h"
@@ -107,24 +108,6 @@ struct DrawnEntity
     std::vector<MapObjectOverlay> mapObjects;
 };
 
-TextureCache &GetTextureCache()
-{
-    static TextureCache cache;
-    return cache;
-}
-
-SpriteAtlasCache &GetSpriteAtlasCache()
-{
-    static SpriteAtlasCache cache;
-    return cache;
-}
-
-TiledMapCache &GetTiledMapCache()
-{
-    static TiledMapCache cache;
-    return cache;
-}
-
 // Tile quads draw below every sprite, in layer order
 constexpr Int32 TILE_LAYER_BASE = std::numeric_limits<Int32>::min();
 constexpr UInt32 TILED_GID_MASK = 0x1FFFFFFFu;
@@ -139,26 +122,6 @@ template <typename T> std::optional<T> ReadFieldValue(const ComponentInstance &c
     T value{};
     std::memcpy(&value, component.data.data() + field->offset, sizeof(T));
     return value;
-}
-
-std::optional<std::string> ReadTextField(const ComponentInstance &component, const ComponentTemplate &component_template, const Char *name)
-{
-    const auto *field = FindField(component_template, name);
-    if (!field || field->type.kind != FieldKind::CHAR || field->arrayCount <= 1 || field->offset + field->arrayCount > component.data.size())
-    {
-        return std::nullopt;
-    }
-    const auto *text = reinterpret_cast<const Char *>(component.data.data() + field->offset);
-    return std::string(text, strnlen(text, field->arrayCount));
-}
-
-// Texture paths are relative to the scene file (or the work directory for an unsaved scene); a
-// mount prefix such as game:// resolves through the open project's mounts, else to the scene's
-// directory
-std::filesystem::path ResolveTexturePath(const EditorState &state, const std::string &texture)
-{
-    const auto base = state.scenePath.empty() ? host::GetWorkDirectory() : state.scenePath.parent_path();
-    return ResolveAssetPath(state.project.get(), base, texture);
 }
 
 ImU32 ToColor(const std::array<Float, 4> &color)
@@ -841,6 +804,28 @@ void DrawToolbar(ViewportState &viewport)
         ImGui::SetTooltip("Outline the objects of Tiled maps' object layers (spawns, doors, NPCs...)");
     }
     ImGui::SameLine();
+    ImGui::SetNextItemWidth(70.0f);
+    static const Float SNAP_STEPS[] = {0.0f, 1.0f, 2.0f, 4.0f, 8.0f, 16.0f, 32.0f};
+    char snap_label[32];
+    std::snprintf(snap_label, sizeof(snap_label), viewport.snap > 0.0f ? "%g" : "off", viewport.snap);
+    if (ImGui::BeginCombo("Snap", snap_label))
+    {
+        for (const Float step : SNAP_STEPS)
+        {
+            char label[32];
+            std::snprintf(label, sizeof(label), step > 0.0f ? "%g" : "off", step);
+            if (ImGui::Selectable(label, viewport.snap == step))
+            {
+                viewport.snap = step;
+            }
+        }
+        ImGui::EndCombo();
+    }
+    if (ImGui::IsItemHovered())
+    {
+        ImGui::SetTooltip("Dragged entities and placed sprites land on multiples of this (hold Ctrl to snap to the grid instead)");
+    }
+    ImGui::SameLine();
     if (ImGui::Button("Frame All"))
     {
         viewport.requestFrameAll = true;
@@ -1030,6 +1015,21 @@ void DrawViewportPanel(EditorState &state, UiState &ui)
 
     std::vector<DrawnEntity> drawn;
     ViewTransform view{canvas_origin, canvas_size, viewport.centerX, viewport.centerY, viewport.zoom};
+    if (ImGui::BeginDragDropTarget())
+    {
+        if (const ImGuiPayload *payload = ImGui::AcceptDragDropPayload(ASSET_PAYLOAD))
+        {
+            AssetDrag drag;
+            std::memcpy(&drag, payload->Data, std::min(sizeof(drag), static_cast<size_t>(payload->DataSize)));
+            if (drag.sprite[0] != 0 || drag.animation[0] != 0)
+            {
+                const ImVec2 point = view.ToWorld(io.MousePos);
+                const Float step = viewport.snap > 0.0f ? viewport.snap : 1.0f;
+                CreateSpriteEntity(state, drag, std::round(point.x / step) * step, std::round(point.y / step) * step);
+            }
+        }
+        ImGui::EndDragDropTarget();
+    }
 
     const auto collect = [&]()
     {
@@ -1206,6 +1206,11 @@ void DrawViewportPanel(EditorState &state, UiState &ui)
                 target_x = std::round(target_x / snap) * snap;
                 target_y = std::round(target_y / snap) * snap;
             }
+            else if (viewport.snap > 0.0f)
+            {
+                target_x = std::round(target_x / viewport.snap) * viewport.snap;
+                target_y = std::round(target_y / viewport.snap) * viewport.snap;
+            }
             const auto parent_world = ComputeWorldTransform(state.scene, state.registry, entity->parent);
             const auto current_world = ComputeWorldTransform(state.scene, state.registry, entity->id);
             if (viewport.dragAxis == 0)
@@ -1244,6 +1249,31 @@ void DrawViewportPanel(EditorState &state, UiState &ui)
         DrawSprites(draw_list, state, drawn);
     }
 
+    if (state.project && state.project->viewWidth > 0.0f && state.project->viewHeight > 0.0f)
+    {
+        for (const auto &item : drawn)
+        {
+            const auto *entity = FindEntity(state.scene, item.id);
+            const Bool is_camera = entity && std::any_of(
+                                                 entity->components.begin(), entity->components.end(),
+                                                 [](const auto &component)
+                                                 {
+                                                     const std::string &name = component.templateName;
+                                                     return name.size() >= 6 && name.compare(name.size() - 6, 6, "Camera") == 0;
+                                                 }
+                                             );
+            if (!is_camera)
+            {
+                continue;
+            }
+            const Float half_width = state.project->viewWidth * 0.5f;
+            const Float half_height = state.project->viewHeight * 0.5f;
+            const ImVec2 top_left = view.ToScreen(item.world.position.x - half_width, item.world.position.y + half_height);
+            const ImVec2 bottom_right = view.ToScreen(item.world.position.x + half_width, item.world.position.y - half_height);
+            draw_list->AddRect(top_left, bottom_right, IM_COL32(255, 220, 120, 150), 0.0f, 0, 1.5f);
+            draw_list->AddText(ImVec2(top_left.x + 4.0f, top_left.y + 2.0f), IM_COL32(255, 220, 120, 170), "camera view");
+        }
+    }
     for (const auto &item : drawn)
     {
         const Bool is_selected = item.id == state.selection;

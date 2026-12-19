@@ -1,4 +1,5 @@
 #include "field_widgets.h"
+#include "asset_utils.h"
 #include "ui_state.h"
 #include "scene/editor_scene_utils.h"
 #include "scene/scene_serializer.h"
@@ -6,6 +7,7 @@
 #include "state/editor_state_utils.h"
 #include "templates/component_template_utils.h"
 #include "templates/field_type_utils.h"
+#include "resource/sprite_atlas_utils.h"
 
 #include "compiled/warning_off.h"
 #include <array>
@@ -223,6 +225,156 @@ Bool DrawQuaternion(UiState &ui, const std::string &raw_key, Byte *data)
     return false;
 }
 
+Bool SetText(const FieldTemplate &field, Byte *component_data, const std::string &text)
+{
+    if (field.type.kind != FieldKind::CHAR || field.arrayCount <= 1 || text.size() >= field.arrayCount)
+    {
+        return false;
+    }
+    Byte *data = component_data + field.offset;
+    std::memset(data, 0, field.arrayCount);
+    std::memcpy(data, text.data(), text.size());
+    return true;
+}
+
+std::string GetText(const FieldTemplate &field, const Byte *component_data)
+{
+    const auto *text = reinterpret_cast<const Char *>(component_data + field.offset);
+    return std::string(text, strnlen(text, field.arrayCount));
+}
+
+// The atlas a sprite or animation name refers to: the component's own 'atlas' property, else the
+// entity's Sprite's
+const PreviewSpriteAtlas *FindAtlasFor(
+    const EditorState &state, const ComponentTemplate *component_template, const Byte *component_data, const EntityId entity_id
+)
+{
+    std::string reference;
+    if (const FieldTemplate *atlas_field = component_template ? FindField(*component_template, "atlas") : nullptr;
+        atlas_field && atlas_field->type.kind == FieldKind::CHAR && atlas_field->arrayCount > 1)
+    {
+        reference = GetText(*atlas_field, component_data);
+    }
+    if (reference.empty())
+    {
+        const auto *entity = FindEntity(state.scene, entity_id);
+        const auto *sprite_template = state.registry.Find("Sprite");
+        const auto *sprite = entity ? FindComponent(*entity, "Sprite") : nullptr;
+        if (sprite && sprite_template)
+        {
+            reference = ReadTextField(*sprite, *sprite_template, "atlas").value_or("");
+        }
+    }
+    return reference.empty() ? nullptr : GetSpriteAtlasCache().Get(ResolveTexturePath(state, reference), state.time);
+}
+
+// A picker next to a Sprite's 'sprite' or a SpriteAnimator's 'animation': the atlas's sprites (with
+// previews) or animations
+Bool DrawAtlasPicker(EditorState &state, const FieldTemplate &field, Byte *component_data, const PreviewSpriteAtlas &atlas, const Bool animations)
+{
+    Bool changed = false;
+    if (ImGui::Button("...##pick"))
+    {
+        ImGui::OpenPopup("##atlas_picker");
+    }
+    if (ImGui::IsItemHovered())
+    {
+        ImGui::SetTooltip(animations ? "Choose an animation of the atlas" : "Choose a sprite of the atlas");
+    }
+    ImGui::SetNextWindowSizeConstraints(ImVec2(240.0f, 60.0f), ImVec2(420.0f, 420.0f));
+    if (ImGui::BeginPopup("##atlas_picker"))
+    {
+        const std::string current = GetText(field, component_data);
+        if (animations)
+        {
+            if (ImGui::Selectable("(none)", current.empty()))
+            {
+                changed = SetText(field, component_data, "");
+            }
+            for (const auto &animation : atlas.atlas.animations)
+            {
+                const std::string &name = animation.name.empty() ? animation.key : animation.name;
+                if (!animation.frames.empty())
+                {
+                    DrawAtlasSprite(state, atlas, animation.frames[0].spriteIndex, ImVec2(20.0f, 20.0f));
+                    ImGui::SameLine();
+                }
+                if (ImGui::Selectable(name.c_str(), name == current))
+                {
+                    changed = SetText(field, component_data, name);
+                }
+            }
+        }
+        else
+        {
+            constexpr Float CELL = 44.0f;
+            const Int32 columns = 8;
+            for (size_t index = 0; index < atlas.atlas.sprites.size(); ++index)
+            {
+                const auto &sprite = atlas.atlas.sprites[index];
+                const std::string &name = sprite.name.empty() ? sprite.id : sprite.name;
+                if (index % columns != 0)
+                {
+                    ImGui::SameLine();
+                }
+                ImGui::PushID(static_cast<Int32>(index));
+                const ImVec2 position = ImGui::GetCursorScreenPos();
+                const Bool selected = name == current;
+                ImGui::GetWindowDrawList()->AddRectFilled(
+                    position, ImVec2(position.x + CELL, position.y + CELL), selected ? IM_COL32(70, 110, 170, 255) : IM_COL32(40, 40, 48, 255), 3.0f
+                );
+                if (ImGui::InvisibleButton("##sprite", ImVec2(CELL, CELL)))
+                {
+                    changed = SetText(field, component_data, name);
+                    ImGui::CloseCurrentPopup();
+                }
+                if (ImGui::IsItemHovered())
+                {
+                    ImGui::SetTooltip("%s", name.c_str());
+                }
+                ImGui::SetCursorScreenPos(position);
+                DrawAtlasSprite(state, atlas, static_cast<UInt32>(index), ImVec2(CELL, CELL));
+                ImGui::PopID();
+            }
+        }
+        ImGui::EndPopup();
+    }
+    return changed;
+}
+
+// Assets dragged from the Assets panel onto a text property: an atlas sprite sets a 'sprite' (and
+// the component's atlas), an animation an 'animation', any file its path
+Bool AcceptAssetDrop(const ComponentTemplate *component_template, const FieldTemplate &field, Byte *component_data)
+{
+    Bool changed = false;
+    if (ImGui::BeginDragDropTarget())
+    {
+        if (const ImGuiPayload *payload = ImGui::AcceptDragDropPayload(ASSET_PAYLOAD))
+        {
+            AssetDrag drag;
+            std::memcpy(&drag, payload->Data, std::min(sizeof(drag), static_cast<size_t>(payload->DataSize)));
+            if (field.name == "animation" && drag.animation[0] != 0)
+            {
+                changed = SetText(field, component_data, drag.animation);
+            }
+            else if (field.name == "sprite" && drag.sprite[0] != 0)
+            {
+                changed = SetText(field, component_data, drag.sprite);
+                if (const FieldTemplate *atlas_field = component_template ? FindField(*component_template, "atlas") : nullptr)
+                {
+                    SetText(*atlas_field, component_data, drag.reference);
+                }
+            }
+            else
+            {
+                changed = SetText(field, component_data, drag.reference);
+            }
+        }
+        ImGui::EndDragDropTarget();
+    }
+    return changed;
+}
+
 Bool DrawElement(
     EditorState &state, UiState &ui, const FieldTemplate &field, Byte *data, const EntityId entity_id,
     const std::string &raw_key
@@ -291,8 +443,30 @@ Bool DrawFieldValue(
     if (field.type.kind == FieldKind::CHAR && field.arrayCount > 1)
     {
         std::string text(reinterpret_cast<const Char *>(data), strnlen(reinterpret_cast<const Char *>(data), field.arrayCount));
+        const ComponentTemplate *component_template = state.registry.Find(component_name);
+        const Bool names_sprite = field.name == "sprite" || field.name == "animation";
+        const PreviewSpriteAtlas *atlas = names_sprite ? FindAtlasFor(state, component_template, component_data, entity_id) : nullptr;
+        Bool picked = false;
+        if (atlas)
+        {
+            if (field.name == "sprite")
+            {
+                if (const auto index = resource::FindSpriteIndex(atlas->atlas, text))
+                {
+                    DrawAtlasSprite(state, *atlas, *index, ImVec2(ImGui::GetFrameHeight(), ImGui::GetFrameHeight()));
+                    ImGui::SameLine();
+                }
+            }
+            picked = DrawAtlasPicker(state, field, component_data, *atlas, field.name == "animation");
+            ImGui::SameLine();
+        }
         ImGui::SetNextItemWidth(-FLT_MIN);
-        if (ImGui::InputText("##text", &text))
+        const Bool typed = ImGui::InputText("##text", &text);
+        if (AcceptAssetDrop(component_template, field, component_data) || picked)
+        {
+            return true;
+        }
+        if (typed)
         {
             if (text.size() > field.arrayCount - 1)
             {

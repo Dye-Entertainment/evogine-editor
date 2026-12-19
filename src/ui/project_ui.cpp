@@ -159,6 +159,16 @@ void EditorUi::DrawProjectWindow(EditorState &state)
     ImGui::InputTextWithHint("##code_editor", "e.g. code -g {file}:{line}", &project.codeEditor);
     changed = changed || ImGui::IsItemDeactivatedAfterEdit();
 
+    ImGui::TextUnformatted("Camera view in scene units (drawn around cameras in the Scene view; 0 hides it)");
+    ImGui::SetNextItemWidth(-FLT_MIN);
+    Float view[2] = {project.viewWidth, project.viewHeight};
+    if (ImGui::DragFloat2("##camera_view", view, 1.0f, 0.0f, 100000.0f, "%.0f"))
+    {
+        project.viewWidth = view[0];
+        project.viewHeight = view[1];
+    }
+    changed = changed || ImGui::IsItemDeactivatedAfterEdit();
+
     DrawGameSettings(state);
     if (changed)
     {

@@ -61,6 +61,7 @@ void EditorUi::Draw(EditorState &state)
     DrawTemplatePanel(state, ui);
     DrawScriptsPanel(state);
     DrawLogPanel(state);
+    DrawAssetsPanel(state);
     DrawSettingsWindow(state);
     DrawProjectWindow(state);
     DrawShortcutsWindow();
@@ -116,6 +117,7 @@ void EditorUi::DrawDockSpace()
             ImGui::DockBuilderDockWindow("Scene", center);
             ImGui::DockBuilderDockWindow("Component Templates", bottom);
             ImGui::DockBuilderDockWindow("Log", bottom);
+            ImGui::DockBuilderDockWindow("Assets", bottom);
             ImGui::DockBuilderFinish(dockspace_id);
         }
     }
@@ -244,6 +246,7 @@ void EditorUi::DrawMenuBar(EditorState &state)
         ImGui::MenuItem("Component Templates", nullptr, &ui.showTemplates);
         ImGui::MenuItem("Log", nullptr, &ui.showLog);
         ImGui::MenuItem("Scripts", nullptr, &ui.showScripts);
+        ImGui::MenuItem("Assets", nullptr, &ui.showAssets);
         ImGui::MenuItem("Project Settings", nullptr, &ui.showProject, state.project != nullptr);
         ImGui::Separator();
         ImGui::MenuItem("ImGui Demo", nullptr, &ui.showDemo);

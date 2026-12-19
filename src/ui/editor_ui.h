@@ -56,6 +56,10 @@ class EditorUi final
     void DrawProjectMenuItems(EditorState &state);
     void DrawProjectWindow(EditorState &state);
     void DrawScriptsPanel(EditorState &state);
+    void DrawAssetsPanel(EditorState &state);
+    void DrawAssetFolder(EditorState &state, const std::filesystem::path &folder, const Int32 depth);
+    void DrawAssetFile(EditorState &state, const std::filesystem::path &file);
+    void ActivateAsset(EditorState &state, const std::filesystem::path &file);
     void DrawNewProjectPopup(EditorState &state);
     // Play, after building what the project's buildBeforePlay asks for
     void RequestPlay(EditorState &state, const PlayValues &values);

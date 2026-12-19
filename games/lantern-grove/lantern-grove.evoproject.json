@@ -29,5 +29,9 @@
     "environment": "EVOGINE_SCENE=${sceneAsset}",
     "saveBeforePlay": true
   },
-  "codeEditor": ""
+  "codeEditor": "",
+  "cameraView": [
+    256,
+    224
+  ]
 }

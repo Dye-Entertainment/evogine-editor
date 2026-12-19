@@ -54,6 +54,9 @@ struct Project
     GameLaunchSettings game;
     // Opens a file at a line: {file} and {line} are replaced; empty uses $VISUAL / $EDITOR / xdg-open
     std::string codeEditor;
+    // How much of the scene the game's camera shows, in scene units (0: not drawn in the Scene view)
+    Float viewWidth{0.0f};
+    Float viewHeight{0.0f};
 };
 
 std::optional<Project> LoadProject(const std::filesystem::path &path, std::string &error);

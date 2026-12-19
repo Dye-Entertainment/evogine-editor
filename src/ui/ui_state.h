@@ -46,6 +46,8 @@ struct ViewportState
     Bool showMapObjects{true};
     Bool requestFrameAll{true};
     Bool requestFrameSelection{false};
+    // Dragged entities and dropped sprites land on multiples of this (0: no snapping)
+    Float snap{0.0f};
     Bool isDraggingEntity{false};
     Int32 dragAxis{-1};
     Float dragStartWorldX{0.0f};
@@ -89,6 +91,8 @@ struct UiState
     Bool showProject{false};
     Bool showScripts{true};
     Bool showAssets{true};
+    std::string assetsFilter;
+    std::filesystem::path selectedAsset;
     std::string newScriptName;
     std::string scriptsFilter;
     Bool requestNewProjectPopup{false};

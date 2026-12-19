@@ -131,6 +131,11 @@ std::optional<Project> LoadProject(const std::filesystem::path &path, std::strin
             project.game.saveBeforePlay = game->value("saveBeforePlay", true);
         }
         project.codeEditor = json.value("codeEditor", std::string{});
+        if (const auto view = json.find("cameraView"); view != json.end() && view->is_array() && view->size() == 2)
+        {
+            project.viewWidth = (*view)[0].get<Float>();
+            project.viewHeight = (*view)[1].get<Float>();
+        }
     }
     catch (const std::exception &exception)
     {
@@ -181,6 +186,10 @@ Bool SaveProject(const Project &project, std::string &error)
         {"saveBeforePlay", project.game.saveBeforePlay},
     };
     json["codeEditor"] = project.codeEditor;
+    if (project.viewWidth > 0.0f && project.viewHeight > 0.0f)
+    {
+        json["cameraView"] = {project.viewWidth, project.viewHeight};
+    }
     std::ofstream stream(project.path, std::ios::trunc);
     if (!stream.is_open())
     {
