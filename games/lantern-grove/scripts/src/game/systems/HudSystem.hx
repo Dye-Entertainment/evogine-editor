@@ -43,7 +43,7 @@ class HudSystem extends System {
 		shrineLabel = label("HudShrines", 124, 100, 2, 1, [0.9, 0.9, 1, 1]);
 		hintLabel = label("HudHint", 0, -92, 1, 1, [1, 1, 1, 1]);
 		toastLabel = label("HudToast", 0, 40, 1, 2, [1, 0.9, 0.6, 1]);
-		for (info in SceneInfo.all()) {
+		for (info in (scene.resumed ? [] : SceneInfo.all())) {
 			if (info.title != "") {
 				toast(info.title, 2.5);
 			}
