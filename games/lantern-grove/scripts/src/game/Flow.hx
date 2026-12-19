@@ -33,6 +33,8 @@ class Flow {
 	}
 
 	public static function update(dt:Float):Void {
+		// Loading a scene stalls a frame; don't let that one step skip timers and physics ahead
+		dt = Math.min(dt, 0.1);
 		if (scene == null && pending == null) {
 			var first = Engine.getEnv("EVOGINE_SCENE");
 			if (first != null && first != "" && first.indexOf("title") < 0) {

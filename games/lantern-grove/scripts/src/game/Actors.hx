@@ -27,6 +27,10 @@ class Actors {
 				return point.entity;
 			}
 		}
+		// A level started on its own (say from the editor) has no matching point: use its first one
+		for (point in SpawnPoint.all()) {
+			return point.entity;
+		}
 		return Entity.NONE;
 	}
 

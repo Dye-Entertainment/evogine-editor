@@ -3,6 +3,7 @@ package game.systems;
 import evogine.Input;
 import evogine.ecs.System;
 import game.Flow;
+import game.GameState;
 
 /** The closing scene: any confirm press returns to the title once the text had time to show **/
 class EndSystem extends System {
@@ -10,6 +11,7 @@ class EndSystem extends System {
 
 	override function added():Void {
 		PlayerSystem.setUpInput();
+		GameState.clear();
 	}
 
 	override function update(dt:Float):Void {

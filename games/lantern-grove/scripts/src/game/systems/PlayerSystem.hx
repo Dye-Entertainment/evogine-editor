@@ -6,7 +6,10 @@ import components.PointLight2D;
 import components.Sprite;
 import components.SpriteAnimator;
 import components.Transform;
+import components.Gate;
+import components.Shrine;
 import evogine.Body2D;
+import evogine.Engine;
 import evogine.Input;
 import evogine.Log;
 import evogine.World2D;
@@ -40,7 +43,14 @@ class PlayerSystem extends System {
 	var dead = false;
 	var deathTimer = 0.0;
 
+	/** Development shortcuts, on when the game runs with LG_CHEATS=1: F5 goes to the next unlit shrine with embers to light it, F6 to an open gate **/
+	static final CHEATS = Engine.getEnv("LG_CHEATS") == "1";
+
 	public static function setUpInput():Void {
+		if (CHEATS && !Input.hasAction("cheat_shrine")) {
+			Input.addAction("cheat_shrine", Button, "key:F5");
+			Input.addAction("cheat_gate", Button, "key:F6");
+		}
 		if (!Input.hasAction(MOVE)) {
 			Input.addAction(MOVE, Axis2D, MOVE_BINDINGS);
 		}
@@ -97,6 +107,10 @@ class PlayerSystem extends System {
 				Flow.goTo(GameState.data.scene, GameState.data.spawn);
 			}
 			return;
+		}
+
+		if (CHEATS) {
+			cheat();
 		}
 
 		var x = Input.axisX(MOVE);
@@ -171,6 +185,31 @@ class PlayerSystem extends System {
 			if (hud != null) {
 				hud.toast("THE LIGHT FADES...", 1.5);
 			}
+		}
+	}
+
+	function cheat():Void {
+		var target:Null<Entity> = null;
+		if (Input.isPressed("cheat_shrine")) {
+			for (shrine in Shrine.all()) {
+				if (!shrine.lit) {
+					target = shrine.entity;
+					GameState.data.embers = Std.int(Math.max(GameState.data.embers, shrine.cost));
+					break;
+				}
+			}
+		}
+		if (Input.isPressed("cheat_gate")) {
+			for (gate in Gate.all()) {
+				if (gate.open) {
+					target = gate.entity;
+					break;
+				}
+			}
+		}
+		if (target != null) {
+			var position = Transform.on(target).worldPosition;
+			Body2D.teleport(player, position.x, position.y - 14, 0);
 		}
 	}
 

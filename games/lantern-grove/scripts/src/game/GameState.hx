@@ -48,6 +48,12 @@ class GameState {
 		return Save.exists(SLOT);
 	}
 
+	/** Forgets the saved progress, once the game is finished **/
+	public static function clear():Void {
+		Save.remove(SLOT);
+		reset();
+	}
+
 	public static function save():Void {
 		if (!Save.write(SLOT, haxe.Json.stringify(data))) {
 			Log.warning("Could not write the save game");

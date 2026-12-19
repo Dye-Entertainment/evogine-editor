@@ -1,0 +1,2148 @@
+{
+  "entities": [
+    {
+      "components": {
+        "SceneInfo": {
+          "ambient": 0.25,
+          "music": "game://sounds/music_grove.wav",
+          "title": "THE OLD RUINS"
+        },
+        "Transform": {
+          "localPosition": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "localRotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "localScale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      },
+      "id": 1,
+      "name": "SceneInfo",
+      "parent": 0
+    },
+    {
+      "components": {
+        "AmbientLight2D": {
+          "color": [
+            0.6499999761581421,
+            0.5,
+            0.8500000238418579
+          ],
+          "intensity": 0.30000001192092896
+        },
+        "Transform": {
+          "localPosition": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "localRotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "localScale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      },
+      "id": 2,
+      "name": "Ambient",
+      "parent": 0
+    },
+    {
+      "components": {
+        "Sprite": {
+          "atlas": "game://sprites/grove.json",
+          "drawMode": 2,
+          "flipX": false,
+          "flipY": false,
+          "normalMap": "",
+          "pixelsPerUnit": 1.0,
+          "size": [
+            576.0,
+            400.0
+          ],
+          "sprite": "ruin_floor",
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "unlit": false
+        },
+        "Transform": {
+          "localPosition": [
+            0.0,
+            0.0,
+            5.0
+          ],
+          "localRotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "localScale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      },
+      "id": 3,
+      "name": "Ground",
+      "parent": 0
+    },
+    {
+      "components": {
+        "CameraController": {
+          "baseRotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "boundsMax": [
+            288.0,
+            200.0,
+            0.0
+          ],
+          "boundsMin": [
+            -288.0,
+            -200.0,
+            0.0
+          ],
+          "deadZone": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "followSpeed": 6.0,
+          "lookAheadMaxDistance": 0.0,
+          "lookAheadSeconds": 0.0,
+          "lookAheadSpeed": 3.0,
+          "offset": [
+            0.0,
+            0.0,
+            -10.0
+          ],
+          "shake": 0.0,
+          "shakeDecay": 1.0,
+          "shakeFrequency": 15.0,
+          "shakeMaxOffset": [
+            0.5,
+            0.5,
+            0.5
+          ],
+          "shakeMaxRollDegrees": 5.0,
+          "target": 18446744073709551615,
+          "targetZoom": 1.0,
+          "zoom": 1.0,
+          "zoomSpeed": 5.0
+        },
+        "OrthographicCamera": {
+          "zFar": 100.0,
+          "zNear": 0.10000000149011612
+        },
+        "Transform": {
+          "localPosition": [
+            0.0,
+            0.0,
+            -10.0
+          ],
+          "localRotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "localScale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      },
+      "id": 4,
+      "name": "Camera",
+      "parent": 0
+    },
+    {
+      "components": {
+        "CircleCollider": {
+          "center": [
+            0.0,
+            -3.0
+          ],
+          "radius": 5.0
+        },
+        "Player": {
+          "burstCooldown": 0.0,
+          "burstRadius": 40.0,
+          "health": 5,
+          "invulnerable": 0.0,
+          "maxHealth": 5,
+          "speed": 72.0
+        },
+        "Rigidbody2D": {
+          "fixedRotation": true,
+          "gravityScale": 0.0,
+          "type": 1
+        },
+        "Sprite": {
+          "atlas": "game://sprites/grove.json",
+          "drawMode": 0,
+          "flipX": false,
+          "flipY": false,
+          "normalMap": "",
+          "pixelsPerUnit": 1.0,
+          "size": [
+            0.0,
+            0.0
+          ],
+          "sprite": "keeper_idle_0",
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "unlit": false
+        },
+        "SpriteAnimator": {
+          "animation": "Idle",
+          "playing": true,
+          "speed": 1.0,
+          "time": 0.0
+        },
+        "Transform": {
+          "localPosition": [
+            -40.0,
+            0.0,
+            -1.0
+          ],
+          "localRotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "localScale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      },
+      "id": 5,
+      "name": "Player",
+      "parent": 0
+    },
+    {
+      "components": {
+        "PointLight2D": {
+          "castsShadows": true,
+          "color": [
+            1.0,
+            0.800000011920929,
+            0.44999998807907104
+          ],
+          "falloff": 1.5,
+          "height": 1.0,
+          "intensity": 1.2000000476837158,
+          "radius": 90.0
+        },
+        "Transform": {
+          "localPosition": [
+            6.0,
+            -2.0,
+            0.0
+          ],
+          "localRotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "localScale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      },
+      "id": 6,
+      "name": "Lantern",
+      "parent": 5
+    },
+    {
+      "components": {
+        "SpawnPoint": {
+          "id": "gate"
+        },
+        "Transform": {
+          "localPosition": [
+            0.0,
+            -170.0,
+            0.0
+          ],
+          "localRotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "localScale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      },
+      "id": 7,
+      "name": "SpawnGate",
+      "parent": 0
+    },
+    {
+      "components": {
+        "RectangleCollider": {
+          "center": [
+            0.0,
+            -4.0
+          ],
+          "density": 1.0,
+          "friction": 0.6000000238418579,
+          "halfExtents": [
+            5.0,
+            4.0
+          ],
+          "isTrigger": false,
+          "restitution": 0.0
+        },
+        "Rigidbody2D": {
+          "fixedRotation": false,
+          "gravityScale": 1.0,
+          "type": 0
+        },
+        "Shrine": {
+          "cost": 4,
+          "id": "ruins_heart",
+          "lit": false
+        },
+        "Sprite": {
+          "atlas": "game://sprites/grove.json",
+          "drawMode": 0,
+          "flipX": false,
+          "flipY": false,
+          "normalMap": "",
+          "pixelsPerUnit": 1.0,
+          "size": [
+            0.0,
+            0.0
+          ],
+          "sprite": "shrine_dark",
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "unlit": false
+        },
+        "Transform": {
+          "localPosition": [
+            0.0,
+            150.0,
+            -0.5
+          ],
+          "localRotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "localScale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      },
+      "id": 62,
+      "name": "HeartShrine",
+      "parent": 0
+    },
+    {
+      "components": {
+        "PointLight2D": {
+          "castsShadows": true,
+          "color": [
+            1.0,
+            0.699999988079071,
+            0.30000001192092896
+          ],
+          "falloff": 1.0,
+          "height": 1.0,
+          "intensity": 0.0,
+          "radius": 70.0
+        },
+        "Transform": {
+          "localPosition": [
+            0.0,
+            4.0,
+            0.0
+          ],
+          "localRotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "localScale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      },
+      "id": 63,
+      "name": "ShrineLight",
+      "parent": 62
+    },
+    {
+      "components": {
+        "Ember": {
+          "phase": 0.0,
+          "value": 1
+        },
+        "Sprite": {
+          "atlas": "game://sprites/grove.json",
+          "drawMode": 0,
+          "flipX": false,
+          "flipY": false,
+          "normalMap": "",
+          "pixelsPerUnit": 1.0,
+          "size": [
+            0.0,
+            0.0
+          ],
+          "sprite": "ember_0",
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "unlit": false
+        },
+        "SpriteAnimator": {
+          "animation": "Ember",
+          "playing": true,
+          "speed": 1.0,
+          "time": 0.0
+        },
+        "Transform": {
+          "localPosition": [
+            -176.0,
+            -120.0,
+            -0.20000000298023224
+          ],
+          "localRotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "localScale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      },
+      "id": 64,
+      "name": "Ember (1)",
+      "parent": 0
+    },
+    {
+      "components": {
+        "Ember": {
+          "phase": 0.0,
+          "value": 1
+        },
+        "Sprite": {
+          "atlas": "game://sprites/grove.json",
+          "drawMode": 0,
+          "flipX": false,
+          "flipY": false,
+          "normalMap": "",
+          "pixelsPerUnit": 1.0,
+          "size": [
+            0.0,
+            0.0
+          ],
+          "sprite": "ember_0",
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "unlit": false
+        },
+        "SpriteAnimator": {
+          "animation": "Ember",
+          "playing": true,
+          "speed": 1.0,
+          "time": 0.0
+        },
+        "Transform": {
+          "localPosition": [
+            -65.0,
+            -152.0,
+            -0.20000000298023224
+          ],
+          "localRotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "localScale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      },
+      "id": 65,
+      "name": "Ember (2)",
+      "parent": 0
+    },
+    {
+      "components": {
+        "Ember": {
+          "phase": 0.0,
+          "value": 1
+        },
+        "Sprite": {
+          "atlas": "game://sprites/grove.json",
+          "drawMode": 0,
+          "flipX": false,
+          "flipY": false,
+          "normalMap": "",
+          "pixelsPerUnit": 1.0,
+          "size": [
+            0.0,
+            0.0
+          ],
+          "sprite": "ember_0",
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "unlit": false
+        },
+        "SpriteAnimator": {
+          "animation": "Ember",
+          "playing": true,
+          "speed": 1.0,
+          "time": 0.0
+        },
+        "Transform": {
+          "localPosition": [
+            40.0,
+            -15.0,
+            -0.20000000298023224
+          ],
+          "localRotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "localScale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      },
+      "id": 66,
+      "name": "Ember (3)",
+      "parent": 0
+    },
+    {
+      "components": {
+        "Ember": {
+          "phase": 0.0,
+          "value": 1
+        },
+        "Sprite": {
+          "atlas": "game://sprites/grove.json",
+          "drawMode": 0,
+          "flipX": false,
+          "flipY": false,
+          "normalMap": "",
+          "pixelsPerUnit": 1.0,
+          "size": [
+            0.0,
+            0.0
+          ],
+          "sprite": "ember_0",
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "unlit": false
+        },
+        "SpriteAnimator": {
+          "animation": "Ember",
+          "playing": true,
+          "speed": 1.0,
+          "time": 0.0
+        },
+        "Transform": {
+          "localPosition": [
+            161.0,
+            137.0,
+            -0.20000000298023224
+          ],
+          "localRotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "localScale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      },
+      "id": 67,
+      "name": "Ember (4)",
+      "parent": 0
+    },
+    {
+      "components": {
+        "Ember": {
+          "phase": 0.0,
+          "value": 1
+        },
+        "Sprite": {
+          "atlas": "game://sprites/grove.json",
+          "drawMode": 0,
+          "flipX": false,
+          "flipY": false,
+          "normalMap": "",
+          "pixelsPerUnit": 1.0,
+          "size": [
+            0.0,
+            0.0
+          ],
+          "sprite": "ember_0",
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "unlit": false
+        },
+        "SpriteAnimator": {
+          "animation": "Ember",
+          "playing": true,
+          "speed": 1.0,
+          "time": 0.0
+        },
+        "Transform": {
+          "localPosition": [
+            -201.0,
+            33.0,
+            -0.20000000298023224
+          ],
+          "localRotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "localScale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      },
+      "id": 68,
+      "name": "Ember (5)",
+      "parent": 0
+    },
+    {
+      "components": {
+        "Ember": {
+          "phase": 0.0,
+          "value": 1
+        },
+        "Sprite": {
+          "atlas": "game://sprites/grove.json",
+          "drawMode": 0,
+          "flipX": false,
+          "flipY": false,
+          "normalMap": "",
+          "pixelsPerUnit": 1.0,
+          "size": [
+            0.0,
+            0.0
+          ],
+          "sprite": "ember_0",
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "unlit": false
+        },
+        "SpriteAnimator": {
+          "animation": "Ember",
+          "playing": true,
+          "speed": 1.0,
+          "time": 0.0
+        },
+        "Transform": {
+          "localPosition": [
+            105.0,
+            105.0,
+            -0.20000000298023224
+          ],
+          "localRotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "localScale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      },
+      "id": 69,
+      "name": "Ember (6)",
+      "parent": 0
+    },
+    {
+      "components": {
+        "CircleCollider": {
+          "center": [
+            0.0,
+            0.0
+          ],
+          "radius": 6.0
+        },
+        "Rigidbody2D": {
+          "fixedRotation": true,
+          "gravityScale": 0.0,
+          "type": 1
+        },
+        "Sprite": {
+          "atlas": "game://sprites/grove.json",
+          "drawMode": 0,
+          "flipX": false,
+          "flipY": false,
+          "normalMap": "",
+          "pixelsPerUnit": 1.0,
+          "size": [
+            0.0,
+            0.0
+          ],
+          "sprite": "wisp_0",
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "unlit": false
+        },
+        "SpriteAnimator": {
+          "animation": "Wisp",
+          "playing": true,
+          "speed": 1.0,
+          "time": 0.0
+        },
+        "Transform": {
+          "localPosition": [
+            -56.0,
+            96.0,
+            -0.800000011920929
+          ],
+          "localRotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "localScale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "Wisp": {
+          "aggroRadius": 96.0,
+          "damage": 1,
+          "health": 2,
+          "home": [
+            0.0,
+            0.0
+          ],
+          "speed": 34.0,
+          "stun": 0.0,
+          "wander": 0.0
+        }
+      },
+      "id": 70,
+      "name": "Wisp (1)",
+      "parent": 0
+    },
+    {
+      "components": {
+        "CircleCollider": {
+          "center": [
+            0.0,
+            0.0
+          ],
+          "radius": 6.0
+        },
+        "Rigidbody2D": {
+          "fixedRotation": true,
+          "gravityScale": 0.0,
+          "type": 1
+        },
+        "Sprite": {
+          "atlas": "game://sprites/grove.json",
+          "drawMode": 0,
+          "flipX": false,
+          "flipY": false,
+          "normalMap": "",
+          "pixelsPerUnit": 1.0,
+          "size": [
+            0.0,
+            0.0
+          ],
+          "sprite": "wisp_0",
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "unlit": false
+        },
+        "SpriteAnimator": {
+          "animation": "Wisp",
+          "playing": true,
+          "speed": 1.0,
+          "time": 0.0
+        },
+        "Transform": {
+          "localPosition": [
+            65.0,
+            145.0,
+            -0.800000011920929
+          ],
+          "localRotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "localScale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "Wisp": {
+          "aggroRadius": 96.0,
+          "damage": 1,
+          "health": 2,
+          "home": [
+            0.0,
+            0.0
+          ],
+          "speed": 34.0,
+          "stun": 0.0,
+          "wander": 0.0
+        }
+      },
+      "id": 71,
+      "name": "Wisp (2)",
+      "parent": 0
+    },
+    {
+      "components": {
+        "CircleCollider": {
+          "center": [
+            0.0,
+            0.0
+          ],
+          "radius": 6.0
+        },
+        "Rigidbody2D": {
+          "fixedRotation": true,
+          "gravityScale": 0.0,
+          "type": 1
+        },
+        "Sprite": {
+          "atlas": "game://sprites/grove.json",
+          "drawMode": 0,
+          "flipX": false,
+          "flipY": false,
+          "normalMap": "",
+          "pixelsPerUnit": 1.0,
+          "size": [
+            0.0,
+            0.0
+          ],
+          "sprite": "wisp_0",
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "unlit": false
+        },
+        "SpriteAnimator": {
+          "animation": "Wisp",
+          "playing": true,
+          "speed": 1.0,
+          "time": 0.0
+        },
+        "Transform": {
+          "localPosition": [
+            201.0,
+            25.0,
+            -0.800000011920929
+          ],
+          "localRotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "localScale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "Wisp": {
+          "aggroRadius": 96.0,
+          "damage": 1,
+          "health": 2,
+          "home": [
+            0.0,
+            0.0
+          ],
+          "speed": 34.0,
+          "stun": 0.0,
+          "wander": 0.0
+        }
+      },
+      "id": 72,
+      "name": "Wisp (3)",
+      "parent": 0
+    },
+    {
+      "components": {
+        "CircleCollider": {
+          "center": [
+            0.0,
+            0.0
+          ],
+          "radius": 6.0
+        },
+        "Rigidbody2D": {
+          "fixedRotation": true,
+          "gravityScale": 0.0,
+          "type": 1
+        },
+        "Sprite": {
+          "atlas": "game://sprites/grove.json",
+          "drawMode": 0,
+          "flipX": false,
+          "flipY": false,
+          "normalMap": "",
+          "pixelsPerUnit": 1.0,
+          "size": [
+            0.0,
+            0.0
+          ],
+          "sprite": "wisp_0",
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "unlit": false
+        },
+        "SpriteAnimator": {
+          "animation": "Wisp",
+          "playing": true,
+          "speed": 1.0,
+          "time": 0.0
+        },
+        "Transform": {
+          "localPosition": [
+            121.0,
+            -145.0,
+            -0.800000011920929
+          ],
+          "localRotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "localScale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "Wisp": {
+          "aggroRadius": 96.0,
+          "damage": 1,
+          "health": 2,
+          "home": [
+            0.0,
+            0.0
+          ],
+          "speed": 34.0,
+          "stun": 0.0,
+          "wander": 0.0
+        }
+      },
+      "id": 73,
+      "name": "Wisp (4)",
+      "parent": 0
+    },
+    {
+      "components": {
+        "CircleCollider": {
+          "center": [
+            0.0,
+            0.0
+          ],
+          "radius": 6.0
+        },
+        "Rigidbody2D": {
+          "fixedRotation": true,
+          "gravityScale": 0.0,
+          "type": 1
+        },
+        "Sprite": {
+          "atlas": "game://sprites/grove.json",
+          "drawMode": 0,
+          "flipX": false,
+          "flipY": false,
+          "normalMap": "",
+          "pixelsPerUnit": 1.0,
+          "size": [
+            0.0,
+            0.0
+          ],
+          "sprite": "wisp_0",
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "unlit": false
+        },
+        "SpriteAnimator": {
+          "animation": "Wisp",
+          "playing": true,
+          "speed": 1.0,
+          "time": 0.0
+        },
+        "Transform": {
+          "localPosition": [
+            -153.0,
+            -32.0,
+            -0.800000011920929
+          ],
+          "localRotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "localScale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "Wisp": {
+          "aggroRadius": 96.0,
+          "damage": 1,
+          "health": 2,
+          "home": [
+            0.0,
+            0.0
+          ],
+          "speed": 34.0,
+          "stun": 0.0,
+          "wander": 0.0
+        }
+      },
+      "id": 74,
+      "name": "Wisp (5)",
+      "parent": 0
+    },
+    {
+      "components": {
+        "CircleCollider": {
+          "center": [
+            0.0,
+            0.0
+          ],
+          "radius": 6.0
+        },
+        "Rigidbody2D": {
+          "fixedRotation": true,
+          "gravityScale": 0.0,
+          "type": 1
+        },
+        "Sprite": {
+          "atlas": "game://sprites/grove.json",
+          "drawMode": 0,
+          "flipX": false,
+          "flipY": false,
+          "normalMap": "",
+          "pixelsPerUnit": 1.0,
+          "size": [
+            0.0,
+            0.0
+          ],
+          "sprite": "wisp_0",
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "unlit": false
+        },
+        "SpriteAnimator": {
+          "animation": "Wisp",
+          "playing": true,
+          "speed": 1.0,
+          "time": 0.0
+        },
+        "Transform": {
+          "localPosition": [
+            16.0,
+            65.0,
+            -0.800000011920929
+          ],
+          "localRotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "localScale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "Wisp": {
+          "aggroRadius": 96.0,
+          "damage": 1,
+          "health": 2,
+          "home": [
+            0.0,
+            0.0
+          ],
+          "speed": 34.0,
+          "stun": 0.0,
+          "wander": 0.0
+        }
+      },
+      "id": 75,
+      "name": "Wisp (6)",
+      "parent": 0
+    },
+    {
+      "components": {
+        "RectangleCollider": {
+          "center": [
+            0.0,
+            0.0
+          ],
+          "density": 1.0,
+          "friction": 0.6000000238418579,
+          "halfExtents": [
+            300.0,
+            8.0
+          ],
+          "isTrigger": false,
+          "restitution": 0.0
+        },
+        "Rigidbody2D": {
+          "fixedRotation": false,
+          "gravityScale": 1.0,
+          "type": 0
+        },
+        "Transform": {
+          "localPosition": [
+            0.0,
+            208.0,
+            0.0
+          ],
+          "localRotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "localScale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      },
+      "id": 76,
+      "name": "WallNorth",
+      "parent": 0
+    },
+    {
+      "components": {
+        "RectangleCollider": {
+          "center": [
+            0.0,
+            0.0
+          ],
+          "density": 1.0,
+          "friction": 0.6000000238418579,
+          "halfExtents": [
+            300.0,
+            8.0
+          ],
+          "isTrigger": false,
+          "restitution": 0.0
+        },
+        "Rigidbody2D": {
+          "fixedRotation": false,
+          "gravityScale": 1.0,
+          "type": 0
+        },
+        "Transform": {
+          "localPosition": [
+            0.0,
+            -208.0,
+            0.0
+          ],
+          "localRotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "localScale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      },
+      "id": 77,
+      "name": "WallSouth",
+      "parent": 0
+    },
+    {
+      "components": {
+        "RectangleCollider": {
+          "center": [
+            0.0,
+            0.0
+          ],
+          "density": 1.0,
+          "friction": 0.6000000238418579,
+          "halfExtents": [
+            8.0,
+            216.0
+          ],
+          "isTrigger": false,
+          "restitution": 0.0
+        },
+        "Rigidbody2D": {
+          "fixedRotation": false,
+          "gravityScale": 1.0,
+          "type": 0
+        },
+        "Transform": {
+          "localPosition": [
+            -296.0,
+            0.0,
+            0.0
+          ],
+          "localRotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "localScale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      },
+      "id": 78,
+      "name": "WallWest",
+      "parent": 0
+    },
+    {
+      "components": {
+        "RectangleCollider": {
+          "center": [
+            0.0,
+            0.0
+          ],
+          "density": 1.0,
+          "friction": 0.6000000238418579,
+          "halfExtents": [
+            8.0,
+            216.0
+          ],
+          "isTrigger": false,
+          "restitution": 0.0
+        },
+        "Rigidbody2D": {
+          "fixedRotation": false,
+          "gravityScale": 1.0,
+          "type": 0
+        },
+        "Transform": {
+          "localPosition": [
+            296.0,
+            0.0,
+            0.0
+          ],
+          "localRotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "localScale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      },
+      "id": 79,
+      "name": "WallEast",
+      "parent": 0
+    },
+    {
+      "components": {
+        "RectangleCollider": {
+          "center": [
+            0.0,
+            0.0
+          ],
+          "density": 1.0,
+          "friction": 0.6000000238418579,
+          "halfExtents": [
+            8.0,
+            16.0
+          ],
+          "isTrigger": false,
+          "restitution": 0.0
+        },
+        "Rigidbody2D": {
+          "fixedRotation": false,
+          "gravityScale": 1.0,
+          "type": 0
+        },
+        "ShadowCaster2D": {
+          "center": [
+            0.0,
+            0.0
+          ],
+          "halfExtents": [
+            0.5,
+            0.5
+          ],
+          "useCollider": true
+        },
+        "Sprite": {
+          "atlas": "game://sprites/grove.json",
+          "drawMode": 2,
+          "flipX": false,
+          "flipY": false,
+          "normalMap": "",
+          "pixelsPerUnit": 1.0,
+          "size": [
+            16.0,
+            32.0
+          ],
+          "sprite": "ruin_wall",
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "unlit": false
+        },
+        "Transform": {
+          "localPosition": [
+            -119.0,
+            61.0,
+            -0.6000000238418579
+          ],
+          "localRotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "localScale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      },
+      "id": 82,
+      "name": "Pillar",
+      "parent": 0
+    },
+    {
+      "components": {
+        "RectangleCollider": {
+          "center": [
+            0.0,
+            0.0
+          ],
+          "density": 1.0,
+          "friction": 0.6000000238418579,
+          "halfExtents": [
+            8.0,
+            16.0
+          ],
+          "isTrigger": false,
+          "restitution": 0.0
+        },
+        "Rigidbody2D": {
+          "fixedRotation": false,
+          "gravityScale": 1.0,
+          "type": 0
+        },
+        "ShadowCaster2D": {
+          "center": [
+            0.0,
+            0.0
+          ],
+          "halfExtents": [
+            0.5,
+            0.5
+          ],
+          "useCollider": true
+        },
+        "Sprite": {
+          "atlas": "game://sprites/grove.json",
+          "drawMode": 2,
+          "flipX": false,
+          "flipY": false,
+          "normalMap": "",
+          "pixelsPerUnit": 1.0,
+          "size": [
+            16.0,
+            32.0
+          ],
+          "sprite": "ruin_wall",
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "unlit": false
+        },
+        "Transform": {
+          "localPosition": [
+            119.0,
+            61.0,
+            -0.6000000238418579
+          ],
+          "localRotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "localScale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      },
+      "id": 83,
+      "name": "Pillar (1)",
+      "parent": 0
+    },
+    {
+      "components": {
+        "RectangleCollider": {
+          "center": [
+            0.0,
+            0.0
+          ],
+          "density": 1.0,
+          "friction": 0.6000000238418579,
+          "halfExtents": [
+            8.0,
+            16.0
+          ],
+          "isTrigger": false,
+          "restitution": 0.0
+        },
+        "Rigidbody2D": {
+          "fixedRotation": false,
+          "gravityScale": 1.0,
+          "type": 0
+        },
+        "ShadowCaster2D": {
+          "center": [
+            0.0,
+            0.0
+          ],
+          "halfExtents": [
+            0.5,
+            0.5
+          ],
+          "useCollider": true
+        },
+        "Sprite": {
+          "atlas": "game://sprites/grove.json",
+          "drawMode": 2,
+          "flipX": false,
+          "flipY": false,
+          "normalMap": "",
+          "pixelsPerUnit": 1.0,
+          "size": [
+            16.0,
+            32.0
+          ],
+          "sprite": "ruin_wall",
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "unlit": false
+        },
+        "Transform": {
+          "localPosition": [
+            -119.0,
+            -60.0,
+            -0.6000000238418579
+          ],
+          "localRotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "localScale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      },
+      "id": 84,
+      "name": "Pillar (2)",
+      "parent": 0
+    },
+    {
+      "components": {
+        "RectangleCollider": {
+          "center": [
+            0.0,
+            0.0
+          ],
+          "density": 1.0,
+          "friction": 0.6000000238418579,
+          "halfExtents": [
+            8.0,
+            16.0
+          ],
+          "isTrigger": false,
+          "restitution": 0.0
+        },
+        "Rigidbody2D": {
+          "fixedRotation": false,
+          "gravityScale": 1.0,
+          "type": 0
+        },
+        "ShadowCaster2D": {
+          "center": [
+            0.0,
+            0.0
+          ],
+          "halfExtents": [
+            0.5,
+            0.5
+          ],
+          "useCollider": true
+        },
+        "Sprite": {
+          "atlas": "game://sprites/grove.json",
+          "drawMode": 2,
+          "flipX": false,
+          "flipY": false,
+          "normalMap": "",
+          "pixelsPerUnit": 1.0,
+          "size": [
+            16.0,
+            32.0
+          ],
+          "sprite": "ruin_wall",
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "unlit": false
+        },
+        "Transform": {
+          "localPosition": [
+            119.0,
+            -60.0,
+            -0.6000000238418579
+          ],
+          "localRotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "localScale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      },
+      "id": 85,
+      "name": "Pillar (3)",
+      "parent": 0
+    },
+    {
+      "components": {
+        "RectangleCollider": {
+          "center": [
+            0.0,
+            0.0
+          ],
+          "density": 1.0,
+          "friction": 0.6000000238418579,
+          "halfExtents": [
+            8.0,
+            16.0
+          ],
+          "isTrigger": false,
+          "restitution": 0.0
+        },
+        "Rigidbody2D": {
+          "fixedRotation": false,
+          "gravityScale": 1.0,
+          "type": 0
+        },
+        "ShadowCaster2D": {
+          "center": [
+            0.0,
+            0.0
+          ],
+          "halfExtents": [
+            0.5,
+            0.5
+          ],
+          "useCollider": true
+        },
+        "Sprite": {
+          "atlas": "game://sprites/grove.json",
+          "drawMode": 2,
+          "flipX": false,
+          "flipY": false,
+          "normalMap": "",
+          "pixelsPerUnit": 1.0,
+          "size": [
+            16.0,
+            32.0
+          ],
+          "sprite": "ruin_wall",
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "unlit": false
+        },
+        "Transform": {
+          "localPosition": [
+            -209.0,
+            10.0,
+            -0.6000000238418579
+          ],
+          "localRotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "localScale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      },
+      "id": 86,
+      "name": "Pillar (4)",
+      "parent": 0
+    },
+    {
+      "components": {
+        "RectangleCollider": {
+          "center": [
+            0.0,
+            0.0
+          ],
+          "density": 1.0,
+          "friction": 0.6000000238418579,
+          "halfExtents": [
+            8.0,
+            16.0
+          ],
+          "isTrigger": false,
+          "restitution": 0.0
+        },
+        "Rigidbody2D": {
+          "fixedRotation": false,
+          "gravityScale": 1.0,
+          "type": 0
+        },
+        "ShadowCaster2D": {
+          "center": [
+            0.0,
+            0.0
+          ],
+          "halfExtents": [
+            0.5,
+            0.5
+          ],
+          "useCollider": true
+        },
+        "Sprite": {
+          "atlas": "game://sprites/grove.json",
+          "drawMode": 2,
+          "flipX": false,
+          "flipY": false,
+          "normalMap": "",
+          "pixelsPerUnit": 1.0,
+          "size": [
+            16.0,
+            32.0
+          ],
+          "sprite": "ruin_wall",
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "unlit": false
+        },
+        "Transform": {
+          "localPosition": [
+            209.0,
+            10.0,
+            -0.6000000238418579
+          ],
+          "localRotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "localScale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      },
+      "id": 87,
+      "name": "Pillar (5)",
+      "parent": 0
+    },
+    {
+      "components": {
+        "RectangleCollider": {
+          "center": [
+            0.0,
+            0.0
+          ],
+          "density": 1.0,
+          "friction": 0.6000000238418579,
+          "halfExtents": [
+            8.0,
+            16.0
+          ],
+          "isTrigger": false,
+          "restitution": 0.0
+        },
+        "Rigidbody2D": {
+          "fixedRotation": false,
+          "gravityScale": 1.0,
+          "type": 0
+        },
+        "ShadowCaster2D": {
+          "center": [
+            0.0,
+            0.0
+          ],
+          "halfExtents": [
+            0.5,
+            0.5
+          ],
+          "useCollider": true
+        },
+        "Sprite": {
+          "atlas": "game://sprites/grove.json",
+          "drawMode": 2,
+          "flipX": false,
+          "flipY": false,
+          "normalMap": "",
+          "pixelsPerUnit": 1.0,
+          "size": [
+            16.0,
+            32.0
+          ],
+          "sprite": "ruin_wall",
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "unlit": false
+        },
+        "Transform": {
+          "localPosition": [
+            -60.0,
+            125.0,
+            -0.6000000238418579
+          ],
+          "localRotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "localScale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      },
+      "id": 88,
+      "name": "Pillar (6)",
+      "parent": 0
+    },
+    {
+      "components": {
+        "RectangleCollider": {
+          "center": [
+            0.0,
+            0.0
+          ],
+          "density": 1.0,
+          "friction": 0.6000000238418579,
+          "halfExtents": [
+            8.0,
+            16.0
+          ],
+          "isTrigger": false,
+          "restitution": 0.0
+        },
+        "Rigidbody2D": {
+          "fixedRotation": false,
+          "gravityScale": 1.0,
+          "type": 0
+        },
+        "ShadowCaster2D": {
+          "center": [
+            0.0,
+            0.0
+          ],
+          "halfExtents": [
+            0.5,
+            0.5
+          ],
+          "useCollider": true
+        },
+        "Sprite": {
+          "atlas": "game://sprites/grove.json",
+          "drawMode": 2,
+          "flipX": false,
+          "flipY": false,
+          "normalMap": "",
+          "pixelsPerUnit": 1.0,
+          "size": [
+            16.0,
+            32.0
+          ],
+          "sprite": "ruin_wall",
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "unlit": false
+        },
+        "Transform": {
+          "localPosition": [
+            60.0,
+            125.0,
+            -0.6000000238418579
+          ],
+          "localRotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "localScale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      },
+      "id": 89,
+      "name": "Pillar (7)",
+      "parent": 0
+    },
+    {
+      "components": {
+        "RectangleCollider": {
+          "center": [
+            0.0,
+            0.0
+          ],
+          "density": 1.0,
+          "friction": 0.6000000238418579,
+          "halfExtents": [
+            8.0,
+            16.0
+          ],
+          "isTrigger": false,
+          "restitution": 0.0
+        },
+        "Rigidbody2D": {
+          "fixedRotation": false,
+          "gravityScale": 1.0,
+          "type": 0
+        },
+        "ShadowCaster2D": {
+          "center": [
+            0.0,
+            0.0
+          ],
+          "halfExtents": [
+            0.5,
+            0.5
+          ],
+          "useCollider": true
+        },
+        "Sprite": {
+          "atlas": "game://sprites/grove.json",
+          "drawMode": 2,
+          "flipX": false,
+          "flipY": false,
+          "normalMap": "",
+          "pixelsPerUnit": 1.0,
+          "size": [
+            16.0,
+            32.0
+          ],
+          "sprite": "ruin_wall",
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "unlit": false
+        },
+        "Transform": {
+          "localPosition": [
+            -199.0,
+            -129.0,
+            -0.6000000238418579
+          ],
+          "localRotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "localScale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      },
+      "id": 90,
+      "name": "Pillar (8)",
+      "parent": 0
+    },
+    {
+      "components": {
+        "RectangleCollider": {
+          "center": [
+            0.0,
+            0.0
+          ],
+          "density": 1.0,
+          "friction": 0.6000000238418579,
+          "halfExtents": [
+            8.0,
+            16.0
+          ],
+          "isTrigger": false,
+          "restitution": 0.0
+        },
+        "Rigidbody2D": {
+          "fixedRotation": false,
+          "gravityScale": 1.0,
+          "type": 0
+        },
+        "ShadowCaster2D": {
+          "center": [
+            0.0,
+            0.0
+          ],
+          "halfExtents": [
+            0.5,
+            0.5
+          ],
+          "useCollider": true
+        },
+        "Sprite": {
+          "atlas": "game://sprites/grove.json",
+          "drawMode": 2,
+          "flipX": false,
+          "flipY": false,
+          "normalMap": "",
+          "pixelsPerUnit": 1.0,
+          "size": [
+            16.0,
+            32.0
+          ],
+          "sprite": "ruin_wall",
+          "tint": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "unlit": false
+        },
+        "Transform": {
+          "localPosition": [
+            199.0,
+            -129.0,
+            -0.6000000238418579
+          ],
+          "localRotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "localScale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      },
+      "id": 91,
+      "name": "Pillar (9)",
+      "parent": 0
+    }
+  ],
+  "format": "evogine-scene",
+  "systems": [
+    "game.systems.ContactSystem",
+    "game.systems.PlayerSystem",
+    "game.systems.WispSystem",
+    "game.systems.EmberSystem",
+    "game.systems.ShrineSystem",
+    "game.systems.GateSystem",
+    "game.systems.FxSystem",
+    "game.systems.HudSystem",
+    "game.systems.LabelSystem",
+    "game.systems.MusicSystem"
+  ],
+  "version": 1
+}

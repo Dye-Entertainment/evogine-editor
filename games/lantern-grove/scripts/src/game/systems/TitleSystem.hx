@@ -38,7 +38,9 @@ class TitleSystem extends System {
 		for (i in 0...options.length) {
 			var label = options[i] == Entity.NONE ? null : Label.of(options[i]);
 			if (label != null && !enabled[i]) {
-				label.color.w = 0.35;
+				label.color.x *= 0.4;
+				label.color.y *= 0.4;
+				label.color.z *= 0.4;
 			}
 		}
 	}

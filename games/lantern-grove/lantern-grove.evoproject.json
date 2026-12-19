@@ -1,37 +1,37 @@
 {
-  "format": "evogine-project",
-  "version": 1,
-  "name": "Lantern Grove",
-  "mounts": {
-    "game": "resources"
-  },
-  "templateFolders": [
-    "component_templates"
-  ],
-  "scenesFolder": "resources/scenes",
-  "prefabsFolder": "resources/prefabs",
-  "scriptsFolder": "scripts/src",
-  "systemsPackage": "game.systems",
-  "startScene": "resources/scenes/smoke.scene.json",
-  "compileScripts": {
-    "command": "haxe build.hxml",
-    "workingDirectory": "scripts"
-  },
+  "buildBeforePlay": "scripts",
   "buildGame": {
     "command": "cmake --build build-linux",
     "workingDirectory": "."
   },
-  "buildBeforePlay": "scripts",
+  "cameraView": [
+    256.0,
+    224.0
+  ],
+  "codeEditor": "",
+  "compileScripts": {
+    "command": "haxe build.hxml",
+    "workingDirectory": "scripts"
+  },
+  "format": "evogine-project",
   "game": {
-    "executable": "build-linux/Debug/lantern-grove",
-    "workingDirectory": "build-linux",
     "arguments": "",
     "environment": "EVOGINE_SCENE=${sceneAsset}",
-    "saveBeforePlay": true
+    "executable": "build-linux/Debug/lantern-grove",
+    "saveBeforePlay": true,
+    "workingDirectory": "build-linux"
   },
-  "codeEditor": "",
-  "cameraView": [
-    256,
-    224
-  ]
+  "mounts": {
+    "game": "resources"
+  },
+  "name": "Lantern Grove",
+  "prefabsFolder": "resources/prefabs",
+  "scenesFolder": "resources/scenes",
+  "scriptsFolder": "scripts/src",
+  "startScene": "resources/scenes/title.scene.json",
+  "systemsPackage": "game.systems",
+  "templateFolders": [
+    "component_templates"
+  ],
+  "version": 1
 }

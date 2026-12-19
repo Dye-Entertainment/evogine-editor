@@ -4,6 +4,7 @@ import components.CameraController;
 import components.Label;
 import components.Name;
 import components.Sprite;
+import components.SceneInfo;
 import components.Transform;
 import evogine.ecs.Entity;
 import evogine.ecs.System;
@@ -42,6 +43,11 @@ class HudSystem extends System {
 		shrineLabel = label("HudShrines", 124, 100, 2, 1, [0.9, 0.9, 1, 1]);
 		hintLabel = label("HudHint", 0, -92, 1, 1, [1, 1, 1, 1]);
 		toastLabel = label("HudToast", 0, 40, 1, 2, [1, 0.9, 0.6, 1]);
+		for (info in SceneInfo.all()) {
+			if (info.title != "") {
+				toast(info.title, 2.5);
+			}
+		}
 	}
 
 	function label(name:String, x:Float, y:Float, align:Int, scale:Float, color:Array<Float>):Entity {

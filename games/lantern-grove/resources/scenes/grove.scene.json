@@ -5,11 +5,9 @@
         "SceneInfo": {
           "ambient": 0.25,
           "music": "game://sounds/music_grove.wav",
-          "title": "THEGROVE"
+          "title": "THE GROVE"
         },
         "Transform": {
-          "hierarchyDepth": 0,
-          "isDirty": false,
           "localPosition": [
             0.0,
             0.0,
@@ -25,22 +23,6 @@
             1.0,
             1.0,
             1.0
-          ],
-          "worldPosition": [
-            0.0,
-            0.0,
-            0.0
-          ],
-          "worldRotation": [
-            0.0,
-            0.0,
-            0.0,
-            1.0
-          ],
-          "worldScale": [
-            0.0,
-            0.0,
-            0.0
           ]
         }
       },
@@ -59,8 +41,6 @@
           "intensity": 0.3499999940395355
         },
         "Transform": {
-          "hierarchyDepth": 0,
-          "isDirty": false,
           "localPosition": [
             0.0,
             0.0,
@@ -76,22 +56,6 @@
             1.0,
             1.0,
             1.0
-          ],
-          "worldPosition": [
-            0.0,
-            0.0,
-            0.0
-          ],
-          "worldRotation": [
-            0.0,
-            0.0,
-            0.0,
-            1.0
-          ],
-          "worldScale": [
-            0.0,
-            0.0,
-            0.0
           ]
         }
       },
@@ -106,8 +70,6 @@
           "drawMode": 2,
           "flipX": false,
           "flipY": false,
-          "loadedAtlasHash": 0,
-          "loadedNormalMapHash": 0,
           "normalMap": "",
           "pixelsPerUnit": 1.0,
           "size": [
@@ -115,7 +77,6 @@
             400.0
           ],
           "sprite": "grass_0",
-          "spriteIndex": -1,
           "tint": [
             1.0,
             1.0,
@@ -125,8 +86,6 @@
           "unlit": false
         },
         "Transform": {
-          "hierarchyDepth": 0,
-          "isDirty": false,
           "localPosition": [
             0.0,
             0.0,
@@ -142,22 +101,6 @@
             1.0,
             1.0,
             1.0
-          ],
-          "worldPosition": [
-            0.0,
-            0.0,
-            0.0
-          ],
-          "worldRotation": [
-            0.0,
-            0.0,
-            0.0,
-            1.0
-          ],
-          "worldScale": [
-            0.0,
-            0.0,
-            0.0
           ]
         }
       },
@@ -189,30 +132,14 @@
             0.0,
             0.0
           ],
-          "focus": [
-            0.0,
-            0.0,
-            0.0
-          ],
           "followSpeed": 6.0,
-          "isInitialized": false,
           "lookAheadMaxDistance": 0.0,
-          "lookAheadOffset": [
-            0.0,
-            0.0,
-            0.0
-          ],
           "lookAheadSeconds": 0.0,
           "lookAheadSpeed": 3.0,
           "offset": [
             0.0,
             0.0,
             -10.0
-          ],
-          "previousTargetPosition": [
-            0.0,
-            0.0,
-            0.0
           ],
           "shake": 0.0,
           "shakeDecay": 1.0,
@@ -223,7 +150,6 @@
             0.5
           ],
           "shakeMaxRollDegrees": 5.0,
-          "shakeTime": 0.0,
           "target": 18446744073709551615,
           "targetZoom": 1.0,
           "zoom": 1.0,
@@ -234,8 +160,6 @@
           "zNear": 0.10000000149011612
         },
         "Transform": {
-          "hierarchyDepth": 0,
-          "isDirty": false,
           "localPosition": [
             0.0,
             0.0,
@@ -251,22 +175,6 @@
             1.0,
             1.0,
             1.0
-          ],
-          "worldPosition": [
-            0.0,
-            0.0,
-            0.0
-          ],
-          "worldRotation": [
-            0.0,
-            0.0,
-            0.0,
-            1.0
-          ],
-          "worldScale": [
-            0.0,
-            0.0,
-            0.0
           ]
         }
       },
@@ -292,7 +200,6 @@
           "speed": 72.0
         },
         "Rigidbody2D": {
-          "bodyId": 0,
           "fixedRotation": true,
           "gravityScale": 0.0,
           "type": 1
@@ -302,8 +209,6 @@
           "drawMode": 0,
           "flipX": false,
           "flipY": false,
-          "loadedAtlasHash": 0,
-          "loadedNormalMapHash": 0,
           "normalMap": "",
           "pixelsPerUnit": 1.0,
           "size": [
@@ -311,7 +216,6 @@
             0.0
           ],
           "sprite": "keeper_idle_0",
-          "spriteIndex": -1,
           "tint": [
             1.0,
             1.0,
@@ -322,16 +226,11 @@
         },
         "SpriteAnimator": {
           "animation": "Idle",
-          "animationIndex": -1,
-          "finished": false,
           "playing": true,
-          "resolvedAnimationHash": 0,
           "speed": 1.0,
           "time": 0.0
         },
         "Transform": {
-          "hierarchyDepth": 0,
-          "isDirty": false,
           "localPosition": [
             -40.0,
             0.0,
@@ -347,22 +246,6 @@
             1.0,
             1.0,
             1.0
-          ],
-          "worldPosition": [
-            0.0,
-            0.0,
-            0.0
-          ],
-          "worldRotation": [
-            0.0,
-            0.0,
-            0.0,
-            1.0
-          ],
-          "worldScale": [
-            0.0,
-            0.0,
-            0.0
           ]
         }
       },
@@ -385,8 +268,6 @@
           "radius": 90.0
         },
         "Transform": {
-          "hierarchyDepth": 0,
-          "isDirty": false,
           "localPosition": [
             6.0,
             -2.0,
@@ -402,22 +283,6 @@
             1.0,
             1.0,
             1.0
-          ],
-          "worldPosition": [
-            0.0,
-            0.0,
-            0.0
-          ],
-          "worldRotation": [
-            0.0,
-            0.0,
-            0.0,
-            1.0
-          ],
-          "worldScale": [
-            0.0,
-            0.0,
-            0.0
           ]
         }
       },
@@ -431,8 +296,6 @@
           "id": "start"
         },
         "Transform": {
-          "hierarchyDepth": 0,
-          "isDirty": false,
           "localPosition": [
             -232.0,
             -144.0,
@@ -448,22 +311,6 @@
             1.0,
             1.0,
             1.0
-          ],
-          "worldPosition": [
-            0.0,
-            0.0,
-            0.0
-          ],
-          "worldRotation": [
-            0.0,
-            0.0,
-            0.0,
-            1.0
-          ],
-          "worldScale": [
-            0.0,
-            0.0,
-            0.0
           ]
         }
       },
@@ -488,7 +335,6 @@
           "restitution": 0.0
         },
         "Rigidbody2D": {
-          "bodyId": 0,
           "fixedRotation": false,
           "gravityScale": 1.0,
           "type": 0
@@ -509,8 +355,6 @@
           "drawMode": 0,
           "flipX": false,
           "flipY": false,
-          "loadedAtlasHash": 0,
-          "loadedNormalMapHash": 0,
           "normalMap": "",
           "pixelsPerUnit": 1.0,
           "size": [
@@ -518,7 +362,6 @@
             0.0
           ],
           "sprite": "tree",
-          "spriteIndex": -1,
           "tint": [
             1.0,
             1.0,
@@ -528,8 +371,6 @@
           "unlit": false
         },
         "Transform": {
-          "hierarchyDepth": 0,
-          "isDirty": false,
           "localPosition": [
             -266.0,
             186.0,
@@ -545,22 +386,6 @@
             1.0,
             1.0,
             1.0
-          ],
-          "worldPosition": [
-            0.0,
-            0.0,
-            0.0
-          ],
-          "worldRotation": [
-            0.0,
-            0.0,
-            0.0,
-            1.0
-          ],
-          "worldScale": [
-            0.0,
-            0.0,
-            0.0
           ]
         }
       },
@@ -585,7 +410,6 @@
           "restitution": 0.0
         },
         "Rigidbody2D": {
-          "bodyId": 0,
           "fixedRotation": false,
           "gravityScale": 1.0,
           "type": 0
@@ -606,8 +430,6 @@
           "drawMode": 0,
           "flipX": false,
           "flipY": false,
-          "loadedAtlasHash": 0,
-          "loadedNormalMapHash": 0,
           "normalMap": "",
           "pixelsPerUnit": 1.0,
           "size": [
@@ -615,7 +437,6 @@
             0.0
           ],
           "sprite": "tree",
-          "spriteIndex": -1,
           "tint": [
             1.0,
             1.0,
@@ -625,8 +446,6 @@
           "unlit": false
         },
         "Transform": {
-          "hierarchyDepth": 0,
-          "isDirty": false,
           "localPosition": [
             -266.0,
             -188.0,
@@ -642,22 +461,6 @@
             1.0,
             1.0,
             1.0
-          ],
-          "worldPosition": [
-            0.0,
-            0.0,
-            0.0
-          ],
-          "worldRotation": [
-            0.0,
-            0.0,
-            0.0,
-            1.0
-          ],
-          "worldScale": [
-            0.0,
-            0.0,
-            0.0
           ]
         }
       },
@@ -682,7 +485,6 @@
           "restitution": 0.0
         },
         "Rigidbody2D": {
-          "bodyId": 0,
           "fixedRotation": false,
           "gravityScale": 1.0,
           "type": 0
@@ -703,8 +505,6 @@
           "drawMode": 0,
           "flipX": false,
           "flipY": false,
-          "loadedAtlasHash": 0,
-          "loadedNormalMapHash": 0,
           "normalMap": "",
           "pixelsPerUnit": 1.0,
           "size": [
@@ -712,7 +512,6 @@
             0.0
           ],
           "sprite": "tree",
-          "spriteIndex": -1,
           "tint": [
             1.0,
             1.0,
@@ -722,8 +521,6 @@
           "unlit": false
         },
         "Transform": {
-          "hierarchyDepth": 0,
-          "isDirty": false,
           "localPosition": [
             -216.0,
             186.0,
@@ -739,22 +536,6 @@
             1.0,
             1.0,
             1.0
-          ],
-          "worldPosition": [
-            0.0,
-            0.0,
-            0.0
-          ],
-          "worldRotation": [
-            0.0,
-            0.0,
-            0.0,
-            1.0
-          ],
-          "worldScale": [
-            0.0,
-            0.0,
-            0.0
           ]
         }
       },
@@ -779,7 +560,6 @@
           "restitution": 0.0
         },
         "Rigidbody2D": {
-          "bodyId": 0,
           "fixedRotation": false,
           "gravityScale": 1.0,
           "type": 0
@@ -800,8 +580,6 @@
           "drawMode": 0,
           "flipX": false,
           "flipY": false,
-          "loadedAtlasHash": 0,
-          "loadedNormalMapHash": 0,
           "normalMap": "",
           "pixelsPerUnit": 1.0,
           "size": [
@@ -809,7 +587,6 @@
             0.0
           ],
           "sprite": "tree",
-          "spriteIndex": -1,
           "tint": [
             1.0,
             1.0,
@@ -819,8 +596,6 @@
           "unlit": false
         },
         "Transform": {
-          "hierarchyDepth": 0,
-          "isDirty": false,
           "localPosition": [
             -216.0,
             -188.0,
@@ -836,22 +611,6 @@
             1.0,
             1.0,
             1.0
-          ],
-          "worldPosition": [
-            0.0,
-            0.0,
-            0.0
-          ],
-          "worldRotation": [
-            0.0,
-            0.0,
-            0.0,
-            1.0
-          ],
-          "worldScale": [
-            0.0,
-            0.0,
-            0.0
           ]
         }
       },
@@ -876,7 +635,6 @@
           "restitution": 0.0
         },
         "Rigidbody2D": {
-          "bodyId": 0,
           "fixedRotation": false,
           "gravityScale": 1.0,
           "type": 0
@@ -897,8 +655,6 @@
           "drawMode": 0,
           "flipX": false,
           "flipY": false,
-          "loadedAtlasHash": 0,
-          "loadedNormalMapHash": 0,
           "normalMap": "",
           "pixelsPerUnit": 1.0,
           "size": [
@@ -906,7 +662,6 @@
             0.0
           ],
           "sprite": "tree",
-          "spriteIndex": -1,
           "tint": [
             1.0,
             1.0,
@@ -916,8 +671,6 @@
           "unlit": false
         },
         "Transform": {
-          "hierarchyDepth": 0,
-          "isDirty": false,
           "localPosition": [
             -169.0,
             186.0,
@@ -933,22 +686,6 @@
             1.0,
             1.0,
             1.0
-          ],
-          "worldPosition": [
-            0.0,
-            0.0,
-            0.0
-          ],
-          "worldRotation": [
-            0.0,
-            0.0,
-            0.0,
-            1.0
-          ],
-          "worldScale": [
-            0.0,
-            0.0,
-            0.0
           ]
         }
       },
@@ -973,7 +710,6 @@
           "restitution": 0.0
         },
         "Rigidbody2D": {
-          "bodyId": 0,
           "fixedRotation": false,
           "gravityScale": 1.0,
           "type": 0
@@ -994,8 +730,6 @@
           "drawMode": 0,
           "flipX": false,
           "flipY": false,
-          "loadedAtlasHash": 0,
-          "loadedNormalMapHash": 0,
           "normalMap": "",
           "pixelsPerUnit": 1.0,
           "size": [
@@ -1003,7 +737,6 @@
             0.0
           ],
           "sprite": "tree",
-          "spriteIndex": -1,
           "tint": [
             1.0,
             1.0,
@@ -1013,8 +746,6 @@
           "unlit": false
         },
         "Transform": {
-          "hierarchyDepth": 0,
-          "isDirty": false,
           "localPosition": [
             -169.0,
             -188.0,
@@ -1030,22 +761,6 @@
             1.0,
             1.0,
             1.0
-          ],
-          "worldPosition": [
-            0.0,
-            0.0,
-            0.0
-          ],
-          "worldRotation": [
-            0.0,
-            0.0,
-            0.0,
-            1.0
-          ],
-          "worldScale": [
-            0.0,
-            0.0,
-            0.0
           ]
         }
       },
@@ -1070,7 +785,6 @@
           "restitution": 0.0
         },
         "Rigidbody2D": {
-          "bodyId": 0,
           "fixedRotation": false,
           "gravityScale": 1.0,
           "type": 0
@@ -1091,8 +805,6 @@
           "drawMode": 0,
           "flipX": false,
           "flipY": false,
-          "loadedAtlasHash": 0,
-          "loadedNormalMapHash": 0,
           "normalMap": "",
           "pixelsPerUnit": 1.0,
           "size": [
@@ -1100,7 +812,6 @@
             0.0
           ],
           "sprite": "tree",
-          "spriteIndex": -1,
           "tint": [
             1.0,
             1.0,
@@ -1110,8 +821,6 @@
           "unlit": false
         },
         "Transform": {
-          "hierarchyDepth": 0,
-          "isDirty": false,
           "localPosition": [
             -121.0,
             186.0,
@@ -1127,22 +836,6 @@
             1.0,
             1.0,
             1.0
-          ],
-          "worldPosition": [
-            0.0,
-            0.0,
-            0.0
-          ],
-          "worldRotation": [
-            0.0,
-            0.0,
-            0.0,
-            1.0
-          ],
-          "worldScale": [
-            0.0,
-            0.0,
-            0.0
           ]
         }
       },
@@ -1167,7 +860,6 @@
           "restitution": 0.0
         },
         "Rigidbody2D": {
-          "bodyId": 0,
           "fixedRotation": false,
           "gravityScale": 1.0,
           "type": 0
@@ -1188,8 +880,6 @@
           "drawMode": 0,
           "flipX": false,
           "flipY": false,
-          "loadedAtlasHash": 0,
-          "loadedNormalMapHash": 0,
           "normalMap": "",
           "pixelsPerUnit": 1.0,
           "size": [
@@ -1197,7 +887,6 @@
             0.0
           ],
           "sprite": "tree",
-          "spriteIndex": -1,
           "tint": [
             1.0,
             1.0,
@@ -1207,8 +896,6 @@
           "unlit": false
         },
         "Transform": {
-          "hierarchyDepth": 0,
-          "isDirty": false,
           "localPosition": [
             -121.0,
             -188.0,
@@ -1224,22 +911,6 @@
             1.0,
             1.0,
             1.0
-          ],
-          "worldPosition": [
-            0.0,
-            0.0,
-            0.0
-          ],
-          "worldRotation": [
-            0.0,
-            0.0,
-            0.0,
-            1.0
-          ],
-          "worldScale": [
-            0.0,
-            0.0,
-            0.0
           ]
         }
       },
@@ -1264,7 +935,6 @@
           "restitution": 0.0
         },
         "Rigidbody2D": {
-          "bodyId": 0,
           "fixedRotation": false,
           "gravityScale": 1.0,
           "type": 0
@@ -1285,8 +955,6 @@
           "drawMode": 0,
           "flipX": false,
           "flipY": false,
-          "loadedAtlasHash": 0,
-          "loadedNormalMapHash": 0,
           "normalMap": "",
           "pixelsPerUnit": 1.0,
           "size": [
@@ -1294,7 +962,6 @@
             0.0
           ],
           "sprite": "tree",
-          "spriteIndex": -1,
           "tint": [
             1.0,
             1.0,
@@ -1304,8 +971,6 @@
           "unlit": false
         },
         "Transform": {
-          "hierarchyDepth": 0,
-          "isDirty": false,
           "localPosition": [
             -73.0,
             186.0,
@@ -1321,22 +986,6 @@
             1.0,
             1.0,
             1.0
-          ],
-          "worldPosition": [
-            0.0,
-            0.0,
-            0.0
-          ],
-          "worldRotation": [
-            0.0,
-            0.0,
-            0.0,
-            1.0
-          ],
-          "worldScale": [
-            0.0,
-            0.0,
-            0.0
           ]
         }
       },
@@ -1361,7 +1010,6 @@
           "restitution": 0.0
         },
         "Rigidbody2D": {
-          "bodyId": 0,
           "fixedRotation": false,
           "gravityScale": 1.0,
           "type": 0
@@ -1382,8 +1030,6 @@
           "drawMode": 0,
           "flipX": false,
           "flipY": false,
-          "loadedAtlasHash": 0,
-          "loadedNormalMapHash": 0,
           "normalMap": "",
           "pixelsPerUnit": 1.0,
           "size": [
@@ -1391,7 +1037,6 @@
             0.0
           ],
           "sprite": "tree",
-          "spriteIndex": -1,
           "tint": [
             1.0,
             1.0,
@@ -1401,8 +1046,6 @@
           "unlit": false
         },
         "Transform": {
-          "hierarchyDepth": 0,
-          "isDirty": false,
           "localPosition": [
             -73.0,
             -188.0,
@@ -1418,22 +1061,6 @@
             1.0,
             1.0,
             1.0
-          ],
-          "worldPosition": [
-            0.0,
-            0.0,
-            0.0
-          ],
-          "worldRotation": [
-            0.0,
-            0.0,
-            0.0,
-            1.0
-          ],
-          "worldScale": [
-            0.0,
-            0.0,
-            0.0
           ]
         }
       },
@@ -1458,7 +1085,6 @@
           "restitution": 0.0
         },
         "Rigidbody2D": {
-          "bodyId": 0,
           "fixedRotation": false,
           "gravityScale": 1.0,
           "type": 0
@@ -1479,8 +1105,6 @@
           "drawMode": 0,
           "flipX": false,
           "flipY": false,
-          "loadedAtlasHash": 0,
-          "loadedNormalMapHash": 0,
           "normalMap": "",
           "pixelsPerUnit": 1.0,
           "size": [
@@ -1488,7 +1112,6 @@
             0.0
           ],
           "sprite": "tree",
-          "spriteIndex": -1,
           "tint": [
             1.0,
             1.0,
@@ -1498,8 +1121,6 @@
           "unlit": false
         },
         "Transform": {
-          "hierarchyDepth": 0,
-          "isDirty": false,
           "localPosition": [
             -25.0,
             -188.0,
@@ -1515,22 +1136,6 @@
             1.0,
             1.0,
             1.0
-          ],
-          "worldPosition": [
-            0.0,
-            0.0,
-            0.0
-          ],
-          "worldRotation": [
-            0.0,
-            0.0,
-            0.0,
-            1.0
-          ],
-          "worldScale": [
-            0.0,
-            0.0,
-            0.0
           ]
         }
       },
@@ -1555,7 +1160,6 @@
           "restitution": 0.0
         },
         "Rigidbody2D": {
-          "bodyId": 0,
           "fixedRotation": false,
           "gravityScale": 1.0,
           "type": 0
@@ -1576,8 +1180,6 @@
           "drawMode": 0,
           "flipX": false,
           "flipY": false,
-          "loadedAtlasHash": 0,
-          "loadedNormalMapHash": 0,
           "normalMap": "",
           "pixelsPerUnit": 1.0,
           "size": [
@@ -1585,7 +1187,6 @@
             0.0
           ],
           "sprite": "tree",
-          "spriteIndex": -1,
           "tint": [
             1.0,
             1.0,
@@ -1595,8 +1196,6 @@
           "unlit": false
         },
         "Transform": {
-          "hierarchyDepth": 0,
-          "isDirty": false,
           "localPosition": [
             25.0,
             -188.0,
@@ -1612,22 +1211,6 @@
             1.0,
             1.0,
             1.0
-          ],
-          "worldPosition": [
-            0.0,
-            0.0,
-            0.0
-          ],
-          "worldRotation": [
-            0.0,
-            0.0,
-            0.0,
-            1.0
-          ],
-          "worldScale": [
-            0.0,
-            0.0,
-            0.0
           ]
         }
       },
@@ -1652,7 +1235,6 @@
           "restitution": 0.0
         },
         "Rigidbody2D": {
-          "bodyId": 0,
           "fixedRotation": false,
           "gravityScale": 1.0,
           "type": 0
@@ -1673,8 +1255,6 @@
           "drawMode": 0,
           "flipX": false,
           "flipY": false,
-          "loadedAtlasHash": 0,
-          "loadedNormalMapHash": 0,
           "normalMap": "",
           "pixelsPerUnit": 1.0,
           "size": [
@@ -1682,7 +1262,6 @@
             0.0
           ],
           "sprite": "tree",
-          "spriteIndex": -1,
           "tint": [
             1.0,
             1.0,
@@ -1692,8 +1271,6 @@
           "unlit": false
         },
         "Transform": {
-          "hierarchyDepth": 0,
-          "isDirty": false,
           "localPosition": [
             73.0,
             186.0,
@@ -1709,22 +1286,6 @@
             1.0,
             1.0,
             1.0
-          ],
-          "worldPosition": [
-            0.0,
-            0.0,
-            0.0
-          ],
-          "worldRotation": [
-            0.0,
-            0.0,
-            0.0,
-            1.0
-          ],
-          "worldScale": [
-            0.0,
-            0.0,
-            0.0
           ]
         }
       },
@@ -1749,7 +1310,6 @@
           "restitution": 0.0
         },
         "Rigidbody2D": {
-          "bodyId": 0,
           "fixedRotation": false,
           "gravityScale": 1.0,
           "type": 0
@@ -1770,8 +1330,6 @@
           "drawMode": 0,
           "flipX": false,
           "flipY": false,
-          "loadedAtlasHash": 0,
-          "loadedNormalMapHash": 0,
           "normalMap": "",
           "pixelsPerUnit": 1.0,
           "size": [
@@ -1779,7 +1337,6 @@
             0.0
           ],
           "sprite": "tree",
-          "spriteIndex": -1,
           "tint": [
             1.0,
             1.0,
@@ -1789,8 +1346,6 @@
           "unlit": false
         },
         "Transform": {
-          "hierarchyDepth": 0,
-          "isDirty": false,
           "localPosition": [
             73.0,
             -188.0,
@@ -1806,22 +1361,6 @@
             1.0,
             1.0,
             1.0
-          ],
-          "worldPosition": [
-            0.0,
-            0.0,
-            0.0
-          ],
-          "worldRotation": [
-            0.0,
-            0.0,
-            0.0,
-            1.0
-          ],
-          "worldScale": [
-            0.0,
-            0.0,
-            0.0
           ]
         }
       },
@@ -1846,7 +1385,6 @@
           "restitution": 0.0
         },
         "Rigidbody2D": {
-          "bodyId": 0,
           "fixedRotation": false,
           "gravityScale": 1.0,
           "type": 0
@@ -1867,8 +1405,6 @@
           "drawMode": 0,
           "flipX": false,
           "flipY": false,
-          "loadedAtlasHash": 0,
-          "loadedNormalMapHash": 0,
           "normalMap": "",
           "pixelsPerUnit": 1.0,
           "size": [
@@ -1876,7 +1412,6 @@
             0.0
           ],
           "sprite": "tree",
-          "spriteIndex": -1,
           "tint": [
             1.0,
             1.0,
@@ -1886,8 +1421,6 @@
           "unlit": false
         },
         "Transform": {
-          "hierarchyDepth": 0,
-          "isDirty": false,
           "localPosition": [
             121.0,
             186.0,
@@ -1903,22 +1436,6 @@
             1.0,
             1.0,
             1.0
-          ],
-          "worldPosition": [
-            0.0,
-            0.0,
-            0.0
-          ],
-          "worldRotation": [
-            0.0,
-            0.0,
-            0.0,
-            1.0
-          ],
-          "worldScale": [
-            0.0,
-            0.0,
-            0.0
           ]
         }
       },
@@ -1943,7 +1460,6 @@
           "restitution": 0.0
         },
         "Rigidbody2D": {
-          "bodyId": 0,
           "fixedRotation": false,
           "gravityScale": 1.0,
           "type": 0
@@ -1964,8 +1480,6 @@
           "drawMode": 0,
           "flipX": false,
           "flipY": false,
-          "loadedAtlasHash": 0,
-          "loadedNormalMapHash": 0,
           "normalMap": "",
           "pixelsPerUnit": 1.0,
           "size": [
@@ -1973,7 +1487,6 @@
             0.0
           ],
           "sprite": "tree",
-          "spriteIndex": -1,
           "tint": [
             1.0,
             1.0,
@@ -1983,8 +1496,6 @@
           "unlit": false
         },
         "Transform": {
-          "hierarchyDepth": 0,
-          "isDirty": false,
           "localPosition": [
             121.0,
             -188.0,
@@ -2000,22 +1511,6 @@
             1.0,
             1.0,
             1.0
-          ],
-          "worldPosition": [
-            0.0,
-            0.0,
-            0.0
-          ],
-          "worldRotation": [
-            0.0,
-            0.0,
-            0.0,
-            1.0
-          ],
-          "worldScale": [
-            0.0,
-            0.0,
-            0.0
           ]
         }
       },
@@ -2040,7 +1535,6 @@
           "restitution": 0.0
         },
         "Rigidbody2D": {
-          "bodyId": 0,
           "fixedRotation": false,
           "gravityScale": 1.0,
           "type": 0
@@ -2061,8 +1555,6 @@
           "drawMode": 0,
           "flipX": false,
           "flipY": false,
-          "loadedAtlasHash": 0,
-          "loadedNormalMapHash": 0,
           "normalMap": "",
           "pixelsPerUnit": 1.0,
           "size": [
@@ -2070,7 +1562,6 @@
             0.0
           ],
           "sprite": "tree",
-          "spriteIndex": -1,
           "tint": [
             1.0,
             1.0,
@@ -2080,8 +1571,6 @@
           "unlit": false
         },
         "Transform": {
-          "hierarchyDepth": 0,
-          "isDirty": false,
           "localPosition": [
             169.0,
             186.0,
@@ -2097,22 +1586,6 @@
             1.0,
             1.0,
             1.0
-          ],
-          "worldPosition": [
-            0.0,
-            0.0,
-            0.0
-          ],
-          "worldRotation": [
-            0.0,
-            0.0,
-            0.0,
-            1.0
-          ],
-          "worldScale": [
-            0.0,
-            0.0,
-            0.0
           ]
         }
       },
@@ -2137,7 +1610,6 @@
           "restitution": 0.0
         },
         "Rigidbody2D": {
-          "bodyId": 0,
           "fixedRotation": false,
           "gravityScale": 1.0,
           "type": 0
@@ -2158,8 +1630,6 @@
           "drawMode": 0,
           "flipX": false,
           "flipY": false,
-          "loadedAtlasHash": 0,
-          "loadedNormalMapHash": 0,
           "normalMap": "",
           "pixelsPerUnit": 1.0,
           "size": [
@@ -2167,7 +1637,6 @@
             0.0
           ],
           "sprite": "tree",
-          "spriteIndex": -1,
           "tint": [
             1.0,
             1.0,
@@ -2177,8 +1646,6 @@
           "unlit": false
         },
         "Transform": {
-          "hierarchyDepth": 0,
-          "isDirty": false,
           "localPosition": [
             169.0,
             -188.0,
@@ -2194,22 +1661,6 @@
             1.0,
             1.0,
             1.0
-          ],
-          "worldPosition": [
-            0.0,
-            0.0,
-            0.0
-          ],
-          "worldRotation": [
-            0.0,
-            0.0,
-            0.0,
-            1.0
-          ],
-          "worldScale": [
-            0.0,
-            0.0,
-            0.0
           ]
         }
       },
@@ -2234,7 +1685,6 @@
           "restitution": 0.0
         },
         "Rigidbody2D": {
-          "bodyId": 0,
           "fixedRotation": false,
           "gravityScale": 1.0,
           "type": 0
@@ -2255,8 +1705,6 @@
           "drawMode": 0,
           "flipX": false,
           "flipY": false,
-          "loadedAtlasHash": 0,
-          "loadedNormalMapHash": 0,
           "normalMap": "",
           "pixelsPerUnit": 1.0,
           "size": [
@@ -2264,7 +1712,6 @@
             0.0
           ],
           "sprite": "tree",
-          "spriteIndex": -1,
           "tint": [
             1.0,
             1.0,
@@ -2274,8 +1721,6 @@
           "unlit": false
         },
         "Transform": {
-          "hierarchyDepth": 0,
-          "isDirty": false,
           "localPosition": [
             216.0,
             186.0,
@@ -2291,22 +1736,6 @@
             1.0,
             1.0,
             1.0
-          ],
-          "worldPosition": [
-            0.0,
-            0.0,
-            0.0
-          ],
-          "worldRotation": [
-            0.0,
-            0.0,
-            0.0,
-            1.0
-          ],
-          "worldScale": [
-            0.0,
-            0.0,
-            0.0
           ]
         }
       },
@@ -2331,7 +1760,6 @@
           "restitution": 0.0
         },
         "Rigidbody2D": {
-          "bodyId": 0,
           "fixedRotation": false,
           "gravityScale": 1.0,
           "type": 0
@@ -2352,8 +1780,6 @@
           "drawMode": 0,
           "flipX": false,
           "flipY": false,
-          "loadedAtlasHash": 0,
-          "loadedNormalMapHash": 0,
           "normalMap": "",
           "pixelsPerUnit": 1.0,
           "size": [
@@ -2361,7 +1787,6 @@
             0.0
           ],
           "sprite": "tree",
-          "spriteIndex": -1,
           "tint": [
             1.0,
             1.0,
@@ -2371,8 +1796,6 @@
           "unlit": false
         },
         "Transform": {
-          "hierarchyDepth": 0,
-          "isDirty": false,
           "localPosition": [
             216.0,
             -188.0,
@@ -2388,22 +1811,6 @@
             1.0,
             1.0,
             1.0
-          ],
-          "worldPosition": [
-            0.0,
-            0.0,
-            0.0
-          ],
-          "worldRotation": [
-            0.0,
-            0.0,
-            0.0,
-            1.0
-          ],
-          "worldScale": [
-            0.0,
-            0.0,
-            0.0
           ]
         }
       },
@@ -2428,7 +1835,6 @@
           "restitution": 0.0
         },
         "Rigidbody2D": {
-          "bodyId": 0,
           "fixedRotation": false,
           "gravityScale": 1.0,
           "type": 0
@@ -2449,8 +1855,6 @@
           "drawMode": 0,
           "flipX": false,
           "flipY": false,
-          "loadedAtlasHash": 0,
-          "loadedNormalMapHash": 0,
           "normalMap": "",
           "pixelsPerUnit": 1.0,
           "size": [
@@ -2458,7 +1862,6 @@
             0.0
           ],
           "sprite": "tree",
-          "spriteIndex": -1,
           "tint": [
             1.0,
             1.0,
@@ -2468,8 +1871,6 @@
           "unlit": false
         },
         "Transform": {
-          "hierarchyDepth": 0,
-          "isDirty": false,
           "localPosition": [
             266.0,
             186.0,
@@ -2485,22 +1886,6 @@
             1.0,
             1.0,
             1.0
-          ],
-          "worldPosition": [
-            0.0,
-            0.0,
-            0.0
-          ],
-          "worldRotation": [
-            0.0,
-            0.0,
-            0.0,
-            1.0
-          ],
-          "worldScale": [
-            0.0,
-            0.0,
-            0.0
           ]
         }
       },
@@ -2525,7 +1910,6 @@
           "restitution": 0.0
         },
         "Rigidbody2D": {
-          "bodyId": 0,
           "fixedRotation": false,
           "gravityScale": 1.0,
           "type": 0
@@ -2546,8 +1930,6 @@
           "drawMode": 0,
           "flipX": false,
           "flipY": false,
-          "loadedAtlasHash": 0,
-          "loadedNormalMapHash": 0,
           "normalMap": "",
           "pixelsPerUnit": 1.0,
           "size": [
@@ -2555,7 +1937,6 @@
             0.0
           ],
           "sprite": "tree",
-          "spriteIndex": -1,
           "tint": [
             1.0,
             1.0,
@@ -2565,8 +1946,6 @@
           "unlit": false
         },
         "Transform": {
-          "hierarchyDepth": 0,
-          "isDirty": false,
           "localPosition": [
             266.0,
             -188.0,
@@ -2582,22 +1961,6 @@
             1.0,
             1.0,
             1.0
-          ],
-          "worldPosition": [
-            0.0,
-            0.0,
-            0.0
-          ],
-          "worldRotation": [
-            0.0,
-            0.0,
-            0.0,
-            1.0
-          ],
-          "worldScale": [
-            0.0,
-            0.0,
-            0.0
           ]
         }
       },
@@ -2622,7 +1985,6 @@
           "restitution": 0.0
         },
         "Rigidbody2D": {
-          "bodyId": 0,
           "fixedRotation": false,
           "gravityScale": 1.0,
           "type": 0
@@ -2643,8 +2005,6 @@
           "drawMode": 0,
           "flipX": false,
           "flipY": false,
-          "loadedAtlasHash": 0,
-          "loadedNormalMapHash": 0,
           "normalMap": "",
           "pixelsPerUnit": 1.0,
           "size": [
@@ -2652,7 +2012,6 @@
             0.0
           ],
           "sprite": "tree",
-          "spriteIndex": -1,
           "tint": [
             1.0,
             1.0,
@@ -2662,8 +2021,6 @@
           "unlit": false
         },
         "Transform": {
-          "hierarchyDepth": 0,
-          "isDirty": false,
           "localPosition": [
             -273.0,
             -140.0,
@@ -2679,22 +2036,6 @@
             1.0,
             1.0,
             1.0
-          ],
-          "worldPosition": [
-            0.0,
-            0.0,
-            0.0
-          ],
-          "worldRotation": [
-            0.0,
-            0.0,
-            0.0,
-            1.0
-          ],
-          "worldScale": [
-            0.0,
-            0.0,
-            0.0
           ]
         }
       },
@@ -2719,7 +2060,6 @@
           "restitution": 0.0
         },
         "Rigidbody2D": {
-          "bodyId": 0,
           "fixedRotation": false,
           "gravityScale": 1.0,
           "type": 0
@@ -2740,8 +2080,6 @@
           "drawMode": 0,
           "flipX": false,
           "flipY": false,
-          "loadedAtlasHash": 0,
-          "loadedNormalMapHash": 0,
           "normalMap": "",
           "pixelsPerUnit": 1.0,
           "size": [
@@ -2749,7 +2087,6 @@
             0.0
           ],
           "sprite": "tree",
-          "spriteIndex": -1,
           "tint": [
             1.0,
             1.0,
@@ -2759,8 +2096,6 @@
           "unlit": false
         },
         "Transform": {
-          "hierarchyDepth": 0,
-          "isDirty": false,
           "localPosition": [
             273.0,
             -140.0,
@@ -2776,22 +2111,6 @@
             1.0,
             1.0,
             1.0
-          ],
-          "worldPosition": [
-            0.0,
-            0.0,
-            0.0
-          ],
-          "worldRotation": [
-            0.0,
-            0.0,
-            0.0,
-            1.0
-          ],
-          "worldScale": [
-            0.0,
-            0.0,
-            0.0
           ]
         }
       },
@@ -2816,7 +2135,6 @@
           "restitution": 0.0
         },
         "Rigidbody2D": {
-          "bodyId": 0,
           "fixedRotation": false,
           "gravityScale": 1.0,
           "type": 0
@@ -2837,8 +2155,6 @@
           "drawMode": 0,
           "flipX": false,
           "flipY": false,
-          "loadedAtlasHash": 0,
-          "loadedNormalMapHash": 0,
           "normalMap": "",
           "pixelsPerUnit": 1.0,
           "size": [
@@ -2846,7 +2162,6 @@
             0.0
           ],
           "sprite": "tree",
-          "spriteIndex": -1,
           "tint": [
             1.0,
             1.0,
@@ -2856,8 +2171,6 @@
           "unlit": false
         },
         "Transform": {
-          "hierarchyDepth": 0,
-          "isDirty": false,
           "localPosition": [
             -273.0,
             -92.0,
@@ -2873,22 +2186,6 @@
             1.0,
             1.0,
             1.0
-          ],
-          "worldPosition": [
-            0.0,
-            0.0,
-            0.0
-          ],
-          "worldRotation": [
-            0.0,
-            0.0,
-            0.0,
-            1.0
-          ],
-          "worldScale": [
-            0.0,
-            0.0,
-            0.0
           ]
         }
       },
@@ -2913,7 +2210,6 @@
           "restitution": 0.0
         },
         "Rigidbody2D": {
-          "bodyId": 0,
           "fixedRotation": false,
           "gravityScale": 1.0,
           "type": 0
@@ -2934,8 +2230,6 @@
           "drawMode": 0,
           "flipX": false,
           "flipY": false,
-          "loadedAtlasHash": 0,
-          "loadedNormalMapHash": 0,
           "normalMap": "",
           "pixelsPerUnit": 1.0,
           "size": [
@@ -2943,7 +2237,6 @@
             0.0
           ],
           "sprite": "tree",
-          "spriteIndex": -1,
           "tint": [
             1.0,
             1.0,
@@ -2953,8 +2246,6 @@
           "unlit": false
         },
         "Transform": {
-          "hierarchyDepth": 0,
-          "isDirty": false,
           "localPosition": [
             273.0,
             -92.0,
@@ -2970,22 +2261,6 @@
             1.0,
             1.0,
             1.0
-          ],
-          "worldPosition": [
-            0.0,
-            0.0,
-            0.0
-          ],
-          "worldRotation": [
-            0.0,
-            0.0,
-            0.0,
-            1.0
-          ],
-          "worldScale": [
-            0.0,
-            0.0,
-            0.0
           ]
         }
       },
@@ -3010,7 +2285,6 @@
           "restitution": 0.0
         },
         "Rigidbody2D": {
-          "bodyId": 0,
           "fixedRotation": false,
           "gravityScale": 1.0,
           "type": 0
@@ -3031,8 +2305,6 @@
           "drawMode": 0,
           "flipX": false,
           "flipY": false,
-          "loadedAtlasHash": 0,
-          "loadedNormalMapHash": 0,
           "normalMap": "",
           "pixelsPerUnit": 1.0,
           "size": [
@@ -3040,7 +2312,6 @@
             0.0
           ],
           "sprite": "tree",
-          "spriteIndex": -1,
           "tint": [
             1.0,
             1.0,
@@ -3050,8 +2321,6 @@
           "unlit": false
         },
         "Transform": {
-          "hierarchyDepth": 0,
-          "isDirty": false,
           "localPosition": [
             -273.0,
             -44.0,
@@ -3067,22 +2336,6 @@
             1.0,
             1.0,
             1.0
-          ],
-          "worldPosition": [
-            0.0,
-            0.0,
-            0.0
-          ],
-          "worldRotation": [
-            0.0,
-            0.0,
-            0.0,
-            1.0
-          ],
-          "worldScale": [
-            0.0,
-            0.0,
-            0.0
           ]
         }
       },
@@ -3107,7 +2360,6 @@
           "restitution": 0.0
         },
         "Rigidbody2D": {
-          "bodyId": 0,
           "fixedRotation": false,
           "gravityScale": 1.0,
           "type": 0
@@ -3128,8 +2380,6 @@
           "drawMode": 0,
           "flipX": false,
           "flipY": false,
-          "loadedAtlasHash": 0,
-          "loadedNormalMapHash": 0,
           "normalMap": "",
           "pixelsPerUnit": 1.0,
           "size": [
@@ -3137,7 +2387,6 @@
             0.0
           ],
           "sprite": "tree",
-          "spriteIndex": -1,
           "tint": [
             1.0,
             1.0,
@@ -3147,8 +2396,6 @@
           "unlit": false
         },
         "Transform": {
-          "hierarchyDepth": 0,
-          "isDirty": false,
           "localPosition": [
             273.0,
             -44.0,
@@ -3164,22 +2411,6 @@
             1.0,
             1.0,
             1.0
-          ],
-          "worldPosition": [
-            0.0,
-            0.0,
-            0.0
-          ],
-          "worldRotation": [
-            0.0,
-            0.0,
-            0.0,
-            1.0
-          ],
-          "worldScale": [
-            0.0,
-            0.0,
-            0.0
           ]
         }
       },
@@ -3204,7 +2435,6 @@
           "restitution": 0.0
         },
         "Rigidbody2D": {
-          "bodyId": 0,
           "fixedRotation": false,
           "gravityScale": 1.0,
           "type": 0
@@ -3225,8 +2455,6 @@
           "drawMode": 0,
           "flipX": false,
           "flipY": false,
-          "loadedAtlasHash": 0,
-          "loadedNormalMapHash": 0,
           "normalMap": "",
           "pixelsPerUnit": 1.0,
           "size": [
@@ -3234,7 +2462,6 @@
             0.0
           ],
           "sprite": "tree",
-          "spriteIndex": -1,
           "tint": [
             1.0,
             1.0,
@@ -3244,8 +2471,6 @@
           "unlit": false
         },
         "Transform": {
-          "hierarchyDepth": 0,
-          "isDirty": false,
           "localPosition": [
             -273.0,
             5.0,
@@ -3261,22 +2486,6 @@
             1.0,
             1.0,
             1.0
-          ],
-          "worldPosition": [
-            0.0,
-            0.0,
-            0.0
-          ],
-          "worldRotation": [
-            0.0,
-            0.0,
-            0.0,
-            1.0
-          ],
-          "worldScale": [
-            0.0,
-            0.0,
-            0.0
           ]
         }
       },
@@ -3301,7 +2510,6 @@
           "restitution": 0.0
         },
         "Rigidbody2D": {
-          "bodyId": 0,
           "fixedRotation": false,
           "gravityScale": 1.0,
           "type": 0
@@ -3322,8 +2530,6 @@
           "drawMode": 0,
           "flipX": false,
           "flipY": false,
-          "loadedAtlasHash": 0,
-          "loadedNormalMapHash": 0,
           "normalMap": "",
           "pixelsPerUnit": 1.0,
           "size": [
@@ -3331,7 +2537,6 @@
             0.0
           ],
           "sprite": "tree",
-          "spriteIndex": -1,
           "tint": [
             1.0,
             1.0,
@@ -3341,8 +2546,6 @@
           "unlit": false
         },
         "Transform": {
-          "hierarchyDepth": 0,
-          "isDirty": false,
           "localPosition": [
             273.0,
             5.0,
@@ -3358,22 +2561,6 @@
             1.0,
             1.0,
             1.0
-          ],
-          "worldPosition": [
-            0.0,
-            0.0,
-            0.0
-          ],
-          "worldRotation": [
-            0.0,
-            0.0,
-            0.0,
-            1.0
-          ],
-          "worldScale": [
-            0.0,
-            0.0,
-            0.0
           ]
         }
       },
@@ -3398,7 +2585,6 @@
           "restitution": 0.0
         },
         "Rigidbody2D": {
-          "bodyId": 0,
           "fixedRotation": false,
           "gravityScale": 1.0,
           "type": 0
@@ -3419,8 +2605,6 @@
           "drawMode": 0,
           "flipX": false,
           "flipY": false,
-          "loadedAtlasHash": 0,
-          "loadedNormalMapHash": 0,
           "normalMap": "",
           "pixelsPerUnit": 1.0,
           "size": [
@@ -3428,7 +2612,6 @@
             0.0
           ],
           "sprite": "tree",
-          "spriteIndex": -1,
           "tint": [
             1.0,
             1.0,
@@ -3438,8 +2621,6 @@
           "unlit": false
         },
         "Transform": {
-          "hierarchyDepth": 0,
-          "isDirty": false,
           "localPosition": [
             -273.0,
             53.0,
@@ -3455,22 +2636,6 @@
             1.0,
             1.0,
             1.0
-          ],
-          "worldPosition": [
-            0.0,
-            0.0,
-            0.0
-          ],
-          "worldRotation": [
-            0.0,
-            0.0,
-            0.0,
-            1.0
-          ],
-          "worldScale": [
-            0.0,
-            0.0,
-            0.0
           ]
         }
       },
@@ -3495,7 +2660,6 @@
           "restitution": 0.0
         },
         "Rigidbody2D": {
-          "bodyId": 0,
           "fixedRotation": false,
           "gravityScale": 1.0,
           "type": 0
@@ -3516,8 +2680,6 @@
           "drawMode": 0,
           "flipX": false,
           "flipY": false,
-          "loadedAtlasHash": 0,
-          "loadedNormalMapHash": 0,
           "normalMap": "",
           "pixelsPerUnit": 1.0,
           "size": [
@@ -3525,7 +2687,6 @@
             0.0
           ],
           "sprite": "tree",
-          "spriteIndex": -1,
           "tint": [
             1.0,
             1.0,
@@ -3535,8 +2696,6 @@
           "unlit": false
         },
         "Transform": {
-          "hierarchyDepth": 0,
-          "isDirty": false,
           "localPosition": [
             273.0,
             53.0,
@@ -3552,22 +2711,6 @@
             1.0,
             1.0,
             1.0
-          ],
-          "worldPosition": [
-            0.0,
-            0.0,
-            0.0
-          ],
-          "worldRotation": [
-            0.0,
-            0.0,
-            0.0,
-            1.0
-          ],
-          "worldScale": [
-            0.0,
-            0.0,
-            0.0
           ]
         }
       },
@@ -3592,7 +2735,6 @@
           "restitution": 0.0
         },
         "Rigidbody2D": {
-          "bodyId": 0,
           "fixedRotation": false,
           "gravityScale": 1.0,
           "type": 0
@@ -3613,8 +2755,6 @@
           "drawMode": 0,
           "flipX": false,
           "flipY": false,
-          "loadedAtlasHash": 0,
-          "loadedNormalMapHash": 0,
           "normalMap": "",
           "pixelsPerUnit": 1.0,
           "size": [
@@ -3622,7 +2762,6 @@
             0.0
           ],
           "sprite": "tree",
-          "spriteIndex": -1,
           "tint": [
             1.0,
             1.0,
@@ -3632,8 +2771,6 @@
           "unlit": false
         },
         "Transform": {
-          "hierarchyDepth": 0,
-          "isDirty": false,
           "localPosition": [
             -273.0,
             101.0,
@@ -3649,22 +2786,6 @@
             1.0,
             1.0,
             1.0
-          ],
-          "worldPosition": [
-            0.0,
-            0.0,
-            0.0
-          ],
-          "worldRotation": [
-            0.0,
-            0.0,
-            0.0,
-            1.0
-          ],
-          "worldScale": [
-            0.0,
-            0.0,
-            0.0
           ]
         }
       },
@@ -3689,7 +2810,6 @@
           "restitution": 0.0
         },
         "Rigidbody2D": {
-          "bodyId": 0,
           "fixedRotation": false,
           "gravityScale": 1.0,
           "type": 0
@@ -3710,8 +2830,6 @@
           "drawMode": 0,
           "flipX": false,
           "flipY": false,
-          "loadedAtlasHash": 0,
-          "loadedNormalMapHash": 0,
           "normalMap": "",
           "pixelsPerUnit": 1.0,
           "size": [
@@ -3719,7 +2837,6 @@
             0.0
           ],
           "sprite": "tree",
-          "spriteIndex": -1,
           "tint": [
             1.0,
             1.0,
@@ -3729,8 +2846,6 @@
           "unlit": false
         },
         "Transform": {
-          "hierarchyDepth": 0,
-          "isDirty": false,
           "localPosition": [
             273.0,
             101.0,
@@ -3746,22 +2861,6 @@
             1.0,
             1.0,
             1.0
-          ],
-          "worldPosition": [
-            0.0,
-            0.0,
-            0.0
-          ],
-          "worldRotation": [
-            0.0,
-            0.0,
-            0.0,
-            1.0
-          ],
-          "worldScale": [
-            0.0,
-            0.0,
-            0.0
           ]
         }
       },
@@ -3786,7 +2885,6 @@
           "restitution": 0.0
         },
         "Rigidbody2D": {
-          "bodyId": 0,
           "fixedRotation": false,
           "gravityScale": 1.0,
           "type": 0
@@ -3807,8 +2905,6 @@
           "drawMode": 0,
           "flipX": false,
           "flipY": false,
-          "loadedAtlasHash": 0,
-          "loadedNormalMapHash": 0,
           "normalMap": "",
           "pixelsPerUnit": 1.0,
           "size": [
@@ -3816,7 +2912,6 @@
             0.0
           ],
           "sprite": "tree",
-          "spriteIndex": -1,
           "tint": [
             1.0,
             1.0,
@@ -3826,8 +2921,6 @@
           "unlit": false
         },
         "Transform": {
-          "hierarchyDepth": 0,
-          "isDirty": false,
           "localPosition": [
             -121.0,
             41.0,
@@ -3843,22 +2936,6 @@
             1.0,
             1.0,
             1.0
-          ],
-          "worldPosition": [
-            0.0,
-            0.0,
-            0.0
-          ],
-          "worldRotation": [
-            0.0,
-            0.0,
-            0.0,
-            1.0
-          ],
-          "worldScale": [
-            0.0,
-            0.0,
-            0.0
           ]
         }
       },
@@ -3883,7 +2960,6 @@
           "restitution": 0.0
         },
         "Rigidbody2D": {
-          "bodyId": 0,
           "fixedRotation": false,
           "gravityScale": 1.0,
           "type": 0
@@ -3904,8 +2980,6 @@
           "drawMode": 0,
           "flipX": false,
           "flipY": false,
-          "loadedAtlasHash": 0,
-          "loadedNormalMapHash": 0,
           "normalMap": "",
           "pixelsPerUnit": 1.0,
           "size": [
@@ -3913,7 +2987,6 @@
             0.0
           ],
           "sprite": "tree",
-          "spriteIndex": -1,
           "tint": [
             1.0,
             1.0,
@@ -3923,8 +2996,6 @@
           "unlit": false
         },
         "Transform": {
-          "hierarchyDepth": 0,
-          "isDirty": false,
           "localPosition": [
             -96.0,
             65.0,
@@ -3940,22 +3011,6 @@
             1.0,
             1.0,
             1.0
-          ],
-          "worldPosition": [
-            0.0,
-            0.0,
-            0.0
-          ],
-          "worldRotation": [
-            0.0,
-            0.0,
-            0.0,
-            1.0
-          ],
-          "worldScale": [
-            0.0,
-            0.0,
-            0.0
           ]
         }
       },
@@ -3980,7 +3035,6 @@
           "restitution": 0.0
         },
         "Rigidbody2D": {
-          "bodyId": 0,
           "fixedRotation": false,
           "gravityScale": 1.0,
           "type": 0
@@ -4001,8 +3055,6 @@
           "drawMode": 0,
           "flipX": false,
           "flipY": false,
-          "loadedAtlasHash": 0,
-          "loadedNormalMapHash": 0,
           "normalMap": "",
           "pixelsPerUnit": 1.0,
           "size": [
@@ -4010,7 +3062,6 @@
             0.0
           ],
           "sprite": "tree",
-          "spriteIndex": -1,
           "tint": [
             1.0,
             1.0,
@@ -4020,8 +3071,6 @@
           "unlit": false
         },
         "Transform": {
-          "hierarchyDepth": 0,
-          "isDirty": false,
           "localPosition": [
             -145.0,
             73.0,
@@ -4037,22 +3086,6 @@
             1.0,
             1.0,
             1.0
-          ],
-          "worldPosition": [
-            0.0,
-            0.0,
-            0.0
-          ],
-          "worldRotation": [
-            0.0,
-            0.0,
-            0.0,
-            1.0
-          ],
-          "worldScale": [
-            0.0,
-            0.0,
-            0.0
           ]
         }
       },
@@ -4077,7 +3110,6 @@
           "restitution": 0.0
         },
         "Rigidbody2D": {
-          "bodyId": 0,
           "fixedRotation": false,
           "gravityScale": 1.0,
           "type": 0
@@ -4098,8 +3130,6 @@
           "drawMode": 0,
           "flipX": false,
           "flipY": false,
-          "loadedAtlasHash": 0,
-          "loadedNormalMapHash": 0,
           "normalMap": "",
           "pixelsPerUnit": 1.0,
           "size": [
@@ -4107,7 +3137,6 @@
             0.0
           ],
           "sprite": "tree",
-          "spriteIndex": -1,
           "tint": [
             1.0,
             1.0,
@@ -4117,8 +3146,6 @@
           "unlit": false
         },
         "Transform": {
-          "hierarchyDepth": 0,
-          "isDirty": false,
           "localPosition": [
             96.0,
             -55.0,
@@ -4134,22 +3161,6 @@
             1.0,
             1.0,
             1.0
-          ],
-          "worldPosition": [
-            0.0,
-            0.0,
-            0.0
-          ],
-          "worldRotation": [
-            0.0,
-            0.0,
-            0.0,
-            1.0
-          ],
-          "worldScale": [
-            0.0,
-            0.0,
-            0.0
           ]
         }
       },
@@ -4174,7 +3185,6 @@
           "restitution": 0.0
         },
         "Rigidbody2D": {
-          "bodyId": 0,
           "fixedRotation": false,
           "gravityScale": 1.0,
           "type": 0
@@ -4195,8 +3205,6 @@
           "drawMode": 0,
           "flipX": false,
           "flipY": false,
-          "loadedAtlasHash": 0,
-          "loadedNormalMapHash": 0,
           "normalMap": "",
           "pixelsPerUnit": 1.0,
           "size": [
@@ -4204,7 +3212,6 @@
             0.0
           ],
           "sprite": "tree",
-          "spriteIndex": -1,
           "tint": [
             1.0,
             1.0,
@@ -4214,8 +3221,6 @@
           "unlit": false
         },
         "Transform": {
-          "hierarchyDepth": 0,
-          "isDirty": false,
           "localPosition": [
             121.0,
             -32.0,
@@ -4231,22 +3236,6 @@
             1.0,
             1.0,
             1.0
-          ],
-          "worldPosition": [
-            0.0,
-            0.0,
-            0.0
-          ],
-          "worldRotation": [
-            0.0,
-            0.0,
-            0.0,
-            1.0
-          ],
-          "worldScale": [
-            0.0,
-            0.0,
-            0.0
           ]
         }
       },
@@ -4271,7 +3260,6 @@
           "restitution": 0.0
         },
         "Rigidbody2D": {
-          "bodyId": 0,
           "fixedRotation": false,
           "gravityScale": 1.0,
           "type": 0
@@ -4292,8 +3280,6 @@
           "drawMode": 0,
           "flipX": false,
           "flipY": false,
-          "loadedAtlasHash": 0,
-          "loadedNormalMapHash": 0,
           "normalMap": "",
           "pixelsPerUnit": 1.0,
           "size": [
@@ -4301,7 +3287,6 @@
             0.0
           ],
           "sprite": "tree",
-          "spriteIndex": -1,
           "tint": [
             1.0,
             1.0,
@@ -4311,8 +3296,6 @@
           "unlit": false
         },
         "Transform": {
-          "hierarchyDepth": 0,
-          "isDirty": false,
           "localPosition": [
             153.0,
             65.0,
@@ -4328,22 +3311,6 @@
             1.0,
             1.0,
             1.0
-          ],
-          "worldPosition": [
-            0.0,
-            0.0,
-            0.0
-          ],
-          "worldRotation": [
-            0.0,
-            0.0,
-            0.0,
-            1.0
-          ],
-          "worldScale": [
-            0.0,
-            0.0,
-            0.0
           ]
         }
       },
@@ -4368,7 +3335,6 @@
           "restitution": 0.0
         },
         "Rigidbody2D": {
-          "bodyId": 0,
           "fixedRotation": false,
           "gravityScale": 1.0,
           "type": 0
@@ -4389,8 +3355,6 @@
           "drawMode": 0,
           "flipX": false,
           "flipY": false,
-          "loadedAtlasHash": 0,
-          "loadedNormalMapHash": 0,
           "normalMap": "",
           "pixelsPerUnit": 1.0,
           "size": [
@@ -4398,7 +3362,6 @@
             0.0
           ],
           "sprite": "tree",
-          "spriteIndex": -1,
           "tint": [
             1.0,
             1.0,
@@ -4408,8 +3371,6 @@
           "unlit": false
         },
         "Transform": {
-          "hierarchyDepth": 0,
-          "isDirty": false,
           "localPosition": [
             -40.0,
             -96.0,
@@ -4425,22 +3386,6 @@
             1.0,
             1.0,
             1.0
-          ],
-          "worldPosition": [
-            0.0,
-            0.0,
-            0.0
-          ],
-          "worldRotation": [
-            0.0,
-            0.0,
-            0.0,
-            1.0
-          ],
-          "worldScale": [
-            0.0,
-            0.0,
-            0.0
           ]
         }
       },
@@ -4465,7 +3410,6 @@
           "restitution": 0.0
         },
         "Rigidbody2D": {
-          "bodyId": 0,
           "fixedRotation": false,
           "gravityScale": 1.0,
           "type": 0
@@ -4486,8 +3430,6 @@
           "drawMode": 0,
           "flipX": false,
           "flipY": false,
-          "loadedAtlasHash": 0,
-          "loadedNormalMapHash": 0,
           "normalMap": "",
           "pixelsPerUnit": 1.0,
           "size": [
@@ -4495,7 +3437,6 @@
             0.0
           ],
           "sprite": "tree",
-          "spriteIndex": -1,
           "tint": [
             1.0,
             1.0,
@@ -4505,8 +3446,6 @@
           "unlit": false
         },
         "Transform": {
-          "hierarchyDepth": 0,
-          "isDirty": false,
           "localPosition": [
             48.0,
             -120.0,
@@ -4522,22 +3461,6 @@
             1.0,
             1.0,
             1.0
-          ],
-          "worldPosition": [
-            0.0,
-            0.0,
-            0.0
-          ],
-          "worldRotation": [
-            0.0,
-            0.0,
-            0.0,
-            1.0
-          ],
-          "worldScale": [
-            0.0,
-            0.0,
-            0.0
           ]
         }
       },
@@ -4562,7 +3485,6 @@
           "restitution": 0.0
         },
         "Rigidbody2D": {
-          "bodyId": 0,
           "fixedRotation": false,
           "gravityScale": 1.0,
           "type": 0
@@ -4577,8 +3499,6 @@
           "drawMode": 0,
           "flipX": false,
           "flipY": false,
-          "loadedAtlasHash": 0,
-          "loadedNormalMapHash": 0,
           "normalMap": "",
           "pixelsPerUnit": 1.0,
           "size": [
@@ -4586,7 +3506,6 @@
             0.0
           ],
           "sprite": "shrine_dark",
-          "spriteIndex": -1,
           "tint": [
             1.0,
             1.0,
@@ -4596,8 +3515,6 @@
           "unlit": false
         },
         "Transform": {
-          "hierarchyDepth": 0,
-          "isDirty": false,
           "localPosition": [
             -209.0,
             113.0,
@@ -4613,22 +3530,6 @@
             1.0,
             1.0,
             1.0
-          ],
-          "worldPosition": [
-            0.0,
-            0.0,
-            0.0
-          ],
-          "worldRotation": [
-            0.0,
-            0.0,
-            0.0,
-            1.0
-          ],
-          "worldScale": [
-            0.0,
-            0.0,
-            0.0
           ]
         }
       },
@@ -4651,8 +3552,6 @@
           "radius": 70.0
         },
         "Transform": {
-          "hierarchyDepth": 0,
-          "isDirty": false,
           "localPosition": [
             0.0,
             4.0,
@@ -4668,22 +3567,6 @@
             1.0,
             1.0,
             1.0
-          ],
-          "worldPosition": [
-            0.0,
-            0.0,
-            0.0
-          ],
-          "worldRotation": [
-            0.0,
-            0.0,
-            0.0,
-            1.0
-          ],
-          "worldScale": [
-            0.0,
-            0.0,
-            0.0
           ]
         }
       },
@@ -4708,7 +3591,6 @@
           "restitution": 0.0
         },
         "Rigidbody2D": {
-          "bodyId": 0,
           "fixedRotation": false,
           "gravityScale": 1.0,
           "type": 0
@@ -4723,8 +3605,6 @@
           "drawMode": 0,
           "flipX": false,
           "flipY": false,
-          "loadedAtlasHash": 0,
-          "loadedNormalMapHash": 0,
           "normalMap": "",
           "pixelsPerUnit": 1.0,
           "size": [
@@ -4732,7 +3612,6 @@
             0.0
           ],
           "sprite": "shrine_dark",
-          "spriteIndex": -1,
           "tint": [
             1.0,
             1.0,
@@ -4742,8 +3621,6 @@
           "unlit": false
         },
         "Transform": {
-          "hierarchyDepth": 0,
-          "isDirty": false,
           "localPosition": [
             209.0,
             -112.0,
@@ -4759,22 +3636,6 @@
             1.0,
             1.0,
             1.0
-          ],
-          "worldPosition": [
-            0.0,
-            0.0,
-            0.0
-          ],
-          "worldRotation": [
-            0.0,
-            0.0,
-            0.0,
-            1.0
-          ],
-          "worldScale": [
-            0.0,
-            0.0,
-            0.0
           ]
         }
       },
@@ -4797,8 +3658,6 @@
           "radius": 70.0
         },
         "Transform": {
-          "hierarchyDepth": 0,
-          "isDirty": false,
           "localPosition": [
             0.0,
             4.0,
@@ -4814,22 +3673,6 @@
             1.0,
             1.0,
             1.0
-          ],
-          "worldPosition": [
-            0.0,
-            0.0,
-            0.0
-          ],
-          "worldRotation": [
-            0.0,
-            0.0,
-            0.0,
-            1.0
-          ],
-          "worldScale": [
-            0.0,
-            0.0,
-            0.0
           ]
         }
       },
@@ -4848,8 +3691,6 @@
           "drawMode": 0,
           "flipX": false,
           "flipY": false,
-          "loadedAtlasHash": 0,
-          "loadedNormalMapHash": 0,
           "normalMap": "",
           "pixelsPerUnit": 1.0,
           "size": [
@@ -4857,7 +3698,6 @@
             0.0
           ],
           "sprite": "ember_0",
-          "spriteIndex": -1,
           "tint": [
             1.0,
             1.0,
@@ -4868,16 +3708,11 @@
         },
         "SpriteAnimator": {
           "animation": "Ember",
-          "animationIndex": -1,
-          "finished": false,
           "playing": true,
-          "resolvedAnimationHash": 0,
           "speed": 1.0,
           "time": 0.0
         },
         "Transform": {
-          "hierarchyDepth": 0,
-          "isDirty": false,
           "localPosition": [
             -176.0,
             -120.0,
@@ -4893,22 +3728,6 @@
             1.0,
             1.0,
             1.0
-          ],
-          "worldPosition": [
-            0.0,
-            0.0,
-            0.0
-          ],
-          "worldRotation": [
-            0.0,
-            0.0,
-            0.0,
-            1.0
-          ],
-          "worldScale": [
-            0.0,
-            0.0,
-            0.0
           ]
         }
       },
@@ -4927,8 +3746,6 @@
           "drawMode": 0,
           "flipX": false,
           "flipY": false,
-          "loadedAtlasHash": 0,
-          "loadedNormalMapHash": 0,
           "normalMap": "",
           "pixelsPerUnit": 1.0,
           "size": [
@@ -4936,7 +3753,6 @@
             0.0
           ],
           "sprite": "ember_0",
-          "spriteIndex": -1,
           "tint": [
             1.0,
             1.0,
@@ -4947,16 +3763,11 @@
         },
         "SpriteAnimator": {
           "animation": "Ember",
-          "animationIndex": -1,
-          "finished": false,
           "playing": true,
-          "resolvedAnimationHash": 0,
           "speed": 1.0,
           "time": 0.0
         },
         "Transform": {
-          "hierarchyDepth": 0,
-          "isDirty": false,
           "localPosition": [
             -65.0,
             -152.0,
@@ -4972,22 +3783,6 @@
             1.0,
             1.0,
             1.0
-          ],
-          "worldPosition": [
-            0.0,
-            0.0,
-            0.0
-          ],
-          "worldRotation": [
-            0.0,
-            0.0,
-            0.0,
-            1.0
-          ],
-          "worldScale": [
-            0.0,
-            0.0,
-            0.0
           ]
         }
       },
@@ -5006,8 +3801,6 @@
           "drawMode": 0,
           "flipX": false,
           "flipY": false,
-          "loadedAtlasHash": 0,
-          "loadedNormalMapHash": 0,
           "normalMap": "",
           "pixelsPerUnit": 1.0,
           "size": [
@@ -5015,7 +3808,6 @@
             0.0
           ],
           "sprite": "ember_0",
-          "spriteIndex": -1,
           "tint": [
             1.0,
             1.0,
@@ -5026,16 +3818,11 @@
         },
         "SpriteAnimator": {
           "animation": "Ember",
-          "animationIndex": -1,
-          "finished": false,
           "playing": true,
-          "resolvedAnimationHash": 0,
           "speed": 1.0,
           "time": 0.0
         },
         "Transform": {
-          "hierarchyDepth": 0,
-          "isDirty": false,
           "localPosition": [
             40.0,
             -15.0,
@@ -5051,22 +3838,6 @@
             1.0,
             1.0,
             1.0
-          ],
-          "worldPosition": [
-            0.0,
-            0.0,
-            0.0
-          ],
-          "worldRotation": [
-            0.0,
-            0.0,
-            0.0,
-            1.0
-          ],
-          "worldScale": [
-            0.0,
-            0.0,
-            0.0
           ]
         }
       },
@@ -5085,8 +3856,6 @@
           "drawMode": 0,
           "flipX": false,
           "flipY": false,
-          "loadedAtlasHash": 0,
-          "loadedNormalMapHash": 0,
           "normalMap": "",
           "pixelsPerUnit": 1.0,
           "size": [
@@ -5094,7 +3863,6 @@
             0.0
           ],
           "sprite": "ember_0",
-          "spriteIndex": -1,
           "tint": [
             1.0,
             1.0,
@@ -5105,16 +3873,11 @@
         },
         "SpriteAnimator": {
           "animation": "Ember",
-          "animationIndex": -1,
-          "finished": false,
           "playing": true,
-          "resolvedAnimationHash": 0,
           "speed": 1.0,
           "time": 0.0
         },
         "Transform": {
-          "hierarchyDepth": 0,
-          "isDirty": false,
           "localPosition": [
             161.0,
             137.0,
@@ -5130,22 +3893,6 @@
             1.0,
             1.0,
             1.0
-          ],
-          "worldPosition": [
-            0.0,
-            0.0,
-            0.0
-          ],
-          "worldRotation": [
-            0.0,
-            0.0,
-            0.0,
-            1.0
-          ],
-          "worldScale": [
-            0.0,
-            0.0,
-            0.0
           ]
         }
       },
@@ -5164,8 +3911,6 @@
           "drawMode": 0,
           "flipX": false,
           "flipY": false,
-          "loadedAtlasHash": 0,
-          "loadedNormalMapHash": 0,
           "normalMap": "",
           "pixelsPerUnit": 1.0,
           "size": [
@@ -5173,7 +3918,6 @@
             0.0
           ],
           "sprite": "ember_0",
-          "spriteIndex": -1,
           "tint": [
             1.0,
             1.0,
@@ -5184,16 +3928,11 @@
         },
         "SpriteAnimator": {
           "animation": "Ember",
-          "animationIndex": -1,
-          "finished": false,
           "playing": true,
-          "resolvedAnimationHash": 0,
           "speed": 1.0,
           "time": 0.0
         },
         "Transform": {
-          "hierarchyDepth": 0,
-          "isDirty": false,
           "localPosition": [
             -201.0,
             33.0,
@@ -5209,22 +3948,6 @@
             1.0,
             1.0,
             1.0
-          ],
-          "worldPosition": [
-            0.0,
-            0.0,
-            0.0
-          ],
-          "worldRotation": [
-            0.0,
-            0.0,
-            0.0,
-            1.0
-          ],
-          "worldScale": [
-            0.0,
-            0.0,
-            0.0
           ]
         }
       },
@@ -5243,8 +3966,6 @@
           "drawMode": 0,
           "flipX": false,
           "flipY": false,
-          "loadedAtlasHash": 0,
-          "loadedNormalMapHash": 0,
           "normalMap": "",
           "pixelsPerUnit": 1.0,
           "size": [
@@ -5252,7 +3973,6 @@
             0.0
           ],
           "sprite": "ember_0",
-          "spriteIndex": -1,
           "tint": [
             1.0,
             1.0,
@@ -5263,16 +3983,11 @@
         },
         "SpriteAnimator": {
           "animation": "Ember",
-          "animationIndex": -1,
-          "finished": false,
           "playing": true,
-          "resolvedAnimationHash": 0,
           "speed": 1.0,
           "time": 0.0
         },
         "Transform": {
-          "hierarchyDepth": 0,
-          "isDirty": false,
           "localPosition": [
             105.0,
             105.0,
@@ -5288,22 +4003,6 @@
             1.0,
             1.0,
             1.0
-          ],
-          "worldPosition": [
-            0.0,
-            0.0,
-            0.0
-          ],
-          "worldRotation": [
-            0.0,
-            0.0,
-            0.0,
-            1.0
-          ],
-          "worldScale": [
-            0.0,
-            0.0,
-            0.0
           ]
         }
       },
@@ -5321,7 +4020,6 @@
           "radius": 6.0
         },
         "Rigidbody2D": {
-          "bodyId": 0,
           "fixedRotation": true,
           "gravityScale": 0.0,
           "type": 1
@@ -5331,8 +4029,6 @@
           "drawMode": 0,
           "flipX": false,
           "flipY": false,
-          "loadedAtlasHash": 0,
-          "loadedNormalMapHash": 0,
           "normalMap": "",
           "pixelsPerUnit": 1.0,
           "size": [
@@ -5340,7 +4036,6 @@
             0.0
           ],
           "sprite": "wisp_0",
-          "spriteIndex": -1,
           "tint": [
             1.0,
             1.0,
@@ -5351,16 +4046,11 @@
         },
         "SpriteAnimator": {
           "animation": "Wisp",
-          "animationIndex": -1,
-          "finished": false,
           "playing": true,
-          "resolvedAnimationHash": 0,
           "speed": 1.0,
           "time": 0.0
         },
         "Transform": {
-          "hierarchyDepth": 0,
-          "isDirty": false,
           "localPosition": [
             -56.0,
             96.0,
@@ -5376,22 +4066,6 @@
             1.0,
             1.0,
             1.0
-          ],
-          "worldPosition": [
-            0.0,
-            0.0,
-            0.0
-          ],
-          "worldRotation": [
-            0.0,
-            0.0,
-            0.0,
-            1.0
-          ],
-          "worldScale": [
-            0.0,
-            0.0,
-            0.0
           ]
         },
         "Wisp": {
@@ -5421,7 +4095,6 @@
           "radius": 6.0
         },
         "Rigidbody2D": {
-          "bodyId": 0,
           "fixedRotation": true,
           "gravityScale": 0.0,
           "type": 1
@@ -5431,8 +4104,6 @@
           "drawMode": 0,
           "flipX": false,
           "flipY": false,
-          "loadedAtlasHash": 0,
-          "loadedNormalMapHash": 0,
           "normalMap": "",
           "pixelsPerUnit": 1.0,
           "size": [
@@ -5440,7 +4111,6 @@
             0.0
           ],
           "sprite": "wisp_0",
-          "spriteIndex": -1,
           "tint": [
             1.0,
             1.0,
@@ -5451,16 +4121,11 @@
         },
         "SpriteAnimator": {
           "animation": "Wisp",
-          "animationIndex": -1,
-          "finished": false,
           "playing": true,
-          "resolvedAnimationHash": 0,
           "speed": 1.0,
           "time": 0.0
         },
         "Transform": {
-          "hierarchyDepth": 0,
-          "isDirty": false,
           "localPosition": [
             65.0,
             145.0,
@@ -5476,22 +4141,6 @@
             1.0,
             1.0,
             1.0
-          ],
-          "worldPosition": [
-            0.0,
-            0.0,
-            0.0
-          ],
-          "worldRotation": [
-            0.0,
-            0.0,
-            0.0,
-            1.0
-          ],
-          "worldScale": [
-            0.0,
-            0.0,
-            0.0
           ]
         },
         "Wisp": {
@@ -5521,7 +4170,6 @@
           "radius": 6.0
         },
         "Rigidbody2D": {
-          "bodyId": 0,
           "fixedRotation": true,
           "gravityScale": 0.0,
           "type": 1
@@ -5531,8 +4179,6 @@
           "drawMode": 0,
           "flipX": false,
           "flipY": false,
-          "loadedAtlasHash": 0,
-          "loadedNormalMapHash": 0,
           "normalMap": "",
           "pixelsPerUnit": 1.0,
           "size": [
@@ -5540,7 +4186,6 @@
             0.0
           ],
           "sprite": "wisp_0",
-          "spriteIndex": -1,
           "tint": [
             1.0,
             1.0,
@@ -5551,16 +4196,11 @@
         },
         "SpriteAnimator": {
           "animation": "Wisp",
-          "animationIndex": -1,
-          "finished": false,
           "playing": true,
-          "resolvedAnimationHash": 0,
           "speed": 1.0,
           "time": 0.0
         },
         "Transform": {
-          "hierarchyDepth": 0,
-          "isDirty": false,
           "localPosition": [
             201.0,
             25.0,
@@ -5576,22 +4216,6 @@
             1.0,
             1.0,
             1.0
-          ],
-          "worldPosition": [
-            0.0,
-            0.0,
-            0.0
-          ],
-          "worldRotation": [
-            0.0,
-            0.0,
-            0.0,
-            1.0
-          ],
-          "worldScale": [
-            0.0,
-            0.0,
-            0.0
           ]
         },
         "Wisp": {
@@ -5621,7 +4245,6 @@
           "radius": 6.0
         },
         "Rigidbody2D": {
-          "bodyId": 0,
           "fixedRotation": true,
           "gravityScale": 0.0,
           "type": 1
@@ -5631,8 +4254,6 @@
           "drawMode": 0,
           "flipX": false,
           "flipY": false,
-          "loadedAtlasHash": 0,
-          "loadedNormalMapHash": 0,
           "normalMap": "",
           "pixelsPerUnit": 1.0,
           "size": [
@@ -5640,7 +4261,6 @@
             0.0
           ],
           "sprite": "wisp_0",
-          "spriteIndex": -1,
           "tint": [
             1.0,
             1.0,
@@ -5651,16 +4271,11 @@
         },
         "SpriteAnimator": {
           "animation": "Wisp",
-          "animationIndex": -1,
-          "finished": false,
           "playing": true,
-          "resolvedAnimationHash": 0,
           "speed": 1.0,
           "time": 0.0
         },
         "Transform": {
-          "hierarchyDepth": 0,
-          "isDirty": false,
           "localPosition": [
             121.0,
             -145.0,
@@ -5676,22 +4291,6 @@
             1.0,
             1.0,
             1.0
-          ],
-          "worldPosition": [
-            0.0,
-            0.0,
-            0.0
-          ],
-          "worldRotation": [
-            0.0,
-            0.0,
-            0.0,
-            1.0
-          ],
-          "worldScale": [
-            0.0,
-            0.0,
-            0.0
           ]
         },
         "Wisp": {
@@ -5721,7 +4320,6 @@
           "radius": 6.0
         },
         "Rigidbody2D": {
-          "bodyId": 0,
           "fixedRotation": true,
           "gravityScale": 0.0,
           "type": 1
@@ -5731,8 +4329,6 @@
           "drawMode": 0,
           "flipX": false,
           "flipY": false,
-          "loadedAtlasHash": 0,
-          "loadedNormalMapHash": 0,
           "normalMap": "",
           "pixelsPerUnit": 1.0,
           "size": [
@@ -5740,7 +4336,6 @@
             0.0
           ],
           "sprite": "wisp_0",
-          "spriteIndex": -1,
           "tint": [
             1.0,
             1.0,
@@ -5751,16 +4346,11 @@
         },
         "SpriteAnimator": {
           "animation": "Wisp",
-          "animationIndex": -1,
-          "finished": false,
           "playing": true,
-          "resolvedAnimationHash": 0,
           "speed": 1.0,
           "time": 0.0
         },
         "Transform": {
-          "hierarchyDepth": 0,
-          "isDirty": false,
           "localPosition": [
             -153.0,
             -32.0,
@@ -5776,22 +4366,6 @@
             1.0,
             1.0,
             1.0
-          ],
-          "worldPosition": [
-            0.0,
-            0.0,
-            0.0
-          ],
-          "worldRotation": [
-            0.0,
-            0.0,
-            0.0,
-            1.0
-          ],
-          "worldScale": [
-            0.0,
-            0.0,
-            0.0
           ]
         },
         "Wisp": {
@@ -5821,7 +4395,6 @@
           "radius": 6.0
         },
         "Rigidbody2D": {
-          "bodyId": 0,
           "fixedRotation": true,
           "gravityScale": 0.0,
           "type": 1
@@ -5831,8 +4404,6 @@
           "drawMode": 0,
           "flipX": false,
           "flipY": false,
-          "loadedAtlasHash": 0,
-          "loadedNormalMapHash": 0,
           "normalMap": "",
           "pixelsPerUnit": 1.0,
           "size": [
@@ -5840,7 +4411,6 @@
             0.0
           ],
           "sprite": "wisp_0",
-          "spriteIndex": -1,
           "tint": [
             1.0,
             1.0,
@@ -5851,16 +4421,11 @@
         },
         "SpriteAnimator": {
           "animation": "Wisp",
-          "animationIndex": -1,
-          "finished": false,
           "playing": true,
-          "resolvedAnimationHash": 0,
           "speed": 1.0,
           "time": 0.0
         },
         "Transform": {
-          "hierarchyDepth": 0,
-          "isDirty": false,
           "localPosition": [
             16.0,
             65.0,
@@ -5876,22 +4441,6 @@
             1.0,
             1.0,
             1.0
-          ],
-          "worldPosition": [
-            0.0,
-            0.0,
-            0.0
-          ],
-          "worldRotation": [
-            0.0,
-            0.0,
-            0.0,
-            1.0
-          ],
-          "worldScale": [
-            0.0,
-            0.0,
-            0.0
           ]
         },
         "Wisp": {
@@ -5928,14 +4477,11 @@
           "restitution": 0.0
         },
         "Rigidbody2D": {
-          "bodyId": 0,
           "fixedRotation": false,
           "gravityScale": 1.0,
           "type": 0
         },
         "Transform": {
-          "hierarchyDepth": 0,
-          "isDirty": false,
           "localPosition": [
             0.0,
             208.0,
@@ -5951,22 +4497,6 @@
             1.0,
             1.0,
             1.0
-          ],
-          "worldPosition": [
-            0.0,
-            0.0,
-            0.0
-          ],
-          "worldRotation": [
-            0.0,
-            0.0,
-            0.0,
-            1.0
-          ],
-          "worldScale": [
-            0.0,
-            0.0,
-            0.0
           ]
         }
       },
@@ -5991,14 +4521,11 @@
           "restitution": 0.0
         },
         "Rigidbody2D": {
-          "bodyId": 0,
           "fixedRotation": false,
           "gravityScale": 1.0,
           "type": 0
         },
         "Transform": {
-          "hierarchyDepth": 0,
-          "isDirty": false,
           "localPosition": [
             0.0,
             -208.0,
@@ -6014,22 +4541,6 @@
             1.0,
             1.0,
             1.0
-          ],
-          "worldPosition": [
-            0.0,
-            0.0,
-            0.0
-          ],
-          "worldRotation": [
-            0.0,
-            0.0,
-            0.0,
-            1.0
-          ],
-          "worldScale": [
-            0.0,
-            0.0,
-            0.0
           ]
         }
       },
@@ -6054,14 +4565,11 @@
           "restitution": 0.0
         },
         "Rigidbody2D": {
-          "bodyId": 0,
           "fixedRotation": false,
           "gravityScale": 1.0,
           "type": 0
         },
         "Transform": {
-          "hierarchyDepth": 0,
-          "isDirty": false,
           "localPosition": [
             -296.0,
             0.0,
@@ -6077,22 +4585,6 @@
             1.0,
             1.0,
             1.0
-          ],
-          "worldPosition": [
-            0.0,
-            0.0,
-            0.0
-          ],
-          "worldRotation": [
-            0.0,
-            0.0,
-            0.0,
-            1.0
-          ],
-          "worldScale": [
-            0.0,
-            0.0,
-            0.0
           ]
         }
       },
@@ -6117,14 +4609,11 @@
           "restitution": 0.0
         },
         "Rigidbody2D": {
-          "bodyId": 0,
           "fixedRotation": false,
           "gravityScale": 1.0,
           "type": 0
         },
         "Transform": {
-          "hierarchyDepth": 0,
-          "isDirty": false,
           "localPosition": [
             296.0,
             0.0,
@@ -6140,22 +4629,6 @@
             1.0,
             1.0,
             1.0
-          ],
-          "worldPosition": [
-            0.0,
-            0.0,
-            0.0
-          ],
-          "worldRotation": [
-            0.0,
-            0.0,
-            0.0,
-            1.0
-          ],
-          "worldScale": [
-            0.0,
-            0.0,
-            0.0
           ]
         }
       },
@@ -6176,8 +4649,6 @@
           "drawMode": 0,
           "flipX": false,
           "flipY": false,
-          "loadedAtlasHash": 0,
-          "loadedNormalMapHash": 0,
           "normalMap": "",
           "pixelsPerUnit": 1.0,
           "size": [
@@ -6185,7 +4656,6 @@
             0.0
           ],
           "sprite": "gate_closed",
-          "spriteIndex": -1,
           "tint": [
             1.0,
             1.0,
@@ -6195,8 +4665,6 @@
           "unlit": false
         },
         "Transform": {
-          "hierarchyDepth": 0,
-          "isDirty": false,
           "localPosition": [
             0.0,
             176.0,
@@ -6212,22 +4680,6 @@
             1.0,
             1.0,
             1.0
-          ],
-          "worldPosition": [
-            0.0,
-            0.0,
-            0.0
-          ],
-          "worldRotation": [
-            0.0,
-            0.0,
-            0.0,
-            1.0
-          ],
-          "worldScale": [
-            0.0,
-            0.0,
-            0.0
           ]
         }
       },
@@ -6252,14 +4704,11 @@
           "restitution": 0.0
         },
         "Rigidbody2D": {
-          "bodyId": 0,
           "fixedRotation": false,
           "gravityScale": 1.0,
           "type": 0
         },
         "Transform": {
-          "hierarchyDepth": 0,
-          "isDirty": false,
           "localPosition": [
             0.0,
             0.0,
@@ -6275,22 +4724,6 @@
             1.0,
             1.0,
             1.0
-          ],
-          "worldPosition": [
-            0.0,
-            0.0,
-            0.0
-          ],
-          "worldRotation": [
-            0.0,
-            0.0,
-            0.0,
-            1.0
-          ],
-          "worldScale": [
-            0.0,
-            0.0,
-            0.0
           ]
         }
       },
