@@ -47,3 +47,8 @@ two shrines, moves to the ruins), HudSystem (hearts, embers, shrines, hints, toa
 ## Playing it
 
 See `games/lantern-grove/README.md`.
+
+### Tutorial sign (built in the editor only)
+- Entity > New "Tutorial" in the grove, Add Component > Label; set the position, align 1, a pale blue colour, the text and unlit in the Inspector. Ctrl+D made the second line ("TutorialOffer") and Ctrl+S saved.
+- The Scene view showed the text where it would be, so no trial runs were needed to place it; in the game it sits above the spawn point (checked with a screenshot).
+- No code was written for it: Label entities are drawn by the existing HUD/label system.
