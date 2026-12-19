@@ -183,7 +183,38 @@ void BeginAssetDragSource(const AssetDrag &drag, const std::string &label)
     }
 }
 
-void DrawAtlasContents(const EditorState &state, const std::filesystem::path &file, const std::string &reference)
+std::string GetSpriteName(const resource::SpriteAtlas &atlas, const size_t index)
+{
+    const auto &sprite = atlas.sprites[index];
+    return sprite.name.empty() ? sprite.id : sprite.name;
+}
+
+std::string GetAnimationName(const resource::SpriteAnimation &animation)
+{
+    return animation.name.empty() ? animation.key : animation.name;
+}
+
+// Whether a sprite or animation of the atlas has the filter in its name
+Bool AtlasHasMatch(const EditorState &state, const std::filesystem::path &file, const std::string &filter)
+{
+    const auto *atlas = GetSpriteAtlasCache().Get(file, state.time);
+    if (!atlas)
+    {
+        return false;
+    }
+    for (size_t index = 0; index < atlas->atlas.sprites.size(); ++index)
+    {
+        if (ContainsCaseInsensitive(GetSpriteName(atlas->atlas, index), filter))
+        {
+            return true;
+        }
+    }
+    return std::any_of(atlas->atlas.animations.begin(), atlas->atlas.animations.end(),
+                       [&filter](const auto &animation) { return ContainsCaseInsensitive(GetAnimationName(animation), filter); });
+}
+
+// The atlas's sprites and animations, only those whose name has the filter when one is given
+void DrawAtlasContents(const EditorState &state, const std::filesystem::path &file, const std::string &reference, const std::string &filter)
 {
     const auto *atlas = GetSpriteAtlasCache().Get(file, state.time);
     if (!atlas)
@@ -194,9 +225,14 @@ void DrawAtlasContents(const EditorState &state, const std::filesystem::path &fi
     const Float cell = THUMBNAIL_SIZE + ImGui::GetStyle().ItemSpacing.x;
     const Int32 columns = std::max(1, static_cast<Int32>(available / cell));
     const auto &sprites = atlas->atlas.sprites;
+    size_t drawn = 0;
     for (size_t index = 0; index < sprites.size(); ++index)
     {
-        if (index % static_cast<size_t>(columns) != 0)
+        if (!filter.empty() && !ContainsCaseInsensitive(GetSpriteName(atlas->atlas, index), filter))
+        {
+            continue;
+        }
+        if (drawn++ % static_cast<size_t>(columns) != 0)
         {
             ImGui::SameLine();
         }
@@ -212,12 +248,18 @@ void DrawAtlasContents(const EditorState &state, const std::filesystem::path &fi
         BeginAssetDragSource(MakeAssetDrag(reference, name), name);
         ImGui::PopID();
     }
-    if (!atlas->atlas.animations.empty())
+    const Bool any_animation = std::any_of(atlas->atlas.animations.begin(), atlas->atlas.animations.end(),
+                                           [&filter](const auto &animation) { return filter.empty() || ContainsCaseInsensitive(GetAnimationName(animation), filter); });
+    if (any_animation)
     {
         ImGui::TextDisabled("Animations");
         for (const auto &animation : atlas->atlas.animations)
         {
-            const std::string &name = animation.name.empty() ? animation.key : animation.name;
+            const std::string name = GetAnimationName(animation);
+            if (!filter.empty() && !ContainsCaseInsensitive(name, filter))
+            {
+                continue;
+            }
             ImGui::PushID(name.c_str());
             const std::string first = animation.frames.empty() || animation.frames[0].spriteIndex >= sprites.size()
                                           ? std::string{}
@@ -259,7 +301,7 @@ void EditorUi::ActivateAsset(EditorState &state, const std::filesystem::path &fi
     }
 }
 
-void EditorUi::DrawAssetFile(EditorState &state, const std::filesystem::path &file)
+void EditorUi::DrawAssetFile(EditorState &state, const std::filesystem::path &file, const std::string &contentFilter)
 {
     const AssetKind kind = GetAssetKind(state, file);
     const std::string reference = MakeAssetReference(state, file);
@@ -270,6 +312,10 @@ void EditorUi::DrawAssetFile(EditorState &state, const std::filesystem::path &fi
     Bool open = false;
     if (kind == AssetKind::ATLAS)
     {
+        if (!contentFilter.empty())
+        {
+            ImGui::SetNextItemOpen(true, ImGuiCond_Always);
+        }
         open = ImGui::TreeNodeEx("##atlas", ImGuiTreeNodeFlags_SpanAvailWidth | (ui.selectedAsset == file ? ImGuiTreeNodeFlags_Selected : 0), "%s", name.c_str());
     }
     else if (ImGui::Selectable(name.c_str(), ui.selectedAsset == file, ImGuiSelectableFlags_AllowDoubleClick))
@@ -334,7 +380,7 @@ void EditorUi::DrawAssetFile(EditorState &state, const std::filesystem::path &fi
     }
     if (open)
     {
-        DrawAtlasContents(state, file, reference);
+        DrawAtlasContents(state, file, reference, contentFilter);
         ImGui::TreePop();
     }
     ImGui::PopID();
@@ -384,7 +430,7 @@ void EditorUi::DrawAssetsPanel(EditorState &state)
         return;
     }
     ImGui::SetNextItemWidth(-FLT_MIN);
-    ImGui::InputTextWithHint("##assets_filter", "Filter files...", &ui.assetsFilter);
+    ImGui::InputTextWithHint("##assets_filter", "Filter files, sprites and animations...", &ui.assetsFilter);
     ImGui::Separator();
     ImGui::BeginChild("##assets_tree");
     if (!ui.assetsFilter.empty())
@@ -400,16 +446,25 @@ void EditorUi::DrawAssetsPanel(EditorState &state)
                 {
                     break;
                 }
-                if (it->is_regular_file() && ContainsCaseInsensitive(it->path().filename().string(), ui.assetsFilter))
+                if (!it->is_regular_file())
+                {
+                    continue;
+                }
+                if (ContainsCaseInsensitive(it->path().filename().string(), ui.assetsFilter))
                 {
                     DrawAssetFile(state, it->path());
+                    ++shown;
+                }
+                else if (GetAssetKind(state, it->path()) == AssetKind::ATLAS && AtlasHasMatch(state, it->path(), ui.assetsFilter))
+                {
+                    DrawAssetFile(state, it->path(), ui.assetsFilter);
                     ++shown;
                 }
             }
         }
         if (shown == 0)
         {
-            ImGui::TextDisabled("No file matches");
+            ImGui::TextDisabled("Nothing matches");
         }
     }
     else

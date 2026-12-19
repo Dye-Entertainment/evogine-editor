@@ -16,7 +16,6 @@
 * After a scene is reopened the Inspector shows the Transform first and the other components by name;
   keeping authored order needs an ordered `components` in the scene format.
 * Multi-selection has no box select, and the Inspector edits only the primary entity.
-* The Assets filter matches file names only, not sprite names inside atlases.
 * Stop kills the game after two seconds; the engine should act on the quit request.
 * Haxe field references allow entity indices below 2^16 and versions below 2^22.
 * Audio playback has not been listened to (the test machine has no audio device).

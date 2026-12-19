@@ -35,7 +35,7 @@ says what is missing.
 | Assets panel over the project's mounts and scripts | **New** |
 | Atlas sprite and animation thumbnails, drag into scene or onto fields | **New** |
 | Image previews, reload on change | Existing (images, maps) |
-| Filter by file name | **New**; does not match sprites inside atlases |
+| Filter by file name, and by sprite and animation name inside atlases | **New** |
 | Importing (copying in new files, audio import) | Missing: files are added on disk |
 | Missing asset detection | Partial: missing images draw magenta |
 

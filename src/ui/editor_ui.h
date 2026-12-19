@@ -58,7 +58,8 @@ class EditorUi final
     void DrawScriptsPanel(EditorState &state);
     void DrawAssetsPanel(EditorState &state);
     void DrawAssetFolder(EditorState &state, const std::filesystem::path &folder, const Int32 depth);
-    void DrawAssetFile(EditorState &state, const std::filesystem::path &file);
+    // With a content filter, an atlas shows open with only its sprites and animations that match
+    void DrawAssetFile(EditorState &state, const std::filesystem::path &file, const std::string &contentFilter = {});
     void ActivateAsset(EditorState &state, const std::filesystem::path &file);
     void DrawNewProjectPopup(EditorState &state);
     // Play, after building what the project's buildBeforePlay asks for
