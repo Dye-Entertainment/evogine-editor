@@ -273,7 +273,7 @@ void GameProcess::Poll(const std::function<void(const std::string &)> &on_line)
     }
     else if (stopRequestedAt >= 0.0 && Now() - stopRequestedAt > STOP_GRACE_SECONDS)
     {
-        // Games that ignore SIGTERM (the engine does not act on SDL's quit event) are ended
+        // Engine games quit on SIGTERM (SDL turns it into a quit event); one that does not is ended
         kill(-processId, SIGKILL);
         stopRequestedAt = -1.0;
     }

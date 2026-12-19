@@ -61,7 +61,7 @@ says what is missing.
 | Build game (F8), Play (Ctrl+P) builds and runs the current scene | **New** / Existing |
 | Game output in the Log | Existing |
 | Pause / step a running game | Missing |
-| Stop | Partial: the game is killed after 2 s (engine games ignore the quit request) |
+| Stop | Existing: the game quits on SIGTERM in about a second, and is killed if not after 2 s |
 | Export / packaging | Missing (games build with CMake) |
 
 ## Engine systems used by the game

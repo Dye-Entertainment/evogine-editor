@@ -157,8 +157,8 @@ Arguments and values may use these placeholders:
 
 An argument or line whose placeholder has no value is left out, so plain Play starts the game
 on the map without a position. The scene is saved before playing unless that option is turned
-off. Stop asks the game to quit and ends it if it is still running two seconds later (engine
-games do not act on the quit request yet).
+off. Stop asks the game to quit (engine games close on it, in about a second) and ends it if it is
+still running two seconds later.
 
 ### Text in the Scene view
 
