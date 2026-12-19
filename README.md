@@ -60,28 +60,21 @@ Differences in the browser:
 
 ## Making a game
 
-`games/lantern-grove` is a complete small game made with the editor: Haxe gameplay on EvoGine,
-scenes and prefabs built in the editor. Its README covers building, playing and the editor
-workflow (projects, Assets, Scripts, F7/F8, Play, hot reload).
+The sample game, Lantern Grove, is evogine's 2D game template:
+`evogine/project_templates/2d-game`. It is a complete small game made with the editor: Haxe
+gameplay on EvoGine, scenes and prefabs built in the editor. Open
+`evogine/project_templates/2d-game/2d-game.evoproject.json` with **File > Open Project...**; its
+README covers building, playing and the editor workflow (projects, Assets, Scripts, F7/F8, Play,
+hot reload).
 
-## Examples
+The web build includes its sources under `/templates/2d-game`: open it with
+`?-project=/templates/2d-game/2d-game.evoproject.json` (its start scene, the title screen) and add
+`&-scene=/templates/2d-game/resources/scenes/grove.scene.json` for another scene. Its scenes,
+prefabs and assets can be browsed and edited, but changes there are not kept (use *Save As* into
+`/projects`), and compiling scripts and Play need the desktop editor.
 
-`examples/sprites/sprites.scene.json` is a small 2D scene of pixel-art sprites: ground tiles grouped
-under parent entities, trees and clouds, plus an animated player, spinning coins and a heart from
-a Sprite Slicer atlas (`examples/sprites/atlases/hero.json`). Open it with **File > Open Scene...** or
-`make run-linux ARGS="-scene examples/sprites/sprites.scene.json"`. The web build includes it under
-`/examples` (`?-scene=/examples/sprites/sprites.scene.json`); changes saved there are not kept, so
-use *Save As* into `/projects`.
-
-The web build also includes the sample game, Lantern Grove (`games/lantern-grove`, its sources only),
-under `/games/lantern-grove`: open it with
-`?-project=/games/lantern-grove/lantern-grove.evoproject.json` (its start scene, the title screen)
-and add `&-scene=/games/lantern-grove/resources/scenes/grove.scene.json` for another scene. Its scenes,
-prefabs and assets can be browsed and edited, but changes there are not kept either, and compiling
-scripts and Play need the desktop editor.
-
-Its `TexturedSprite` component (one image per sprite) lives in `examples/sprites/templates`. When a scene is opened, a `templates`
-folder next to it is added as a project template folder automatically.
+When a scene is opened, a `templates` folder next to it is added as a project template folder
+automatically.
 
 ### Sprites in the Scene view
 
@@ -113,8 +106,6 @@ both:
 | `Sprite.size` | Size in world units for Sliced and Tiled; 0 uses the sprite's own size |
 | `SpriteAnimator.animation` | Animation key or name; frame timing, `loop` and `reverse` come from the atlas |
 | `SpriteAnimator.playing`, `speed`, `time` | Plays with the editor clock while `playing`, otherwise shows the frame at `time` |
-
-The example's `Sign` (sliced) and `Plank` (tiled) use `examples/sprites/atlases/ui.json`.
 
 The atlas format is described in `evogine/src/backend/nlohmannjson/resource/readers/sprite_atlas/format.md`.
 

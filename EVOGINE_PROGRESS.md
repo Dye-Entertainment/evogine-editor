@@ -1,7 +1,7 @@
 # EvoGine progress
 
 The mission: make EvoGine Editor a real game development environment and prove it by making a
-game with it. That game is **Lantern Grove**, in `games/lantern-grove`: gameplay in Haxe,
+game with it. That game is **Lantern Grove**, now evogine's 2D game template, `evogine/project_templates/2d-game`: gameplay in Haxe,
 compiled to JavaScript and run by the engine's QuickJS runtime, on the C++ EvoGine engine.
 
 The work is on master in both repositories (fast-forwarded on 2026-12-19):
@@ -55,7 +55,7 @@ Every one of these was found by playing or building Lantern Grove, and fixed at 
 ## Build and test results (latest)
 
 * `make build-linux` (editor): passes.
-* `games/lantern-grove`: `cmake --build build-linux` passes; `haxe build.hxml` compiles without warnings.
+* Lantern Grove: `cmake --build build-linux` passes; `haxe build.hxml` compiles without warnings.
 * evogine unit tests (`make build-test run-test TEST=unit-tests PLATFORM=linux TOOLCHAIN=clang CONFIGURATION=Debug`):
   **All tests passed (792 test cases)**.
 * Playthrough under Xvfb with scripted input: title → New Game → grove (2 shrines) → gate →
