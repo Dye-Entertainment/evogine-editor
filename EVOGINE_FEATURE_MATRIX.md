@@ -36,7 +36,7 @@ says what is missing.
 | Atlas sprite and animation thumbnails, drag into scene or onto fields | **New** |
 | Image previews, reload on change | Existing (images, maps) |
 | Filter by file name, and by sprite and animation name inside atlases | **New** |
-| Importing (copying in new files, audio import) | Missing: files are added on disk |
+| Import File... on any Assets folder: copies a file in (numbered if the name is taken); atlases bring their image | **New** |
 | Missing asset detection | Partial: missing images draw magenta |
 
 ## Scripting (Haxe → JS on QuickJS)

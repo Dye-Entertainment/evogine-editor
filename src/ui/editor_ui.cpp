@@ -5,6 +5,7 @@
 #include "template_panel.h"
 #include "viewport_panel.h"
 #include "core/application.h"
+#include "asset_utils.h"
 #include "platform/host_platform.h"
 #include "scene/editor_scene_utils.h"
 #include "state/diagnostics.h"
@@ -711,6 +712,13 @@ void EditorUi::DrawFileBrowser(EditorState &state)
     case FileBrowserPurpose::NEW_PROJECT_FOLDER:
         ui.newProjectFolder = *chosen;
         ui.requestNewProjectPopup = true;
+        break;
+    case FileBrowserPurpose::IMPORT_ASSET:
+        ui.lastImportSource = chosen->parent_path();
+        if (const auto imported = ImportAsset(state, *chosen, ui.importTarget))
+        {
+            ui.selectedAsset = *imported;
+        }
         break;
     case FileBrowserPurpose::NONE:
         break;

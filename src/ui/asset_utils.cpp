@@ -12,6 +12,8 @@
 #include "compiled/warning_off.h"
 #include <algorithm>
 #include <cstring>
+#include <fstream>
+#include <nlohmann/json.hpp>
 #include "compiled/warning_on.h"
 
 namespace editor
@@ -246,5 +248,68 @@ EntityId PlacePrefab(EditorState &state, const std::string &reference, const Flo
     Select(state, id);
     MarkDirty(state);
     return id;
+}
+
+namespace
+{
+// "name.ext", else "name (1).ext", "name (2).ext"... whichever is free in the folder
+std::filesystem::path FreeFileName(const std::filesystem::path &folder, const std::filesystem::path &name)
+{
+    std::filesystem::path candidate = folder / name;
+    std::error_code error;
+    for (Int32 number = 1; std::filesystem::exists(candidate, error) && number < 1000; ++number)
+    {
+        candidate = folder / (name.stem().string() + " (" + std::to_string(number) + ")" + name.extension().string());
+    }
+    return candidate;
+}
+} // namespace
+
+std::optional<std::filesystem::path> ImportAsset(EditorState &state, const std::filesystem::path &source, const std::filesystem::path &folder)
+{
+    std::error_code error;
+    if (!std::filesystem::is_regular_file(source, error))
+    {
+        Log(state, LogLevel::ERROR, "Import: " + source.string() + " is not a file");
+        return std::nullopt;
+    }
+    if (std::filesystem::equivalent(source.parent_path(), folder, error))
+    {
+        Log(state, LogLevel::WARNING, "Import: " + source.filename().string() + " is already in " + folder.string());
+        return source;
+    }
+    const std::filesystem::path target = FreeFileName(folder, source.filename());
+    if (!std::filesystem::copy_file(source, target, error))
+    {
+        Log(state, LogLevel::ERROR, "Import: could not copy " + source.string() + ": " + error.message());
+        return std::nullopt;
+    }
+    Log(state, LogLevel::INFO, "Imported " + MakeAssetReference(state, target));
+    // A sprite atlas names its image (meta.image) relative to itself: bring it along under that name
+    if (GetSpriteAtlasCache().Get(target, state.time))
+    {
+        std::ifstream stream(source);
+        const nlohmann::json json = nlohmann::json::parse(stream, nullptr, false);
+        const std::string image = json.is_object() && json.contains("meta") && json["meta"].is_object() ? json["meta"].value("image", std::string{}) : std::string{};
+        const std::filesystem::path image_path(image);
+        if (!image.empty() && image.find("://") == std::string::npos && image_path.is_relative())
+        {
+            const std::filesystem::path image_source = source.parent_path() / image_path;
+            const std::filesystem::path image_target = folder / image_path;
+            if (std::filesystem::exists(image_target, error))
+            {
+                Log(state, LogLevel::WARNING, "Import: kept the existing " + MakeAssetReference(state, image_target) + " for the atlas's image");
+            }
+            else if (std::filesystem::is_regular_file(image_source, error))
+            {
+                std::filesystem::create_directories(image_target.parent_path(), error);
+                if (std::filesystem::copy_file(image_source, image_target, error))
+                {
+                    Log(state, LogLevel::INFO, "Imported " + MakeAssetReference(state, image_target) + " (the atlas's image)");
+                }
+            }
+        }
+    }
+    return target;
 }
 } // namespace editor

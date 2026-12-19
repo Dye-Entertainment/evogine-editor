@@ -34,7 +34,8 @@ enum class FileBrowserPurpose : UInt8
     CHOOSE_GAME_EXECUTABLE,
     DOWNLOAD_FILE,
     OPEN_PROJECT,
-    NEW_PROJECT_FOLDER
+    NEW_PROJECT_FOLDER,
+    IMPORT_ASSET
 };
 
 struct ViewportState
@@ -98,6 +99,10 @@ struct UiState
     Bool showAssets{true};
     std::string assetsFilter;
     std::filesystem::path selectedAsset;
+    // Assets > Import File: the project folder the chosen file is copied into, and where the
+    // last import came from (the next one starts there)
+    std::filesystem::path importTarget;
+    std::filesystem::path lastImportSource;
     std::string newScriptName;
     std::string scriptsFilter;
     Bool requestNewProjectPopup{false};

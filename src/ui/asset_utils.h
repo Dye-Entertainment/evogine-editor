@@ -57,5 +57,9 @@ EntityId CreateSpriteEntity(EditorState &state, const AssetDrag &drag, const Flo
 std::optional<std::filesystem::path> SaveAsPrefab(EditorState &state, const EntityId id);
 // A copy of the prefab's entities as a new root of the scene, its root moved to (x, y); selects
 // it. NO_ENTITY after logging why not
+// Copies a file into a project folder, with a numbered name if that name is taken. An atlas
+// (.json) brings the image of the same name next to it. Returns the copied file.
+std::optional<std::filesystem::path> ImportAsset(EditorState &state, const std::filesystem::path &source, const std::filesystem::path &folder);
+
 EntityId PlacePrefab(EditorState &state, const std::string &reference, const Float x, const Float y);
 } // namespace editor

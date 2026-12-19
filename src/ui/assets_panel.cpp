@@ -386,6 +386,26 @@ void EditorUi::DrawAssetFile(EditorState &state, const std::filesystem::path &fi
     ImGui::PopID();
 }
 
+void EditorUi::DrawAssetFolderMenu(const std::filesystem::path &folder)
+{
+    if (!ImGui::BeginPopupContextItem("##folder_context"))
+    {
+        return;
+    }
+    if (ImGui::MenuItem("Import File..."))
+    {
+        ui.importTarget = folder;
+        ui.fileBrowserPurpose = FileBrowserPurpose::IMPORT_ASSET;
+        const std::filesystem::path start = ui.lastImportSource.empty() ? host::GetWorkDirectory() : ui.lastImportSource;
+        OpenFileBrowser(ui.fileBrowser, FileBrowserMode::OPEN_FILE, "Import into " + folder.filename().string(), start, "");
+    }
+    if (ImGui::MenuItem("Copy path"))
+    {
+        ImGui::SetClipboardText(folder.string().c_str());
+    }
+    ImGui::EndPopup();
+}
+
 void EditorUi::DrawAssetFolder(EditorState &state, const std::filesystem::path &folder, const Int32 depth)
 {
     for (const auto &entry : ListFolder(folder))
@@ -393,7 +413,9 @@ void EditorUi::DrawAssetFolder(EditorState &state, const std::filesystem::path &
         if (entry.is_directory())
         {
             ImGui::PushID(entry.path().string().c_str());
-            if (ImGui::TreeNodeEx("##folder", ImGuiTreeNodeFlags_SpanAvailWidth, "%s/", entry.path().filename().string().c_str()))
+            const Bool open = ImGui::TreeNodeEx("##folder", ImGuiTreeNodeFlags_SpanAvailWidth, "%s/", entry.path().filename().string().c_str());
+            DrawAssetFolderMenu(entry.path());
+            if (open)
             {
                 if (depth < 12)
                 {
@@ -472,12 +494,14 @@ void EditorUi::DrawAssetsPanel(EditorState &state)
         for (const auto &[label, folder] : roots)
         {
             ImGui::PushID(label.c_str());
-            if (ImGui::TreeNodeEx("##root", ImGuiTreeNodeFlags_DefaultOpen | ImGuiTreeNodeFlags_SpanAvailWidth, "%s", label.c_str()))
+            const Bool open = ImGui::TreeNodeEx("##root", ImGuiTreeNodeFlags_DefaultOpen | ImGuiTreeNodeFlags_SpanAvailWidth, "%s", label.c_str());
+            if (ImGui::IsItemHovered())
             {
-                if (ImGui::IsItemHovered())
-                {
-                    ImGui::SetTooltip("%s", folder.string().c_str());
-                }
+                ImGui::SetTooltip("%s\nRight-click to import a file here", folder.string().c_str());
+            }
+            DrawAssetFolderMenu(folder);
+            if (open)
+            {
                 DrawAssetFolder(state, folder, 0);
                 ImGui::TreePop();
             }

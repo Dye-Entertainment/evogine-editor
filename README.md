@@ -160,6 +160,12 @@ on the map without a position. The scene is saved before playing unless that opt
 off. Stop asks the game to quit (engine games close on it, in about a second) and ends it if it is
 still running two seconds later.
 
+### Importing files
+
+Right-click a folder in **Assets** and choose **Import File...** to copy a file into it (a number is
+added to the name if it is taken). Importing a Sprite Slicer atlas `.json` also copies the image
+it names (`meta.image`) when that is a relative path.
+
 ### Text in the Scene view
 
 A component with a `text` property (`Char` with `array_count`) draws that text at its entity, over the

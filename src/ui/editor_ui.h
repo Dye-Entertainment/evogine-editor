@@ -59,6 +59,7 @@ class EditorUi final
     void DrawAssetsPanel(EditorState &state);
     void DrawAssetFolder(EditorState &state, const std::filesystem::path &folder, const Int32 depth);
     // With a content filter, an atlas shows open with only its sprites and animations that match
+    void DrawAssetFolderMenu(const std::filesystem::path &folder);
     void DrawAssetFile(EditorState &state, const std::filesystem::path &file, const std::string &contentFilter = {});
     void ActivateAsset(EditorState &state, const std::filesystem::path &file);
     void DrawNewProjectPopup(EditorState &state);

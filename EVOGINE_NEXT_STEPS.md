@@ -23,4 +23,4 @@
 
 * Box select in the Scene view; editing a field on every selected entity at once.
 * Pause and frame-step for a running game.
-* An import action in the Assets panel (copy files into the project).
+* Asset import settings (pixels per unit, filtering) and converting formats on import.
