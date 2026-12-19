@@ -154,6 +154,21 @@ on the map without a position. The scene is saved before playing unless that opt
 off. Stop asks the game to quit and ends it if it is still running two seconds later (engine
 games do not act on the quit request yet).
 
+### Text in the Scene view
+
+A component with a `text` property (`Char` with `array_count`) draws that text at its entity, over the
+sprites, so titles, menus and HUD labels can be laid out where the game will show them:
+
+| Property | Meaning |
+| --- | --- |
+| `text` | The text |
+| `scale` (`Float`) | Size: about 10 world units of font per unit of scale (default 1) |
+| `color` or `tint` (`FVec4`) | Colour, RGBA 0..1 |
+| `align` (`Int32`) | 0 left (default), 1 centre, 2 right of the entity |
+
+The editor draws it with its own font: the game's font may be a little wider or narrower. Clicking
+the text selects the entity.
+
 ### Gizmos
 
 With **Shapes** on, the Scene view also draws:

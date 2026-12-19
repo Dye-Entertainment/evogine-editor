@@ -98,6 +98,15 @@ struct MapObjectOverlay
     std::string label;
 };
 
+// A component with a 'text' property, drawn as text over the sprites
+struct TextOverlay
+{
+    ImVec2 position;
+    Float size;
+    ImU32 color;
+    std::string text;
+};
+
 struct DrawnEntity
 {
     EntityId id{NO_ENTITY};
@@ -107,6 +116,7 @@ struct DrawnEntity
     std::vector<SpriteQuad> sprites;
     std::vector<std::vector<ImVec2>> gizmos; // open polylines (joints, light cones), not pickable
     std::vector<MapObjectOverlay> mapObjects;
+    std::vector<TextOverlay> texts;
 };
 
 // Tile quads draw below every sprite, in layer order
@@ -577,6 +587,42 @@ Bool CollectSpotCone(const ComponentInstance &component, const ComponentTemplate
     return true;
 }
 
+// World units per unit of 'scale' for text: about a 7-unit capital height, as pixel fonts in games use
+constexpr Float TEXT_WORLD_SIZE = 10.0f;
+
+// A 'text' property is drawn at the entity, sized by 'scale', coloured by 'color' or 'tint' and
+// placed by 'align' (0 left, 1 centre, 2 right), like a game's label component
+void CollectText(const ComponentInstance &component, const ComponentTemplate &component_template, const Float center_x, const Float center_y, const ViewTransform &view, DrawnEntity &item)
+{
+    const auto text = ReadTextField(component, component_template, "text");
+    if (!text || text->empty())
+    {
+        return;
+    }
+    const Float scale = ReadFieldValue<Float>(component, component_template, "scale", FieldKind::FLOAT).value_or(1.0f);
+    const Float size = std::max(1.0f, TEXT_WORLD_SIZE * (scale > 0.0f ? scale : 1.0f) * view.zoom);
+    ImU32 color = IM_COL32_WHITE;
+    if (const auto value = ReadFieldValue<std::array<Float, 4>>(component, component_template, "color", FieldKind::FVEC4))
+    {
+        color = ToColor(*value);
+    }
+    else if (const auto tint = ReadFieldValue<std::array<Float, 4>>(component, component_template, "tint", FieldKind::FVEC4))
+    {
+        color = ToColor(*tint);
+    }
+    const Int32 align = ReadFieldValue<Int32>(component, component_template, "align", FieldKind::INT32).value_or(0);
+    const ImVec2 extent = ImGui::GetFont()->CalcTextSizeA(size, FLT_MAX, 0.0f, text->c_str());
+    const ImVec2 anchor = view.ToScreen(center_x, center_y);
+    const Float left = anchor.x - (align == 1 ? extent.x * 0.5f : (align == 2 ? extent.x : 0.0f));
+    const Float top = anchor.y - extent.y * 0.5f;
+    item.texts.push_back({ImVec2(left, top), size, color, *text});
+
+    ShapeOutline shape;
+    shape.polygon = {ImVec2(left, top + extent.y), ImVec2(left + extent.x, top + extent.y), ImVec2(left + extent.x, top), ImVec2(left, top)};
+    shape.isSprite = true;
+    item.shapes.push_back(std::move(shape));
+}
+
 void CollectShapes(const EditorState &state, const EditorEntity &entity, const SpatialTransform &world, const ViewTransform &view, DrawnEntity &item)
 {
     std::vector<ShapeOutline> &shapes = item.shapes;
@@ -626,6 +672,7 @@ void CollectShapes(const EditorState &state, const EditorEntity &entity, const S
             }
             continue;
         }
+        CollectText(component, *component_template, center_x, center_y, view, item);
         const auto texture = ReadTextField(component, *component_template, "texture");
         if (texture && !texture->empty())
         {
@@ -840,7 +887,7 @@ void DrawToolbar(ViewportState &viewport)
     ImGui::TextDisabled("(?)");
     if (ImGui::IsItemHovered())
     {
-        ImGui::SetTooltip("Left click: select    Left drag: move (drag the red/green handle to lock an axis)\nMiddle/right drag: pan    Wheel: zoom    F: frame selected    Home: frame all\nShows the X/Y plane of each entity's Transform, plus shapes from\n'halfExtents' and 'radius' properties, and sprites from 'texture' properties\n(path relative to the scene file, sized by 'halfExtents', with optional 'tint', 'layer' and 'flipX').\nSprite components draw a sprite of a Sprite Slicer atlas ('atlas', 'sprite', 'pixelsPerUnit',\n'tint', 'flipX', 'flipY'; 'drawMode' Sliced/Tiled with 'size' uses the sprite's borders);\na SpriteAnimator's 'animation' plays while 'playing' is set.\nJoints ('connectedEntity', 'anchor', 'connectedAnchor') draw a link between the bodies;\n2D spot lights ('radius', 'outerAngle', 'innerAngle') draw their cone along local +X.");
+        ImGui::SetTooltip("Left click: select    Left drag: move (drag the red/green handle to lock an axis)\nMiddle/right drag: pan    Wheel: zoom    F: frame selected    Home: frame all\nShows the X/Y plane of each entity's Transform, plus shapes from\n'halfExtents' and 'radius' properties, and sprites from 'texture' properties\n(path relative to the scene file, sized by 'halfExtents', with optional 'tint', 'layer' and 'flipX').\nSprite components draw a sprite of a Sprite Slicer atlas ('atlas', 'sprite', 'pixelsPerUnit',\n'tint', 'flipX', 'flipY'; 'drawMode' Sliced/Tiled with 'size' uses the sprite's borders);\na SpriteAnimator's 'animation' plays while 'playing' is set.\nJoints ('connectedEntity', 'anchor', 'connectedAnchor') draw a link between the bodies;\n2D spot lights ('radius', 'outerAngle', 'innerAngle') draw their cone along local +X.\n'text' properties draw as text, sized by 'scale', coloured by 'color' or 'tint', placed by 'align'.");
     }
 }
 struct SceneMap
@@ -1256,6 +1303,13 @@ void DrawViewportPanel(EditorState &state, UiState &ui)
     if (viewport.showSprites)
     {
         DrawSprites(draw_list, state, drawn);
+        for (const auto &item : drawn)
+        {
+            for (const auto &text : item.texts)
+            {
+                draw_list->AddText(ImGui::GetFont(), text.size, text.position, text.color, text.text.c_str());
+            }
+        }
     }
 
     if (state.project && state.project->viewWidth > 0.0f && state.project->viewHeight > 0.0f)
