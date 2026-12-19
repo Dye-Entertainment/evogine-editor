@@ -4,10 +4,10 @@ The mission: make EvoGine Editor a real game development environment and prove i
 game with it. That game is **Lantern Grove**, in `games/lantern-grove`: gameplay in Haxe,
 compiled to JavaScript and run by the engine's QuickJS runtime, on the C++ EvoGine engine.
 
-Work lives on two local branches (nothing pushed):
+The work is on master in both repositories (fast-forwarded on 2026-12-19):
 
-* editor: `mission/game-dev-environment` (from `master` at `53d240e`)
-* engine (`evogine` submodule): `editor/game-dev-bindings` (from evogine master `acbf94b6`)
+* editor: `master`, from `53d240e` (developed on `mission/game-dev-environment`)
+* engine (`evogine` submodule): evogine `master` at `d5517e53`, from `acbf94b6` (developed on `editor/game-dev-bindings`)
 
 ## Editor work
 
