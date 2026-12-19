@@ -7,8 +7,11 @@
 #include "compiled/warning_off.h"
 #include <filesystem>
 #include <optional>
+#include <array>
 #include <set>
 #include <string>
+#include <utility>
+#include <vector>
 #include "compiled/warning_on.h"
 
 namespace editor
@@ -54,6 +57,8 @@ struct ViewportState
     Float dragStartWorldY{0.0f};
     Float dragStartMouseX{0.0f};
     Float dragStartMouseY{0.0f};
+    // The other selected entities moving with the dragged one, and where each started
+    std::vector<std::pair<EntityId, std::array<Float, 2>>> dragGroup;
     // Where the Scene view's context menu was opened, in scene units
     Float contextX{0.0f};
     Float contextY{0.0f};

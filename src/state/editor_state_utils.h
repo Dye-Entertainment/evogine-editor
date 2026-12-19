@@ -23,6 +23,14 @@ Bool Undo(EditorState &state);
 Bool Redo(EditorState &state);
 void MarkDirty(EditorState &state);
 
+// Selection: Select makes one entity the whole selection (NO_ENTITY clears it), ToggleSelected
+// adds or removes one (Ctrl+click), and the roots are the selected entities without a selected
+// ancestor, the primary first: the ones that move, delete and duplicate as a group
+void Select(EditorState &state, const EntityId id);
+void ToggleSelected(EditorState &state, const EntityId id);
+Bool IsSelected(const EditorState &state, const EntityId id);
+std::vector<EntityId> GetSelectedRoots(const EditorState &state);
+
 void NewScene(EditorState &state);
 Bool OpenScene(EditorState &state, const std::filesystem::path &path);
 Bool SaveScene(EditorState &state, const std::filesystem::path &path);

@@ -160,7 +160,7 @@ EntityId CreateSpriteEntity(EditorState &state, const AssetDrag &drag, const Flo
             WriteTextField(*animator, *animator_template, "animation", animation);
         }
     }
-    state.selection = id;
+    Select(state, id);
     MarkDirty(state);
     return id;
 }
@@ -243,7 +243,7 @@ EntityId PlacePrefab(EditorState &state, const std::string &reference, const Flo
     {
         WriteLocalPosition(entity, state.registry, Vector3{x, y, transform->position.z});
     }
-    state.selection = id;
+    Select(state, id);
     MarkDirty(state);
     return id;
 }

@@ -13,15 +13,16 @@
 
 ## Incomplete or known problems
 
-* The Inspector lists components by name after a scene is reopened, not in authored order.
+* After a scene is reopened the Inspector shows the Transform first and the other components by name;
+  keeping authored order needs an ordered `components` in the scene format.
+* Multi-selection has no box select, and the Inspector edits only the primary entity.
 * The Assets filter matches file names only, not sprite names inside atlases.
-* No multi-selection in the Hierarchy or Scene view.
 * Stop kills the game after two seconds; the engine should act on the quit request.
 * Haxe field references allow entity indices below 2^16 and versions below 2^22.
 * Audio playback has not been listened to (the test machine has no audio device).
 
 ## Next development tasks
 
-* Multi-select and group move.
+* Box select in the Scene view; editing a field on every selected entity at once.
 * Pause and frame-step for a running game.
 * An import action in the Assets panel (copy files into the project).

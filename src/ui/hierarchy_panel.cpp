@@ -31,13 +31,29 @@ struct HierarchyAction
     EntityId duplicateEntity{NO_ENTITY};
 };
 
+// A click selects the entity alone; Ctrl+click adds it to or removes it from the selection
+void ClickSelect(EditorState &state, const EntityId id)
+{
+    if (ImGui::GetIO().KeyCtrl)
+    {
+        ToggleSelected(state, id);
+    }
+    else
+    {
+        Select(state, id);
+    }
+}
+
 void DrawEntityContextMenu(EditorState &state, UiState &ui, const EditorEntity &entity, HierarchyAction &action)
 {
     if (!ImGui::BeginPopupContextItem("##entity_context"))
     {
         return;
     }
-    state.selection = entity.id;
+    if (!IsSelected(state, entity.id))
+    {
+        Select(state, entity.id);
+    }
     if (ImGui::MenuItem("Create Child"))
     {
         action.createChild = true;
@@ -133,7 +149,7 @@ void DrawEntityNode(EditorState &state, UiState &ui, const EntityId id, Hierarch
     {
         flags |= ImGuiTreeNodeFlags_Leaf;
     }
-    if (state.selection == id)
+    if (IsSelected(state, id))
     {
         flags |= ImGuiTreeNodeFlags_Selected;
     }
@@ -180,7 +196,7 @@ void DrawEntityNode(EditorState &state, UiState &ui, const EntityId id, Hierarch
     const Bool open = ImGui::TreeNodeEx("##node", flags, "%s", entity->name.empty() ? "<unnamed>" : entity->name.c_str());
     if (ImGui::IsItemClicked(ImGuiMouseButton_Left) && !ImGui::IsItemToggledOpen())
     {
-        state.selection = id;
+        ClickSelect(state, id);
     }
     if (ImGui::IsItemHovered() && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left) && entity->children.empty())
     {
@@ -221,17 +237,23 @@ void ApplyAction(EditorState &state, UiState &ui, const HierarchyAction &action)
     }
     if (action.createChild)
     {
-        state.selection = CreateEntityWithDefaults(state, action.createChildOf);
+        Select(state, CreateEntityWithDefaults(state, action.createChildOf));
         BeginRename(state, ui, state.selection);
     }
     if (action.duplicateEntity != NO_ENTITY)
     {
-        state.selection = action.duplicateEntity;
+        if (!IsSelected(state, action.duplicateEntity))
+        {
+            Select(state, action.duplicateEntity);
+        }
         DuplicateSelectedEntity(state);
     }
     if (action.deleteEntity != NO_ENTITY)
     {
-        state.selection = action.deleteEntity;
+        if (!IsSelected(state, action.deleteEntity))
+        {
+            Select(state, action.deleteEntity);
+        }
         DeleteSelectedEntity(state);
     }
 }
@@ -250,25 +272,36 @@ EntityId CreateEntityWithDefaults(EditorState &state, const EntityId parent)
 
 void DeleteSelectedEntity(EditorState &state)
 {
-    const auto *entity = FindEntity(state.scene, state.selection);
-    if (!entity)
+    const auto roots = GetSelectedRoots(state);
+    if (roots.empty())
     {
         return;
     }
-    RecordUndo(state, "Delete " + entity->name);
-    const EntityId parent = entity->parent;
-    DestroyEntity(state.scene, state.selection);
-    state.selection = FindEntity(state.scene, parent) ? parent : NO_ENTITY;
+    const auto *primary = FindEntity(state.scene, roots.front());
+    RecordUndo(state, roots.size() == 1 ? "Delete " + primary->name : "Delete " + std::to_string(roots.size()) + " entities");
+    EntityId parent = primary->parent;
+    for (const auto id : roots)
+    {
+        DestroyEntity(state.scene, id);
+    }
+    Select(state, FindEntity(state.scene, parent) ? parent : NO_ENTITY);
 }
 
 void DuplicateSelectedEntity(EditorState &state)
 {
-    if (!FindEntity(state.scene, state.selection))
+    const auto roots = GetSelectedRoots(state);
+    if (roots.empty())
     {
         return;
     }
-    RecordUndo(state, "Duplicate entity");
-    state.selection = DuplicateEntity(state.scene, state.selection);
+    RecordUndo(state, roots.size() == 1 ? "Duplicate entity" : "Duplicate " + std::to_string(roots.size()) + " entities");
+    std::vector<EntityId> copies;
+    for (const auto id : roots)
+    {
+        copies.push_back(DuplicateEntity(state.scene, id));
+    }
+    Select(state, copies.front());
+    state.extraSelection.assign(copies.begin() + 1, copies.end());
 }
 
 void BeginRename(EditorState &state, UiState &ui, const EntityId id)
@@ -295,7 +328,7 @@ void DrawHierarchyPanel(EditorState &state, UiState &ui)
 
     if (ImGui::Button("+ Entity"))
     {
-        state.selection = CreateEntityWithDefaults(state, NO_ENTITY);
+        Select(state, CreateEntityWithDefaults(state, NO_ENTITY));
         ui.scrollToEntity = state.selection;
         BeginRename(state, ui, state.selection);
     }
@@ -326,9 +359,9 @@ void DrawHierarchyPanel(EditorState &state, UiState &ui)
                     continue;
                 }
                 ImGui::PushID(static_cast<Int32>(id));
-                if (ImGui::Selectable(entity.name.c_str(), state.selection == id))
+                if (ImGui::Selectable(entity.name.c_str(), IsSelected(state, id)))
                 {
-                    state.selection = id;
+                    ClickSelect(state, id);
                 }
                 DrawEntityContextMenu(state, ui, entity, action);
                 ImGui::PopID();
@@ -352,7 +385,7 @@ void DrawHierarchyPanel(EditorState &state, UiState &ui)
         AcceptEntityDrop(NO_ENTITY, -1, action);
         if (ImGui::IsItemClicked(ImGuiMouseButton_Left))
         {
-            state.selection = NO_ENTITY;
+            Select(state, NO_ENTITY);
         }
         if (ImGui::BeginPopupContextItem("##background_context"))
         {

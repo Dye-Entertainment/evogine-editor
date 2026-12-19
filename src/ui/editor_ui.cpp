@@ -211,12 +211,12 @@ void EditorUi::DrawMenuBar(EditorState &state)
     {
         if (ImGui::MenuItem("Create Entity", "Ctrl+Shift+N"))
         {
-            state.selection = CreateEntityWithDefaults(state, NO_ENTITY);
+            Select(state, CreateEntityWithDefaults(state, NO_ENTITY));
             BeginRename(state, ui, state.selection);
         }
         if (ImGui::MenuItem("Create Child", nullptr, false, FindEntity(state.scene, state.selection) != nullptr))
         {
-            state.selection = CreateEntityWithDefaults(state, state.selection);
+            Select(state, CreateEntityWithDefaults(state, state.selection));
             BeginRename(state, ui, state.selection);
         }
         ImGui::EndMenu();
@@ -474,8 +474,9 @@ void EditorUi::DrawShortcutsWindow()
         {"Ctrl+S / Ctrl+Shift+S", "Save / Save as"},
         {"Ctrl+Z / Ctrl+Y", "Undo / Redo"},
         {"Ctrl+Shift+N", "Create entity"},
-        {"Ctrl+D", "Duplicate selected entity"},
-        {"Delete", "Delete selected entity"},
+        {"Ctrl+click", "Add to / remove from the selection (Hierarchy, Scene)"},
+        {"Ctrl+D", "Duplicate selected entities"},
+        {"Delete", "Delete selected entities"},
         {"F2", "Rename selected entity"},
         {"F5", "Reload component templates"},
         {"Ctrl+P", "Play / stop the game"},
@@ -513,7 +514,7 @@ void EditorUi::HandleShortcuts(EditorState &state)
     }
     else if (ctrl && shift && ImGui::IsKeyPressed(ImGuiKey_N, false))
     {
-        state.selection = CreateEntityWithDefaults(state, NO_ENTITY);
+        Select(state, CreateEntityWithDefaults(state, NO_ENTITY));
         BeginRename(state, ui, state.selection);
     }
     else if (ctrl && ImGui::IsKeyPressed(ImGuiKey_O, false))

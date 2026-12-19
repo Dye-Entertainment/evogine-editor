@@ -275,6 +275,10 @@ void DrawInspectorPanel(EditorState &state, UiState &ui)
         return;
     }
 
+    if (!state.extraSelection.empty())
+    {
+        ImGui::TextColored(ImVec4(1.0f, 0.67f, 0.16f, 1.0f), "%zu entities selected, showing %s", state.extraSelection.size() + 1, entity->name.c_str());
+    }
     ImGui::AlignTextToFramePadding();
     ImGui::TextUnformatted("Name");
     ImGui::SameLine();

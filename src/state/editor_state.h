@@ -37,6 +37,7 @@ struct UndoEntry
     std::string label;
     nlohmann::json scene;
     EntityId selection{NO_ENTITY};
+    std::vector<EntityId> extraSelection;
 };
 
 struct UndoHistory
@@ -79,7 +80,10 @@ struct EditorState
     EditorScene scene;
     std::filesystem::path scenePath;
     Bool isDirty{false};
+    // The primary selection, shown in the Inspector
     EntityId selection{NO_ENTITY};
+    // Entities Ctrl+clicked into the selection besides the primary one
+    std::vector<EntityId> extraSelection;
     UndoHistory history;
     EditorSettings settings;
     std::deque<LogEntry> log;

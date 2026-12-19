@@ -14,7 +14,7 @@ says what is missing.
 | Scene view: pan, zoom, select, move gizmo, sprite and tiled-map preview | Existing |
 | Snapping, camera view frame | **New** |
 | Prefabs: save, place by dragging, edit, spawn from scripts | **New** |
-| Multi-selection | Missing |
+| Multi-selection: Ctrl+click in Hierarchy and Scene view; move, duplicate, delete as a group; undo keeps it | **New** |
 | Text preview: components with a `text` property (game labels) drawn and clickable | **New** |
 
 ## Inspector
@@ -26,7 +26,7 @@ says what is missing.
 | Sprite / animation pickers with previews | **New** |
 | Runtime-only and opaque fields hidden (Show hidden fields), not saved while default | **New** |
 | Game component templates from the project (`component_templates`) | **New** (through the project) |
-| Component order kept as authored | Partial: sorted by name after a reload |
+| Component order kept as authored | Partial: Transform first after a reload, the rest by name (files store components by name) |
 
 ## Assets
 

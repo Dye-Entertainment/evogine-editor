@@ -24,12 +24,19 @@ void RestoreSnapshot(EditorState &state, const UndoEntry &entry)
         return;
     }
     state.scene = std::move(*scene);
-    state.selection = FindEntity(state.scene, entry.selection) ? entry.selection : NO_ENTITY;
+    Select(state, FindEntity(state.scene, entry.selection) ? entry.selection : NO_ENTITY);
+    for (const auto id : entry.extraSelection)
+    {
+        if (state.selection != NO_ENTITY && FindEntity(state.scene, id))
+        {
+            state.extraSelection.push_back(id);
+        }
+    }
 }
 
 UndoEntry TakeSnapshot(const EditorState &state, const std::string &label)
 {
-    return UndoEntry{label, SerializeScene(state.scene, state.registry), state.selection};
+    return UndoEntry{label, SerializeScene(state.scene, state.registry), state.selection, state.extraSelection};
 }
 
 void PushUndoEntry(EditorState &state, UndoEntry entry)
@@ -42,6 +49,74 @@ void PushUndoEntry(EditorState &state, UndoEntry entry)
     state.history.redoStack.clear();
 }
 } // namespace
+
+void Select(EditorState &state, const EntityId id)
+{
+    state.selection = id;
+    state.extraSelection.clear();
+}
+
+void ToggleSelected(EditorState &state, const EntityId id)
+{
+    if (id == NO_ENTITY)
+    {
+        return;
+    }
+    auto &extra = state.extraSelection;
+    if (const auto it = std::find(extra.begin(), extra.end(), id); it != extra.end())
+    {
+        extra.erase(it);
+        return;
+    }
+    if (state.selection == id)
+    {
+        // The next selected entity becomes the primary one
+        state.selection = extra.empty() ? NO_ENTITY : extra.front();
+        if (!extra.empty())
+        {
+            extra.erase(extra.begin());
+        }
+        return;
+    }
+    if (state.selection != NO_ENTITY)
+    {
+        extra.push_back(state.selection);
+    }
+    state.selection = id;
+}
+
+Bool IsSelected(const EditorState &state, const EntityId id)
+{
+    return id != NO_ENTITY && (state.selection == id || std::find(state.extraSelection.begin(), state.extraSelection.end(), id) != state.extraSelection.end());
+}
+
+std::vector<EntityId> GetSelectedRoots(const EditorState &state)
+{
+    std::vector<EntityId> selected;
+    if (FindEntity(state.scene, state.selection))
+    {
+        selected.push_back(state.selection);
+    }
+    for (const auto id : state.extraSelection)
+    {
+        if (FindEntity(state.scene, id) && std::find(selected.begin(), selected.end(), id) == selected.end())
+        {
+            selected.push_back(id);
+        }
+    }
+    std::vector<EntityId> roots;
+    for (const auto id : selected)
+    {
+        const Bool has_selected_ancestor = std::any_of(
+            selected.begin(), selected.end(), [&](const EntityId other) { return other != id && IsAncestor(state.scene, other, id); }
+        );
+        if (!has_selected_ancestor)
+        {
+            roots.push_back(id);
+        }
+    }
+    return roots;
+}
 
 void Log(EditorState &state, const LogLevel level, const std::string &message)
 {
@@ -137,7 +212,7 @@ void NewScene(EditorState &state)
 {
     state.scene = EditorScene{};
     state.scenePath.clear();
-    state.selection = NO_ENTITY;
+    Select(state, NO_ENTITY);
     state.history = UndoHistory{};
     state.isDirty = false;
     Log(state, LogLevel::INFO, "New scene");
@@ -179,7 +254,7 @@ Bool OpenScene(EditorState &state, const std::filesystem::path &path)
     }
     state.scene = std::move(*scene);
     state.scenePath = std::filesystem::absolute(path);
-    state.selection = NO_ENTITY;
+    Select(state, NO_ENTITY);
     state.history = UndoHistory{};
     state.isDirty = false;
     AddRecentScene(state, state.scenePath);
@@ -251,7 +326,7 @@ void ReloadTemplates(EditorState &state)
     }
     if (!FindEntity(state.scene, state.selection))
     {
-        state.selection = NO_ENTITY;
+        Select(state, NO_ENTITY);
     }
     for (const auto &load_error : state.registry.GetLoadErrors())
     {

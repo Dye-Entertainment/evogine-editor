@@ -1232,9 +1232,26 @@ void DrawViewportPanel(EditorState &state, UiState &ui)
                 }
             }
         }
-        state.selection = picked;
+        // Ctrl+click adds to or removes from the selection; clicking a selected entity keeps the
+        // group so it can be dragged together
+        if (io.KeyCtrl && axis < 0)
+        {
+            ToggleSelected(state, picked);
+            picked = IsSelected(state, picked) ? picked : NO_ENTITY;
+        }
+        else if (!IsSelected(state, picked))
+        {
+            Select(state, picked);
+        }
+        else if (picked != state.selection)
+        {
+            // Out of the group and back in as its primary entity, shown in the Inspector
+            ToggleSelected(state, picked);
+            ToggleSelected(state, picked);
+        }
         viewport.isDraggingEntity = picked != NO_ENTITY;
         viewport.dragAxis = axis;
+        viewport.dragGroup.clear();
         if (viewport.isDraggingEntity)
         {
             const auto world = ComputeWorldTransform(state.scene, state.registry, picked);
@@ -1242,6 +1259,14 @@ void DrawViewportPanel(EditorState &state, UiState &ui)
             viewport.dragStartWorldY = world.position.y;
             viewport.dragStartMouseX = io.MousePos.x;
             viewport.dragStartMouseY = io.MousePos.y;
+            for (const auto id : GetSelectedRoots(state))
+            {
+                if (id != picked && !IsAncestor(state.scene, id, picked) && !IsAncestor(state.scene, picked, id))
+                {
+                    const auto other = ComputeWorldTransform(state.scene, state.registry, id);
+                    viewport.dragGroup.push_back({id, {other.position.x, other.position.y}});
+                }
+            }
         }
     }
 
@@ -1267,25 +1292,36 @@ void DrawViewportPanel(EditorState &state, UiState &ui)
                 target_x = std::round(target_x / viewport.snap) * viewport.snap;
                 target_y = std::round(target_y / viewport.snap) * viewport.snap;
             }
-            const auto parent_world = ComputeWorldTransform(state.scene, state.registry, entity->parent);
-            const auto current_world = ComputeWorldTransform(state.scene, state.registry, entity->id);
             if (viewport.dragAxis == 0)
             {
-                target_y = current_world.position.y;
+                target_y = viewport.dragStartWorldY;
             }
             else if (viewport.dragAxis == 1)
             {
-                target_x = current_world.position.x;
+                target_x = viewport.dragStartWorldX;
             }
-            const Vector3 delta{target_x - parent_world.position.x, target_y - parent_world.position.y, current_world.position.z - parent_world.position.z};
-            Vector3 local = Rotate(Conjugate(parent_world.rotation), delta);
-            local.x = parent_world.scale.x != 0.0f ? local.x / parent_world.scale.x : local.x;
-            local.y = parent_world.scale.y != 0.0f ? local.y / parent_world.scale.y : local.y;
-            local.z = parent_world.scale.z != 0.0f ? local.z / parent_world.scale.z : local.z;
-            BeginContinuousEdit(state, "Move " + entity->name);
-            if (WriteLocalPosition(*entity, state.registry, local))
+            BeginContinuousEdit(state, viewport.dragGroup.empty() ? "Move " + entity->name : "Move " + std::to_string(viewport.dragGroup.size() + 1) + " entities");
+            const auto move_to = [&state](EditorEntity &moved, const Float x, const Float y)
             {
-                MarkDirty(state);
+                const auto parent_world = ComputeWorldTransform(state.scene, state.registry, moved.parent);
+                const auto current_world = ComputeWorldTransform(state.scene, state.registry, moved.id);
+                const Vector3 delta{x - parent_world.position.x, y - parent_world.position.y, current_world.position.z - parent_world.position.z};
+                Vector3 local = Rotate(Conjugate(parent_world.rotation), delta);
+                local.x = parent_world.scale.x != 0.0f ? local.x / parent_world.scale.x : local.x;
+                local.y = parent_world.scale.y != 0.0f ? local.y / parent_world.scale.y : local.y;
+                local.z = parent_world.scale.z != 0.0f ? local.z / parent_world.scale.z : local.z;
+                if (WriteLocalPosition(moved, state.registry, local))
+                {
+                    MarkDirty(state);
+                }
+            };
+            move_to(*entity, target_x, target_y);
+            for (const auto &[id, start] : viewport.dragGroup)
+            {
+                if (auto *other = FindEntity(state.scene, id))
+                {
+                    move_to(*other, start[0] + target_x - viewport.dragStartWorldX, start[1] + target_y - viewport.dragStartWorldY);
+                }
             }
         }
     }
@@ -1339,7 +1375,7 @@ void DrawViewportPanel(EditorState &state, UiState &ui)
     }
     for (const auto &item : drawn)
     {
-        const Bool is_selected = item.id == state.selection;
+        const Bool is_selected = IsSelected(state, item.id);
         if (const auto *entity = FindEntity(state.scene, item.id); entity && entity->parent != NO_ENTITY)
         {
             for (const auto &parent : drawn)
