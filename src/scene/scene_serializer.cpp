@@ -410,6 +410,11 @@ std::optional<EditorScene> DeserializeScene(
                     ComponentFromJson(template_name, values, registry, warnings)
                 );
             }
+            // Files keep components by name; show the Transform first, as when it was added
+            std::stable_partition(
+                entity.components.begin(), entity.components.end(),
+                [](const ComponentInstance &component) { return component.templateName == "Transform"; }
+            );
         }
         scene.nextId = std::max(scene.nextId, entity.id + 1);
         parent_links.emplace_back(entity.id, parent);
