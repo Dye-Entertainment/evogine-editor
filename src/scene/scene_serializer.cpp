@@ -259,6 +259,14 @@ nlohmann::json ComponentToJson(const ComponentInstance &component, const Templat
         {
             continue;
         }
+        // Runtime-only fields stay out of the file while they hold their default
+        const Bool is_hidden = field.hasEditorVisible && !field.editorVisible;
+        if (is_hidden && component_template->defaultData.size() >= field.offset + field.size &&
+            std::memcmp(component.data.data() + field.offset,
+                        component_template->defaultData.data() + field.offset, field.size) == 0)
+        {
+            continue;
+        }
         values[field.name] = FieldToJson(field, component.data.data());
     }
     return values;

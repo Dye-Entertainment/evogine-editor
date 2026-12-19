@@ -596,7 +596,8 @@ Bool DrawComponentFields(
 
     for (const auto &field : component_template.fields)
     {
-        if (field.hasEditorVisible && !field.editorVisible && !ui.showHiddenFields)
+        if (!ui.showHiddenFields &&
+            ((field.hasEditorVisible && !field.editorVisible) || field.type.kind == FieldKind::OPAQUE))
         {
             continue;
         }
