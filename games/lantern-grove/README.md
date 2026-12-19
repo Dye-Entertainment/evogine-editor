@@ -46,7 +46,8 @@ build-linux/Debug/evogine-editor -project games/lantern-grove/lantern-grove.evop
   a scene to open it, drag sprites and prefabs into the Scene view.
 * **Scripts** lists the game's systems; add one to the open scene or create a new one.
 * **F7** compiles the scripts, **F8** builds the game; errors land in the Log, double-click to open.
-* **Ctrl+P** plays the open scene (the game is built first). While it runs, F7 swaps in the new
+* **Ctrl+P** plays the open scene, compiling the scripts first (Project Settings chooses scripts,
+  the whole game or nothing). Rebuild with F8 after changing C++ or component templates. While it runs, F7 swaps in the new
   scripts without restarting it (hot reload); the level and progress are kept.
 * **File > Project Settings** holds the start scene, build commands and folders.
 
