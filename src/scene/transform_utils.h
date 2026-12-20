@@ -46,6 +46,10 @@ ReadLocalTransform(const EditorEntity &entity, const TemplateRegistry &registry)
 Bool WriteLocalPosition(
     EditorEntity &entity, const TemplateRegistry &registry, const Vector3 &position
 );
+// Moves the entity so its world position is 'position', through its parent's transform
+Bool WriteWorldPosition(
+    EditorScene &scene, const TemplateRegistry &registry, const EntityId id, const Vector3 &position
+);
 SpatialTransform
 ComputeWorldTransform(const EditorScene &scene, const TemplateRegistry &registry, const EntityId id);
 } // namespace editor

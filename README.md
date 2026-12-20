@@ -60,18 +60,42 @@ Differences in the browser:
 
 ## Making a game
 
-The sample game, Lantern Grove, is evogine's 2D game template:
-`evogine/project_templates/2d-game`. It is a complete small game made with the editor: Haxe
-gameplay on EvoGine, scenes and prefabs built in the editor. Open
-`evogine/project_templates/2d-game/2d-game.evoproject.json` with **File > Open Project...**; its
-README covers building, playing and the editor workflow (projects, Assets, Scripts, F7/F8, Play,
-hot reload).
+The sample games are evogine's game templates, complete small games made with the editor: Haxe
+gameplay on EvoGine, scenes and prefabs built in the editor.
 
-The web build includes its sources under `/templates/2d-game`: open it with
-`?-project=/templates/2d-game/2d-game.evoproject.json` (its start scene, the title screen) and add
-`&-scene=/templates/2d-game/resources/scenes/grove.scene.json` for another scene. Its scenes,
+* **Lantern Grove** (`evogine/project_templates/2d-game`), a top-down 2D adventure. Open
+  `2d-game.evoproject.json` with **File > Open Project...**.
+* **Skyward Shards** (`evogine/project_templates/3d-game`), a 3D platformer over floating islands,
+  built from primitive shapes with Jolt physics. Open `3d-game.evoproject.json`.
+
+Each template's README covers building, playing and the editor workflow (projects, Assets,
+Scripts, F7/F8, Play, hot reload).
+
+The web build includes their sources under `/templates/2d-game` and `/templates/3d-game`: open
+one with `?-project=/templates/2d-game/2d-game.evoproject.json` or
+`?-project=/templates/3d-game/3d-game.evoproject.json` (the start scene, a title screen) and add
+`&-scene=/templates/3d-game/resources/scenes/meadow.scene.json` for another scene. Their scenes,
 prefabs and assets can be browsed and edited, but changes there are not kept (use *Save As* into
 `/projects`), and compiling scripts and Play need the desktop editor.
+
+### 3D scenes
+
+The Scene view has a 3D mode (the **3D** checkbox), turned on by itself for scenes with a
+`PerspectiveCamera`, `MeshPrimitive`, `DirectionalLight` or 3D physics components. It draws
+`MeshPrimitive` shapes (box, sphere, cylinder, capsule, plane, cone) shaded by the scene's sun,
+camera frustums, light directions and collider outlines over an X/Z grid.
+
+* Right drag orbits, middle drag (or Alt + left drag) pans, the wheel zooms, right button +
+  WASD/QE flies. **F** frames the selection, **Home** the whole scene.
+* Click selects (Ctrl+click adds), dragging moves the selection over the level plane, and the
+  X/Y/Z handles lock an axis. **Snap** rounds to a step.
+* **Entity > 3D Object / Light / Camera (Perspective)** create shapes, a directional or point
+  light and a camera where the view is looking. **Entity > Fit Collider to Shape** gives the
+  selected shapes a `Rigidbody` (static when new) and a matching `BoxCollider`,
+  `SphereCollider` or `CapsuleCollider`.
+* Prefabs dragged from Assets land on the ground under the cursor.
+* In the Inspector, `MeshPrimitive.shape` is a dropdown and colour fields (`color`, `emissive`,
+  `diffuse`, ...) have colour pickers.
 
 When a scene is opened, a `templates` folder next to it is added as a project template folder
 automatically.

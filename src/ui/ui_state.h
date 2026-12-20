@@ -63,6 +63,20 @@ struct ViewportState
     // Where the Scene view's context menu was opened, in scene units
     Float contextX{0.0f};
     Float contextY{0.0f};
+    Float contextZ{0.0f};
+
+    // 3D view: a perspective camera orbiting orbitTarget (yaw around +Y, pitch down from level)
+    Bool is3D{false};
+    // The scene the 2D/3D choice was last made for, so opening another scene picks again
+    std::filesystem::path modeScene;
+    Float orbitYaw{0.6f};
+    Float orbitPitch{0.5f};
+    Float orbitDistance{20.0f};
+    std::array<Float, 3> orbitTarget{0.0f, 0.0f, 0.0f};
+    // Moving in 3D: along one axis (0 X, 1 Y, 2 Z) or over a level plane at the grabbed height
+    std::array<Float, 3> dragStart3D{0.0f, 0.0f, 0.0f};
+    std::array<Float, 3> dragGrabOffset{0.0f, 0.0f, 0.0f};
+    std::vector<std::pair<EntityId, std::array<Float, 3>>> dragGroup3D;
 };
 
 struct TemplateEditorState
