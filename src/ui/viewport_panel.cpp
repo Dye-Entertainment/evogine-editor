@@ -4,6 +4,7 @@
 #include "texture_cache.h"
 #include "tiled_map_cache.h"
 #include "ui_state.h"
+#include "viewport_3d.h"
 #include "platform/game_process.h"
 #include "platform/host_platform.h"
 #include "project/project.h"
@@ -838,22 +839,36 @@ void FrameBounds(ViewportState &viewport, const ImVec2 &size, Float min_x, Float
 
 void DrawToolbar(ViewportState &viewport)
 {
+    if (ImGui::Checkbox("3D", &viewport.is3D))
+    {
+        viewport.requestFrameAll = true;
+    }
+    if (ImGui::IsItemHovered())
+    {
+        ImGui::SetTooltip("Perspective view of the X/Y/Z world (chosen per scene: on for scenes with a\nPerspectiveCamera, MeshPrimitive, DirectionalLight or 3D physics)");
+    }
+    ImGui::SameLine();
     ImGui::Checkbox("Grid", &viewport.showGrid);
     ImGui::SameLine();
     ImGui::Checkbox("Labels", &viewport.showLabels);
     ImGui::SameLine();
     ImGui::Checkbox("Shapes", &viewport.showShapes);
-    ImGui::SameLine();
-    ImGui::Checkbox("Sprites", &viewport.showSprites);
-    ImGui::SameLine();
-    ImGui::Checkbox("Map Objects", &viewport.showMapObjects);
-    if (ImGui::IsItemHovered())
+    if (!viewport.is3D)
     {
-        ImGui::SetTooltip("Outline the objects of Tiled maps' object layers (spawns, doors, NPCs...)");
+        ImGui::SameLine();
+        ImGui::Checkbox("Sprites", &viewport.showSprites);
+        ImGui::SameLine();
+        ImGui::Checkbox("Map Objects", &viewport.showMapObjects);
+        if (ImGui::IsItemHovered())
+        {
+            ImGui::SetTooltip("Outline the objects of Tiled maps' object layers (spawns, doors, NPCs...)");
+        }
     }
     ImGui::SameLine();
     ImGui::SetNextItemWidth(70.0f);
-    static const Float SNAP_STEPS[] = {0.0f, 1.0f, 2.0f, 4.0f, 8.0f, 16.0f, 32.0f};
+    static const std::vector<Float> SNAP_STEPS_2D = {0.0f, 1.0f, 2.0f, 4.0f, 8.0f, 16.0f, 32.0f};
+    static const std::vector<Float> SNAP_STEPS_3D = {0.0f, 0.25f, 0.5f, 1.0f, 2.0f, 5.0f};
+    const auto &SNAP_STEPS = viewport.is3D ? SNAP_STEPS_3D : SNAP_STEPS_2D;
     char snap_label[32];
     std::snprintf(snap_label, sizeof(snap_label), viewport.snap > 0.0f ? "%g" : "off", viewport.snap);
     if (ImGui::BeginCombo("Snap", snap_label))
@@ -885,7 +900,11 @@ void DrawToolbar(ViewportState &viewport)
     }
     ImGui::SameLine();
     ImGui::TextDisabled("(?)");
-    if (ImGui::IsItemHovered())
+    if (ImGui::IsItemHovered() && viewport.is3D)
+    {
+        ImGui::SetTooltip("Left click: select    Left drag: move over the level plane (drag the X/Y/Z handles to lock an axis)\nRight drag (or Alt+left drag to pan): orbit    Middle drag: pan    Wheel: zoom\nRight button + WASD/QE: fly (Shift: faster)    F: frame selected    Home: frame all\nMeshPrimitive shapes are shaded by the scene's first DirectionalLight; cameras show their\nfrustum, lights their direction, and colliders (BoxCollider, SphereCollider, CapsuleCollider,\nCharacterController) their outline. Prefabs dropped from Assets land on the ground under the cursor.\nEntity > 3D Object / Light / Camera create entities at the point the view orbits; Entity > Fit Collider\nto Shape gives the selected shapes a static body and a collider of the same size.\nLabels name the top-level entities (children are named when selected).");
+    }
+    else if (ImGui::IsItemHovered())
     {
         ImGui::SetTooltip("Left click: select    Left drag: move (drag the red/green handle to lock an axis)\nMiddle/right drag: pan    Wheel: zoom    F: frame selected    Home: frame all\nShows the X/Y plane of each entity's Transform, plus shapes from\n'halfExtents' and 'radius' properties, and sprites from 'texture' properties\n(path relative to the scene file, sized by 'halfExtents', with optional 'tint', 'layer' and 'flipX').\nSprite components draw a sprite of a Sprite Slicer atlas ('atlas', 'sprite', 'pixelsPerUnit',\n'tint', 'flipX', 'flipY'; 'drawMode' Sliced/Tiled with 'size' uses the sprite's borders);\na SpriteAnimator's 'animation' plays while 'playing' is set.\nJoints ('connectedEntity', 'anchor', 'connectedAnchor') draw a link between the bodies;\n2D spot lights ('radius', 'outerAngle', 'innerAngle') draw their cone along local +X.\n'text' properties draw as text, sized by 'scale', coloured by 'color' or 'tint', placed by 'align'.");
     }
@@ -1005,9 +1024,17 @@ void DrawContextMenu(const EditorState &state, UiState &ui)
         return;
     }
     const std::pair<Float, Float> point{ui.viewport.contextX, ui.viewport.contextY};
-    const PlayValues values = GetPlayValues(state, point);
+    PlayValues values = GetPlayValues(state, point);
+    if (ui.viewport.is3D)
+    {
+        values["z"] = FormatNumber(ui.viewport.contextZ);
+    }
     const auto map = values.find("map");
-    if (values.count("tileX"))
+    if (ui.viewport.is3D)
+    {
+        ImGui::TextDisabled("%s, %s, %s", values.at("x").c_str(), values.at("y").c_str(), values.at("z").c_str());
+    }
+    else if (values.count("tileX"))
     {
         ImGui::TextDisabled("%s, tile %s, %s", map->second.c_str(), values.at("tileX").c_str(), values.at("tileY").c_str());
     }
@@ -1060,6 +1087,20 @@ void DrawViewportPanel(EditorState &state, UiState &ui)
     const Bool hovered = ImGui::IsItemHovered();
     const Bool active = ImGui::IsItemActive();
     ImGuiIO &io = ImGui::GetIO();
+
+    if (viewport.modeScene != state.scenePath)
+    {
+        viewport.modeScene = state.scenePath;
+        viewport.is3D = SceneLooks3D(state);
+        viewport.requestFrameAll = true;
+    }
+    if (viewport.is3D)
+    {
+        DrawViewport3D(state, ui, canvas_origin, canvas_size, hovered, active);
+        DrawContextMenu(state, ui);
+        ImGui::End();
+        return;
+    }
 
     std::vector<DrawnEntity> drawn;
     ViewTransform view{canvas_origin, canvas_size, viewport.centerX, viewport.centerY, viewport.zoom};
@@ -1303,14 +1344,8 @@ void DrawViewportPanel(EditorState &state, UiState &ui)
             BeginContinuousEdit(state, viewport.dragGroup.empty() ? "Move " + entity->name : "Move " + std::to_string(viewport.dragGroup.size() + 1) + " entities");
             const auto move_to = [&state](EditorEntity &moved, const Float x, const Float y)
             {
-                const auto parent_world = ComputeWorldTransform(state.scene, state.registry, moved.parent);
                 const auto current_world = ComputeWorldTransform(state.scene, state.registry, moved.id);
-                const Vector3 delta{x - parent_world.position.x, y - parent_world.position.y, current_world.position.z - parent_world.position.z};
-                Vector3 local = Rotate(Conjugate(parent_world.rotation), delta);
-                local.x = parent_world.scale.x != 0.0f ? local.x / parent_world.scale.x : local.x;
-                local.y = parent_world.scale.y != 0.0f ? local.y / parent_world.scale.y : local.y;
-                local.z = parent_world.scale.z != 0.0f ? local.z / parent_world.scale.z : local.z;
-                if (WriteLocalPosition(moved, state.registry, local))
+                if (WriteWorldPosition(state.scene, state.registry, moved.id, Vector3{x, y, current_world.position.z}))
                 {
                     MarkDirty(state);
                 }

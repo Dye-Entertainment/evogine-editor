@@ -3,6 +3,7 @@
 #include "inspector_panel.h"
 #include "panel_utils.h"
 #include "template_panel.h"
+#include "viewport_3d.h"
 #include "viewport_panel.h"
 #include "core/application.h"
 #include "asset_utils.h"
@@ -245,6 +246,8 @@ void EditorUi::DrawMenuBar(EditorState &state)
             Select(state, CreateEntityWithDefaults(state, state.selection));
             BeginRename(state, ui, state.selection);
         }
+        ImGui::Separator();
+        DrawCreate3DMenuItems(state, ui);
         ImGui::EndMenu();
     }
     if (ImGui::BeginMenu("Templates"))

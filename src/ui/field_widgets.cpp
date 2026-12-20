@@ -38,8 +38,21 @@ const std::vector<EnumHint> &GetEnumHints()
         {"HingeJoint", "motorMode", {"Off", "Velocity", "Position"}},
         {"SliderJoint", "motorMode", {"Off", "Velocity", "Position"}},
         {"PostProcessing", "tonemapper", {"None", "AgX", "ACES"}},
+        {"MeshPrimitive", "shape", {"Box", "Sphere", "Cylinder", "Capsule", "Plane", "Cone"}},
     };
     return hints;
+}
+
+Bool IsColorField(const FieldTemplate &field)
+{
+    if (field.arrayCount != 1 || field.type.scalarKind != FieldKind::FLOAT || (field.type.kind != FieldKind::FVEC3 && field.type.kind != FieldKind::FVEC4))
+    {
+        return false;
+    }
+    static const std::vector<std::string> names = {"color", "tint", "diffuse", "ambient", "specular", "emissive"};
+    const std::string &name = field.name;
+    const Bool ends_with_color = name.size() > 5 && name.compare(name.size() - 5, 5, "Color") == 0;
+    return ends_with_color || std::find(names.begin(), names.end(), name) != names.end();
 }
 
 const std::vector<const Char *> *FindEnumNames(const std::string &component_name, const FieldTemplate &field)
@@ -487,6 +500,17 @@ Bool DrawFieldValue(
     {
         ImGui::SetNextItemWidth(-FLT_MIN);
         return DrawEnumCombo(field, *enum_names, data);
+    }
+    if (IsColorField(field))
+    {
+        // Lights take values above 1, so the picker is HDR with plain number inputs
+        const ImGuiColorEditFlags flags = ImGuiColorEditFlags_Float | ImGuiColorEditFlags_HDR;
+        ImGui::SetNextItemWidth(-FLT_MIN);
+        if (field.type.kind == FieldKind::FVEC4)
+        {
+            return ImGui::ColorEdit4("##color", reinterpret_cast<Float *>(data), flags | ImGuiColorEditFlags_AlphaBar);
+        }
+        return ImGui::ColorEdit3("##color", reinterpret_cast<Float *>(data), flags);
     }
     if (field.arrayCount == 1)
     {

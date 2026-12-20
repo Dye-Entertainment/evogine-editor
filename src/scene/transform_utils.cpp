@@ -171,4 +171,25 @@ ComputeWorldTransform(const EditorScene &scene, const TemplateRegistry &registry
     }
     return world;
 }
+
+Bool WriteWorldPosition(
+    EditorScene &scene, const TemplateRegistry &registry, const EntityId id, const Vector3 &position
+)
+{
+    auto *entity = FindEntity(scene, id);
+    if (!entity)
+    {
+        return false;
+    }
+    const auto parent_world = ComputeWorldTransform(scene, registry, entity->parent);
+    const Vector3 delta{
+        position.x - parent_world.position.x, position.y - parent_world.position.y,
+        position.z - parent_world.position.z
+    };
+    Vector3 local = Rotate(Conjugate(parent_world.rotation), delta);
+    local.x = parent_world.scale.x != 0.0f ? local.x / parent_world.scale.x : local.x;
+    local.y = parent_world.scale.y != 0.0f ? local.y / parent_world.scale.y : local.y;
+    local.z = parent_world.scale.z != 0.0f ? local.z / parent_world.scale.z : local.z;
+    return WriteLocalPosition(*entity, registry, local);
+}
 } // namespace editor
