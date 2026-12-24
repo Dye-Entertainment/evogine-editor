@@ -623,7 +623,7 @@ EntityId CreateConfigured(EditorState &state, const std::string &name, const Vec
         }
         else
         {
-            Log(state, LogLevel::WARNING, "No " + component_name + " component template: add the engine's template folders in Templates > Template Folders");
+            EDITOR_LOG(state, LogLevel::WARNING, "No " + component_name + " component template: add the engine's template folders in Templates > Template Folders");
         }
     }
     configure(entity);
@@ -822,7 +822,7 @@ void DrawCreate3DMenuItems(EditorState &state, UiState &ui)
     if (ImGui::MenuItem("Fit Collider to Shape", nullptr, false, state.selection != NO_ENTITY))
     {
         const Int32 fitted = FitCollidersToShapes(state);
-        Log(state, fitted > 0 ? LogLevel::INFO : LogLevel::WARNING, fitted > 0 ? "Fitted a static body and collider to " + std::to_string(fitted) + " shape(s)" : "Select entities with a MeshPrimitive to fit a collider to");
+        EDITOR_LOG(state, fitted > 0 ? LogLevel::INFO : LogLevel::WARNING, fitted > 0 ? "Fitted a static body and collider to " + std::to_string(fitted) + " shape(s)" : "Select entities with a MeshPrimitive to fit a collider to");
     }
     if (ImGui::IsItemHovered())
     {
@@ -957,7 +957,7 @@ void DrawViewport3D(EditorState &state, UiState &ui, const ImVec2 &origin, const
             }
             else if (hit)
             {
-                Log(state, LogLevel::WARNING, "The 3D view places prefabs; switch the Scene view to 2D to place sprites");
+                EDITOR_LOG(state, LogLevel::WARNING, "The 3D view places prefabs; switch the Scene view to 2D to place sprites");
             }
         }
         ImGui::EndDragDropTarget();

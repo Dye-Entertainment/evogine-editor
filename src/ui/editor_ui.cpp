@@ -602,7 +602,7 @@ void EditorUi::HandleShortcuts(EditorState &state)
     else if (ctrl && ImGui::GetIO().KeyShift && ImGui::IsKeyPressed(ImGuiKey_P, false) && game.IsRunning())
     {
         game.SetPaused(!game.IsPaused());
-        Log(state, LogLevel::INFO, game.IsPaused() ? "Paused the game" : "Resumed the game");
+        EDITOR_LOG(state, LogLevel::INFO, game.IsPaused() ? "Paused the game" : "Resumed the game");
     }
     else if (ctrl && ImGui::IsKeyPressed(ImGuiKey_P, false) && GameProcess::IsSupported())
     {
@@ -810,10 +810,10 @@ void EditorUi::PollLocalFolder(EditorState &state)
     }
     std::string message = "Opened local folder " + folder->path.filename().string();
     message += folder->connected ? " (saves go straight to the files on disk)" : " (a copy: download changed files to keep them)";
-    Log(state, LogLevel::INFO, message);
+    EDITOR_LOG(state, LogLevel::INFO, message);
     if (folder->skippedFiles > 0)
     {
-        Log(state, LogLevel::WARNING, std::to_string(folder->skippedFiles) + " files in the folder were too large or too many to load");
+        EDITOR_LOG(state, LogLevel::WARNING, std::to_string(folder->skippedFiles) + " files in the folder were too large or too many to load");
     }
     ui.fileBrowserPurpose = FileBrowserPurpose::OPEN_SCENE;
     OpenFileBrowser(ui.fileBrowser, FileBrowserMode::OPEN_FILE, "Open Scene", folder->path, SCENE_EXTENSION);
@@ -870,7 +870,7 @@ void EditorUi::DrawGameMenu(EditorState &state)
     if (ImGui::MenuItem(game.IsPaused() ? "Resume" : "Pause", "Ctrl+Shift+P", false, game.IsRunning()))
     {
         game.SetPaused(!game.IsPaused());
-        Log(state, LogLevel::INFO, game.IsPaused() ? "Paused the game" : "Resumed the game");
+        EDITOR_LOG(state, LogLevel::INFO, game.IsPaused() ? "Paused the game" : "Resumed the game");
     }
     if (ImGui::MenuItem("Stop", "Ctrl+P", false, game.IsRunning()))
     {
@@ -976,13 +976,13 @@ void EditorUi::StartGame(EditorState &state, const PlayValues &values)
 {
     if (game.IsRunning())
     {
-        Log(state, LogLevel::WARNING, "The game is already running");
+        EDITOR_LOG(state, LogLevel::WARNING, "The game is already running");
         return;
     }
     if (GetGameLaunchSettings(state).executable.empty())
     {
         ui.showSettings = true;
-        Log(state, LogLevel::WARNING, "Choose the game's executable in Settings > Game first");
+        EDITOR_LOG(state, LogLevel::WARNING, "Choose the game's executable in Settings > Game first");
         return;
     }
     if (GetGameLaunchSettings(state).saveBeforePlay && state.isDirty && !state.scenePath.empty())
@@ -993,12 +993,12 @@ void EditorUi::StartGame(EditorState &state, const PlayValues &values)
     const GameLaunch launch = BuildGameLaunch(GetGameLaunchSettings(state), values, warnings);
     for (const auto &warning : warnings)
     {
-        Log(state, LogLevel::WARNING, "Play: " + warning);
+        EDITOR_LOG(state, LogLevel::WARNING, "Play: " + warning);
     }
     std::string error;
     if (!game.Start(launch.executable, launch.arguments, launch.workingDirectory, launch.environment, error))
     {
-        Log(state, LogLevel::ERROR, "Cannot start the game: " + error);
+        EDITOR_LOG(state, LogLevel::ERROR, "Cannot start the game: " + error);
         return;
     }
     std::string summary = "Started " + launch.executable.filename().string();
@@ -1010,7 +1010,7 @@ void EditorUi::StartGame(EditorState &state, const PlayValues &values)
     {
         summary += " " + name + "=" + value;
     }
-    Log(state, LogLevel::INFO, summary);
+    EDITOR_LOG(state, LogLevel::INFO, summary);
     ui.showLog = true;
 }
 
@@ -1022,7 +1022,7 @@ void EditorUi::PollGame(EditorState &state)
         {
             Diagnostic diagnostic = ParseDiagnostic(line, {});
             MapScriptPosition(state, diagnostic);
-            Log(state, diagnostic.level, "[game] " + diagnostic.message, diagnostic.file, diagnostic.line);
+            EDITOR_LOG(state, diagnostic.level, "[game] " + diagnostic.message, diagnostic.file, diagnostic.line);
         }
     );
     if (was_running && !game.IsRunning())
@@ -1030,11 +1030,11 @@ void EditorUi::PollGame(EditorState &state)
         const Int32 code = game.GetExitCode().value_or(0);
         if (ui.gameStopRequested)
         {
-            Log(state, LogLevel::INFO, "Stopped the game");
+            EDITOR_LOG(state, LogLevel::INFO, "Stopped the game");
         }
         else
         {
-            Log(state, code == 0 ? LogLevel::INFO : LogLevel::WARNING, "The game exited with code " + std::to_string(code));
+            EDITOR_LOG(state, code == 0 ? LogLevel::INFO : LogLevel::WARNING, "The game exited with code " + std::to_string(code));
         }
         ui.gameStopRequested = false;
     }

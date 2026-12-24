@@ -2,7 +2,6 @@
 #include "project/project.h"
 #include "scene/editor_scene_utils.h"
 #include "scene/scene_serializer.h"
-#include "utils/logger.h"
 
 #include "compiled/warning_off.h"
 #include <algorithm>
@@ -20,7 +19,7 @@ void RestoreSnapshot(EditorState &state, const UndoEntry &entry)
     auto scene = DeserializeScene(entry.scene, state.registry, warnings, error);
     if (!scene)
     {
-        Log(state, LogLevel::ERROR, "Undo snapshot could not be restored: " + error);
+        EDITOR_LOG(state, LogLevel::ERROR, "Undo snapshot could not be restored: " + error);
         return;
     }
     state.scene = std::move(*scene);
@@ -118,29 +117,12 @@ std::vector<EntityId> GetSelectedRoots(const EditorState &state)
     return roots;
 }
 
-void Log(EditorState &state, const LogLevel level, const std::string &message)
-{
-    Log(state, level, message, {}, 0);
-}
-
-void Log(EditorState &state, const LogLevel level, const std::string &message, const std::filesystem::path &file, const Int32 line)
+void AddLogEntry(EditorState &state, const LogLevel level, const std::string &message, const std::filesystem::path &file, const Int32 line)
 {
     state.log.push_back({level, message, state.time, file, line});
     if (state.log.size() > MAX_LOG_ENTRIES)
     {
         state.log.pop_front();
-    }
-    switch (level)
-    {
-    case LogLevel::INFO:
-        LOGINFO("%s", message.c_str());
-        break;
-    case LogLevel::WARNING:
-        LOGWARNING("%s", message.c_str());
-        break;
-    case LogLevel::ERROR:
-        LOGERROR("%s", message.c_str());
-        break;
     }
 }
 
@@ -189,7 +171,7 @@ Bool Undo(EditorState &state)
     state.history.redoStack.push_back(TakeSnapshot(state, entry.label));
     RestoreSnapshot(state, entry);
     MarkDirty(state);
-    Log(state, LogLevel::INFO, "Undo: " + entry.label);
+    EDITOR_LOG(state, LogLevel::INFO, "Undo: " + entry.label);
     return true;
 }
 
@@ -204,7 +186,7 @@ Bool Redo(EditorState &state)
     state.history.undoStack.push_back(TakeSnapshot(state, entry.label));
     RestoreSnapshot(state, entry);
     MarkDirty(state);
-    Log(state, LogLevel::INFO, "Redo: " + entry.label);
+    EDITOR_LOG(state, LogLevel::INFO, "Redo: " + entry.label);
     return true;
 }
 
@@ -215,7 +197,7 @@ void NewScene(EditorState &state)
     Select(state, NO_ENTITY);
     state.history = UndoHistory{};
     state.isDirty = false;
-    Log(state, LogLevel::INFO, "New scene");
+    EDITOR_LOG(state, LogLevel::INFO, "New scene");
 }
 
 namespace
@@ -233,7 +215,7 @@ void AddSceneTemplateDirectory(EditorState &state, const std::filesystem::path &
     state.settings.projectTemplateDirectories.push_back(directory);
     SaveSettings(state);
     ReloadTemplates(state);
-    Log(state, LogLevel::INFO, "Added template folder " + directory.string());
+    EDITOR_LOG(state, LogLevel::INFO, "Added template folder " + directory.string());
 }
 } // namespace
 
@@ -245,12 +227,12 @@ Bool OpenScene(EditorState &state, const std::filesystem::path &path)
     auto scene = LoadSceneFile(path, state.registry, warnings, error);
     if (!scene)
     {
-        Log(state, LogLevel::ERROR, "Failed to open " + path.string() + ": " + error);
+        EDITOR_LOG(state, LogLevel::ERROR, "Failed to open " + path.string() + ": " + error);
         return false;
     }
     for (const auto &warning : warnings)
     {
-        Log(state, LogLevel::WARNING, path.filename().string() + ": " + warning);
+        EDITOR_LOG(state, LogLevel::WARNING, path.filename().string() + ": " + warning);
     }
     state.scene = std::move(*scene);
     state.scenePath = std::filesystem::absolute(path);
@@ -258,7 +240,7 @@ Bool OpenScene(EditorState &state, const std::filesystem::path &path)
     state.history = UndoHistory{};
     state.isDirty = false;
     AddRecentScene(state, state.scenePath);
-    Log(state, LogLevel::INFO, "Opened " + state.scenePath.string());
+    EDITOR_LOG(state, LogLevel::INFO, "Opened " + state.scenePath.string());
     return true;
 }
 
@@ -267,13 +249,13 @@ Bool SaveScene(EditorState &state, const std::filesystem::path &path)
     std::string error;
     if (!SaveSceneFile(state.scene, state.registry, path, error))
     {
-        Log(state, LogLevel::ERROR, "Failed to save: " + error);
+        EDITOR_LOG(state, LogLevel::ERROR, "Failed to save: " + error);
         return false;
     }
     state.scenePath = std::filesystem::absolute(path);
     state.isDirty = false;
     AddRecentScene(state, state.scenePath);
-    Log(state, LogLevel::INFO, "Saved " + state.scenePath.string());
+    EDITOR_LOG(state, LogLevel::INFO, "Saved " + state.scenePath.string());
     return true;
 }
 
@@ -330,13 +312,13 @@ void ReloadTemplates(EditorState &state)
     }
     for (const auto &load_error : state.registry.GetLoadErrors())
     {
-        Log(state, LogLevel::ERROR, load_error.path.string() + ": " + load_error.message);
+        EDITOR_LOG(state, LogLevel::ERROR, load_error.path.string() + ": " + load_error.message);
     }
     for (const auto &warning : warnings)
     {
-        Log(state, LogLevel::WARNING, warning);
+        EDITOR_LOG(state, LogLevel::WARNING, warning);
     }
-    Log(state, LogLevel::INFO,
+    EDITOR_LOG(state, LogLevel::INFO,
         "Loaded " + std::to_string(state.registry.GetTemplates().size()) + " component templates from " +
             std::to_string(state.registry.GetDirectories().size()) + " folders");
 }
@@ -350,7 +332,7 @@ void PollTemplateChanges(EditorState &state)
     state.lastTemplatePoll = state.time;
     if (state.registry.HasChangesOnDisk())
     {
-        Log(state, LogLevel::INFO, "Template files changed on disk, reloading");
+        EDITOR_LOG(state, LogLevel::INFO, "Template files changed on disk, reloading");
         ReloadTemplates(state);
     }
 }
@@ -394,7 +376,7 @@ void LoadSettings(EditorState &state, const std::filesystem::path &path)
     }
     catch (const std::exception &exception)
     {
-        Log(state, LogLevel::WARNING, "Ignoring invalid settings file " + path.string() + ": " + exception.what());
+        EDITOR_LOG(state, LogLevel::WARNING, "Ignoring invalid settings file " + path.string() + ": " + exception.what());
     }
 }
 
@@ -473,20 +455,20 @@ Bool OpenProject(EditorState &state, const std::filesystem::path &path)
     auto project = LoadProject(path, error);
     if (!project)
     {
-        Log(state, LogLevel::ERROR, "Failed to open project " + path.string() + ": " + error);
+        EDITOR_LOG(state, LogLevel::ERROR, "Failed to open project " + path.string() + ": " + error);
         return false;
     }
     state.project = std::make_shared<Project>(std::move(*project));
     ConfigureTemplateDirectories(state, state.engineTemplateDirectories);
     ReloadTemplates(state);
     AddRecentProject(state, state.project->path);
-    Log(state, LogLevel::INFO, "Opened project " + state.project->name + " (" + state.project->path.string() + ")");
+    EDITOR_LOG(state, LogLevel::INFO, "Opened project " + state.project->name + " (" + state.project->path.string() + ")");
     for (const auto &[mount, folder] : state.project->mounts)
     {
         std::error_code error_code;
         if (!std::filesystem::is_directory(folder, error_code))
         {
-            Log(state, LogLevel::WARNING, "Project mount " + mount + ":// points to a missing folder: " + folder.string());
+            EDITOR_LOG(state, LogLevel::WARNING, "Project mount " + mount + ":// points to a missing folder: " + folder.string());
         }
     }
     std::error_code error_code;
@@ -503,7 +485,7 @@ void CloseProject(EditorState &state)
     {
         return;
     }
-    Log(state, LogLevel::INFO, "Closed project " + state.project->name);
+    EDITOR_LOG(state, LogLevel::INFO, "Closed project " + state.project->name);
     state.project.reset();
     ConfigureTemplateDirectories(state, state.engineTemplateDirectories);
     ReloadTemplates(state);
@@ -540,7 +522,7 @@ Bool SaveOpenProject(EditorState &state)
     std::string error;
     if (!SaveProject(*state.project, error))
     {
-        Log(state, LogLevel::ERROR, "Failed to save the project: " + error);
+        EDITOR_LOG(state, LogLevel::ERROR, "Failed to save the project: " + error);
         return false;
     }
     return true;

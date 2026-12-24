@@ -143,12 +143,12 @@ Bool DrawComponentHeaderMenu(EditorState &state, UiState &ui, EditorEntity &enti
             component = std::move(pasted);
             for (const auto &warning : warnings)
             {
-                Log(state, LogLevel::WARNING, warning);
+                EDITOR_LOG(state, LogLevel::WARNING, warning);
             }
         }
         catch (const std::exception &)
         {
-            Log(state, LogLevel::WARNING, "Clipboard does not contain a JSON object");
+            EDITOR_LOG(state, LogLevel::WARNING, "Clipboard does not contain a JSON object");
         }
     }
     if (component_template && ImGui::MenuItem("Open template"))
