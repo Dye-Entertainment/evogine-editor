@@ -144,13 +144,13 @@ void SaveDraft(EditorState &state, TemplateEditorState &editor)
     }
     if (!editor.draftIsNew && editor.originalName != finalized.name)
     {
-        Log(state, LogLevel::INFO, "Renamed template " + editor.originalName + " to " + finalized.name + " (" + target.filename().string() + ")");
+        EDITOR_LOG(state, LogLevel::INFO, "Renamed template " + editor.originalName + " to " + finalized.name + " (" + target.filename().string() + ")");
     }
 
-    Log(state, LogLevel::INFO, "Saved template " + target.string());
+    EDITOR_LOG(state, LogLevel::INFO, "Saved template " + target.string());
     if (finalized.isEngineTemplate)
     {
-        Log(state, LogLevel::WARNING, "Engine template changed: rebuild projects that compile this component so evogen regenerates it");
+        EDITOR_LOG(state, LogLevel::WARNING, "Engine template changed: rebuild projects that compile this component so evogen regenerates it");
     }
     ReloadTemplates(state);
     LoadDraft(state, editor, finalized.name);
@@ -552,7 +552,7 @@ void DrawNewTemplatePopup(EditorState &state, TemplateEditorState &editor)
             state.settings.projectTemplateDirectories.push_back(editor.newTemplateDirectory);
             state.registry.AddDirectory(editor.newTemplateDirectory, false);
             SaveSettings(state);
-            Log(state, LogLevel::INFO, "Added template folder " + editor.newTemplateDirectory.string());
+            EDITOR_LOG(state, LogLevel::INFO, "Added template folder " + editor.newTemplateDirectory.string());
         }
         ImGui::CloseCurrentPopup();
     }
@@ -589,7 +589,7 @@ void DrawConfirmPopups(EditorState &state, TemplateEditorState &editor)
             std::error_code error_code;
             if (std::filesystem::remove(editor.draft->sourcePath, error_code))
             {
-                Log(state, LogLevel::INFO, "Deleted template " + editor.draft->sourcePath.string());
+                EDITOR_LOG(state, LogLevel::INFO, "Deleted template " + editor.draft->sourcePath.string());
                 editor.draft.reset();
                 editor.selectedName.clear();
                 editor.draftModified = false;
@@ -597,7 +597,7 @@ void DrawConfirmPopups(EditorState &state, TemplateEditorState &editor)
             }
             else
             {
-                Log(state, LogLevel::ERROR, "Could not delete template: " + error_code.message());
+                EDITOR_LOG(state, LogLevel::ERROR, "Could not delete template: " + error_code.message());
             }
             ImGui::CloseCurrentPopup();
         }

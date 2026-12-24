@@ -570,12 +570,12 @@ void DrawFieldContextMenu(
                 }
                 else
                 {
-                    Log(state, LogLevel::WARNING, "Paste failed: " + error);
+                    EDITOR_LOG(state, LogLevel::WARNING, "Paste failed: " + error);
                 }
             }
             catch (const std::exception &)
             {
-                Log(state, LogLevel::WARNING, "Clipboard does not contain a JSON value");
+                EDITOR_LOG(state, LogLevel::WARNING, "Clipboard does not contain a JSON value");
             }
         }
     }

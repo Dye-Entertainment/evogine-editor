@@ -132,7 +132,7 @@ EntityId CreateSpriteEntity(EditorState &state, const AssetDrag &drag, const Flo
     const auto *sprite_template = state.registry.Find("Sprite");
     if (!transform || !sprite_template)
     {
-        Log(state, LogLevel::WARNING, "Placing a sprite needs the Transform and Sprite templates");
+        EDITOR_LOG(state, LogLevel::WARNING, "Placing a sprite needs the Transform and Sprite templates");
         return NO_ENTITY;
     }
     const std::string sprite_name = drag.sprite;
@@ -184,7 +184,7 @@ std::optional<std::filesystem::path> SaveAsPrefab(EditorState &state, const Enti
     }
     else
     {
-        Log(state, LogLevel::WARNING, "Save the scene (or open a project) before saving prefabs");
+        EDITOR_LOG(state, LogLevel::WARNING, "Save the scene (or open a project) before saving prefabs");
         return std::nullopt;
     }
     std::string name;
@@ -211,10 +211,10 @@ std::optional<std::filesystem::path> SaveAsPrefab(EditorState &state, const Enti
     std::string error;
     if (!SaveSceneFile(prefab, state.registry, path, error))
     {
-        Log(state, LogLevel::ERROR, "Save prefab: " + error);
+        EDITOR_LOG(state, LogLevel::ERROR, "Save prefab: " + error);
         return std::nullopt;
     }
-    Log(state, LogLevel::INFO, std::string(existed ? "Updated prefab " : "Saved prefab ") + MakeAssetReference(state, path), path, 1);
+    EDITOR_LOG(state, LogLevel::INFO, std::string(existed ? "Updated prefab " : "Saved prefab ") + MakeAssetReference(state, path), path, 1);
     return path;
 }
 
@@ -225,16 +225,16 @@ EntityId PlacePrefab(EditorState &state, const std::string &reference, const Flo
     const auto prefab = LoadSceneFile(ResolveTexturePath(state, reference), state.registry, warnings, error);
     if (!prefab)
     {
-        Log(state, LogLevel::ERROR, "Prefab " + reference + ": " + error);
+        EDITOR_LOG(state, LogLevel::ERROR, "Prefab " + reference + ": " + error);
         return NO_ENTITY;
     }
     for (const auto &warning : warnings)
     {
-        Log(state, LogLevel::WARNING, "Prefab " + reference + ": " + warning);
+        EDITOR_LOG(state, LogLevel::WARNING, "Prefab " + reference + ": " + warning);
     }
     if (prefab->roots.empty())
     {
-        Log(state, LogLevel::WARNING, "Prefab " + reference + " has no entities");
+        EDITOR_LOG(state, LogLevel::WARNING, "Prefab " + reference + " has no entities");
         return NO_ENTITY;
     }
     RecordUndo(state, "Place prefab " + reference);
@@ -270,21 +270,21 @@ std::optional<std::filesystem::path> ImportAsset(EditorState &state, const std::
     std::error_code error;
     if (!std::filesystem::is_regular_file(source, error))
     {
-        Log(state, LogLevel::ERROR, "Import: " + source.string() + " is not a file");
+        EDITOR_LOG(state, LogLevel::ERROR, "Import: " + source.string() + " is not a file");
         return std::nullopt;
     }
     if (std::filesystem::equivalent(source.parent_path(), folder, error))
     {
-        Log(state, LogLevel::WARNING, "Import: " + source.filename().string() + " is already in " + folder.string());
+        EDITOR_LOG(state, LogLevel::WARNING, "Import: " + source.filename().string() + " is already in " + folder.string());
         return source;
     }
     const std::filesystem::path target = FreeFileName(folder, source.filename());
     if (!std::filesystem::copy_file(source, target, error))
     {
-        Log(state, LogLevel::ERROR, "Import: could not copy " + source.string() + ": " + error.message());
+        EDITOR_LOG(state, LogLevel::ERROR, "Import: could not copy " + source.string() + ": " + error.message());
         return std::nullopt;
     }
-    Log(state, LogLevel::INFO, "Imported " + MakeAssetReference(state, target));
+    EDITOR_LOG(state, LogLevel::INFO, "Imported " + MakeAssetReference(state, target));
     // A sprite atlas names its image (meta.image) relative to itself: bring it along under that name
     if (GetSpriteAtlasCache().Get(target, state.time))
     {
@@ -298,14 +298,14 @@ std::optional<std::filesystem::path> ImportAsset(EditorState &state, const std::
             const std::filesystem::path image_target = folder / image_path;
             if (std::filesystem::exists(image_target, error))
             {
-                Log(state, LogLevel::WARNING, "Import: kept the existing " + MakeAssetReference(state, image_target) + " for the atlas's image");
+                EDITOR_LOG(state, LogLevel::WARNING, "Import: kept the existing " + MakeAssetReference(state, image_target) + " for the atlas's image");
             }
             else if (std::filesystem::is_regular_file(image_source, error))
             {
                 std::filesystem::create_directories(image_target.parent_path(), error);
                 if (std::filesystem::copy_file(image_source, image_target, error))
                 {
-                    Log(state, LogLevel::INFO, "Imported " + MakeAssetReference(state, image_target) + " (the atlas's image)");
+                    EDITOR_LOG(state, LogLevel::INFO, "Imported " + MakeAssetReference(state, image_target) + " (the atlas's image)");
                 }
             }
         }

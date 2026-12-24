@@ -1,5 +1,6 @@
 #pragma once
 #include "editor_state.h"
+#include "utils/logger.h"
 
 #include "compiled/warning_off.h"
 #include <filesystem>
@@ -13,8 +14,30 @@ constexpr size_t MAX_UNDO_ENTRIES = 200;
 constexpr size_t MAX_LOG_ENTRIES = 500;
 constexpr size_t MAX_RECENT_SCENES = 10;
 
-void Log(EditorState &state, const LogLevel level, const std::string &message);
-void Log(EditorState &state, const LogLevel level, const std::string &message, const std::filesystem::path &file, const Int32 line);
+// Adds an entry to the Console panel only; use EDITOR_LOG to also write it to the engine log
+void AddLogEntry(EditorState &state, const LogLevel level, const std::string &message, const std::filesystem::path &file = {}, const Int32 line = 0);
+
+// Logs to the Console panel and the engine log. A macro so that the engine log's file and line are
+// the caller's. The optional arguments are the file and line the Console entry opens.
+#define EDITOR_LOG(state, level, message, ...)                                                     \
+    do                                                                                             \
+    {                                                                                              \
+        const editor::LogLevel editor_log_level = (level);                                         \
+        const std::string editor_log_message = (message);                                          \
+        editor::AddLogEntry((state), editor_log_level, editor_log_message, ##__VA_ARGS__);         \
+        switch (editor_log_level)                                                                  \
+        {                                                                                          \
+        case editor::LogLevel::INFO:                                                               \
+            LOGINFO("%s", editor_log_message.c_str());                                             \
+            break;                                                                                 \
+        case editor::LogLevel::WARNING:                                                            \
+            LOGWARNING("%s", editor_log_message.c_str());                                          \
+            break;                                                                                 \
+        case editor::LogLevel::ERROR:                                                              \
+            LOGERROR("%s", editor_log_message.c_str());                                            \
+            break;                                                                                 \
+        }                                                                                          \
+    } while (false)
 
 void RecordUndo(EditorState &state, const std::string &label);
 void BeginContinuousEdit(EditorState &state, const std::string &label);

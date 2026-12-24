@@ -243,14 +243,14 @@ void EditorUi::DrawScriptsPanel(EditorState &state)
         std::string error;
         if (const auto path = CreateSystemScript(*state.project, ui.newScriptName, error))
         {
-            Log(state, LogLevel::INFO, "Created " + path->string(), *path, 1);
+            EDITOR_LOG(state, LogLevel::INFO, "Created " + path->string(), *path, 1);
             OpenInCodeEditor(state, *path, 1);
             ui.newScriptName.clear();
             RefreshScriptClasses(state, true);
         }
         else
         {
-            Log(state, LogLevel::ERROR, "New system: " + error);
+            EDITOR_LOG(state, LogLevel::ERROR, "New system: " + error);
         }
     }
     ImGui::SetNextItemWidth(-FLT_MIN);
@@ -316,19 +316,19 @@ void EditorUi::CancelTasks(EditorState &state)
         tool.Stop();
     }
     runningTask.reset();
-    Log(state, LogLevel::WARNING, "Build cancelled");
+    EDITOR_LOG(state, LogLevel::WARNING, "Build cancelled");
 }
 
 void EditorUi::RequestPlay(EditorState &state, const PlayValues &values)
 {
     if (game.IsRunning())
     {
-        Log(state, LogLevel::WARNING, "The game is already running");
+        EDITOR_LOG(state, LogLevel::WARNING, "The game is already running");
         return;
     }
     if (IsBuilding())
     {
-        Log(state, LogLevel::WARNING, "A build is running; Play when it is done");
+        EDITOR_LOG(state, LogLevel::WARNING, "A build is running; Play when it is done");
         return;
     }
     if (GetGameLaunchSettings(state).saveBeforePlay && state.isDirty && !state.scenePath.empty())
@@ -353,7 +353,7 @@ void EditorUi::QueueTask(EditorState &state, const ToolTaskKind kind, const Play
 {
     if (kind != ToolTaskKind::PLAY && !state.project)
     {
-        Log(state, LogLevel::WARNING, "Building needs an open project (File > Open Project...)");
+        EDITOR_LOG(state, LogLevel::WARNING, "Building needs an open project (File > Open Project...)");
         return;
     }
     tasks.push_back({kind, values});
@@ -371,7 +371,7 @@ void EditorUi::PollTasks(EditorState &state)
             {
                 ++runningTaskErrors;
             }
-            Log(state, diagnostic.level, diagnostic.message, diagnostic.file, diagnostic.line);
+            EDITOR_LOG(state, diagnostic.level, diagnostic.message, diagnostic.file, diagnostic.line);
         };
         tool.Poll(handle_line);
         if (tool.IsRunning())
@@ -384,17 +384,17 @@ void EditorUi::PollTasks(EditorState &state)
         runningTask.reset();
         if (code != 0)
         {
-            Log(state, LogLevel::ERROR, name + " failed (exit code " + std::to_string(code) + ", " + std::to_string(runningTaskErrors) + " errors)");
+            EDITOR_LOG(state, LogLevel::ERROR, name + " failed (exit code " + std::to_string(code) + ", " + std::to_string(runningTaskErrors) + " errors)");
             if (!tasks.empty())
             {
-                Log(state, LogLevel::WARNING, "Skipped what was queued after it");
+                EDITOR_LOG(state, LogLevel::WARNING, "Skipped what was queued after it");
             }
             tasks.clear();
             return;
         }
         char duration[32];
         std::snprintf(duration, sizeof(duration), "%.1f", seconds);
-        Log(state, LogLevel::INFO, name + " succeeded in " + duration + " s");
+        EDITOR_LOG(state, LogLevel::INFO, name + " succeeded in " + duration + " s");
         if (runningTaskErrors == 0)
         {
             RefreshScriptClasses(state, true);
@@ -414,15 +414,15 @@ void EditorUi::PollTasks(EditorState &state)
     const ProjectCommand &command = task.kind == ToolTaskKind::COMPILE_SCRIPTS ? state.project->compileScripts : state.project->buildGame;
     if (command.command.empty())
     {
-        Log(state, LogLevel::WARNING, std::string(TaskName(static_cast<Int32>(task.kind))) + ": the project sets no command (Project Settings)");
+        EDITOR_LOG(state, LogLevel::WARNING, std::string(TaskName(static_cast<Int32>(task.kind))) + ": the project sets no command (Project Settings)");
         return;
     }
     runningTaskDirectory = command.workingDirectory.empty() ? state.project->root : command.workingDirectory;
     std::string error;
-    Log(state, LogLevel::INFO, std::string(TaskName(static_cast<Int32>(task.kind))) + ": " + command.command);
+    EDITOR_LOG(state, LogLevel::INFO, std::string(TaskName(static_cast<Int32>(task.kind))) + ": " + command.command);
     if (!tool.Start("/bin/sh", {"-c", command.command + " 2>&1"}, runningTaskDirectory, {}, error))
     {
-        Log(state, LogLevel::ERROR, std::string(TaskName(static_cast<Int32>(task.kind))) + ": " + error);
+        EDITOR_LOG(state, LogLevel::ERROR, std::string(TaskName(static_cast<Int32>(task.kind))) + ": " + error);
         tasks.clear();
         return;
     }
@@ -456,9 +456,9 @@ void EditorUi::OpenInCodeEditor(EditorState &state, const std::filesystem::path 
     std::string error;
     if (!opener.Start("/bin/sh", {"-c", "(" + command + ") >/dev/null 2>&1 &"}, file.parent_path(), {}, error))
     {
-        Log(state, LogLevel::WARNING, "Cannot open " + file.string() + ": " + error);
+        EDITOR_LOG(state, LogLevel::WARNING, "Cannot open " + file.string() + ": " + error);
         return;
     }
-    Log(state, LogLevel::INFO, "Opened " + file.filename().string() + ":" + line_text + " in the code editor");
+    EDITOR_LOG(state, LogLevel::INFO, "Opened " + file.filename().string() + ":" + line_text + " in the code editor");
 }
 } // namespace editor
